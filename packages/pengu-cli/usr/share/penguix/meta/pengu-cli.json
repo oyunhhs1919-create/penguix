@@ -1,0 +1,42 @@
+{
+  "name": "pengu-cli",
+  "group": "tools",
+  "summary": "The tux command: packages, updates, doctor, profiles and snapshots",
+  "description": "One command for daily work. tux wraps apt with short names, suggestions for typos, a health check, software profiles and btrfs snapshots. pengu is an alias.",
+  "depends": [
+    "apt",
+    "bash"
+  ],
+  "commands": [
+    {
+      "title": "Install a package",
+      "cmd": "sudo tux install firefox-esr",
+      "note": "Searches the Debian and Penguix repositories together."
+    },
+    {
+      "title": "Search",
+      "cmd": "tux search video editor",
+      "note": ""
+    },
+    {
+      "title": "Full system update",
+      "cmd": "sudo tux update",
+      "note": "Refreshes lists, upgrades packages and updates Flatpaks."
+    },
+    {
+      "title": "Health check",
+      "cmd": "tux doctor",
+      "note": "Disk, services, updates, repository and hardware in one screen."
+    },
+    {
+      "title": "Switch software profile",
+      "cmd": "sudo tux profile gamer",
+      "note": "minimal | standard | developer | gamer"
+    },
+    {
+      "title": "Take a btrfs snapshot",
+      "cmd": "sudo tux snapshot create before-upgrade",
+      "note": "btrfs root only."
+    }
+  ]
+}

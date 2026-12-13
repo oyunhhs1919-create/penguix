@@ -1,0 +1,12 @@
+Package: penguix-pfire
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: python3
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pfire - fire in the terminal
+ A flame that burns at the bottom of the window and licks upward.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

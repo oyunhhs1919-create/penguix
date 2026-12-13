@@ -24,6 +24,8 @@ TIMEZONE="Europe/Istanbul"
 KEYMAP="tr"
 LOCALE="en_US.UTF-8"
 SWAP_SIZE="2G"
+FILESYSTEM="ext4"
+SYS_PROFILE="standard"
 UEFI=0
 
 : > "$LOG"
@@ -115,7 +117,11 @@ require_network() {
     while ! check_network; do
         tries=$((tries + 1))
         [ "$tries" -gt 3 ] && die "No network connection."
-        if ! yesno "No network connection was detected.\n\nThe installer downloads packages from the internet.\n\nConnect a cable or Wi-Fi and choose Yes to try again."; then
+        if command -v nmtui >/dev/null 2>&1 && yesno "No network connection was detected.\n\nThe installer downloads packages from the internet.\n\nOpen the network setup tool (nmtui) now?"; then
+            nmtui || true
+            continue
+        fi
+        if ! yesno "No network connection was detected.\n\nConnect a cable or Wi-Fi and choose Yes to try again."; then
             die "Network is required."
         fi
         sleep 2
@@ -147,11 +153,30 @@ config_disk() {
 
     choice=$(pick "Select the disk to install Penguix on.\n\nAll data on this disk will be erased." "${items[@]}") || return 0
     size=$(lsblk -dpno SIZE "$choice")
-    word=$(inputbox "Disk:  $choice\nSize:  $size\n\nEverything on this disk will be erased.\n\nType ERASE to confirm:" "") || return 0
+    msgbox "Disk:  $choice\nSize:  $size\n\nCurrent contents:\n\n$(lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT "$choice" | head -14)" || return 0
+    word=$(inputbox "Everything on $choice will be erased.\n\nType ERASE to confirm:" "") || return 0
     [ "$word" = "ERASE" ] || { msgbox "Disk was not changed."; return 0; }
 
     DISK="$choice"
     EXISTING_ROOT=0
+}
+
+config_filesystem() {
+    local choice
+    choice=$(pick "Root filesystem" \
+        "ext4"  "ext4 (safe, simple, recommended)" \
+        "btrfs" "btrfs (snapshots, compression)") || return 0
+    FILESYSTEM="$choice"
+}
+
+config_sysprofile() {
+    local choice
+    choice=$(pick "Software profile\n\nExtra packages installed after the desktop." \
+        "minimal"   "Minimal: base tools only" \
+        "standard"  "Standard: browser, office, media" \
+        "developer" "Developer: git, python, gcc, docker" \
+        "gamer"     "Gamer: steam, lutris, mangohud, wine") || return 0
+    SYS_PROFILE="$choice"
 }
 
 config_hostname() {
@@ -270,15 +295,29 @@ step_partition() {
     parted -s "$DISK" mklabel gpt >>"$LOG" 2>&1 || die "cannot write partition table"
     parted -s "$DISK" mkpart ESP fat32 1MiB 513MiB >>"$LOG" 2>&1 || die "cannot create ESP"
     parted -s "$DISK" set 1 esp on >>"$LOG" 2>&1 || true
-    parted -s "$DISK" mkpart root ext4 513MiB 100% >>"$LOG" 2>&1 || die "cannot create root"
+    parted -s "$DISK" mkpart root 513MiB 100% >>"$LOG" 2>&1 || die "cannot create root"
     partprobe "$DISK" >>"$LOG" 2>&1 || true
     udevadm settle >>"$LOG" 2>&1 || true
 
     run_step "Formatting $ESP (EFI)" mkfs.fat -F32 -n PENGUIX_ESP "$ESP"
-    run_step "Formatting $ROOTP (ext4)" mkfs.ext4 -F -L PENGUIX "$ROOTP"
 
-    mkdir -p "$TARGET"
-    run_step "Mounting root" mount "$ROOTP" "$TARGET"
+    if [ "$FILESYSTEM" = "btrfs" ]; then
+        run_step "Formatting $ROOTP (btrfs)" mkfs.btrfs -f -L PENGUIX "$ROOTP"
+        mkdir -p "$TARGET"
+        run_step "Mounting root" mount "$ROOTP" "$TARGET"
+        run_step "Creating subvolumes @ and @home" \
+            btrfs subvolume create "$TARGET/@" "$TARGET/@home"
+        umount "$TARGET" >>"$LOG" 2>&1 || true
+        run_step "Mounting @ subvolume" \
+            mount -o "subvol=@,compress=zstd:1,noatime" "$ROOTP" "$TARGET"
+        mkdir -p "$TARGET/home"
+        run_step "Mounting @home subvolume" \
+            mount -o "subvol=@home,compress=zstd:1,noatime" "$ROOTP" "$TARGET/home"
+    else
+        run_step "Formatting $ROOTP (ext4)" mkfs.ext4 -F -L PENGUIX "$ROOTP"
+        run_step "Mounting root" mount "$ROOTP" "$TARGET"
+    fi
+
     mkdir -p "$TARGET/boot/efi"
     run_step "Mounting EFI partition" mount "$ESP" "$TARGET/boot/efi"
 }
@@ -331,6 +370,10 @@ step_base_packages() {
         sudo locales tzdata console-setup keyboard-configuration
         nano curl ca-certificates gnupg net-tools iproute2 firmware-linux-free"
 
+    if [ "$FILESYSTEM" = "btrfs" ]; then
+        pkgs="$pkgs btrfs-progs snapper zram-tools"
+    fi
+
     run_step "Installing kernel and bootloader" \
         in_target apt-get install -y --no-install-recommends $pkgs
 
@@ -352,6 +395,31 @@ step_desktop() {
     run_step "Installing desktop profile: $PROFILE" in_target apt-get install -y $pkgs
 }
 
+step_profile() {
+    local list="$TARGET/usr/share/penguix/profiles/$SYS_PROFILE.list"
+    local pkgs=""
+
+    if [ -f "$list" ]; then
+        pkgs=$(grep -vE '^[[:space:]]*(#|$)' "$list" | tr '\n' ' ')
+    else
+        case "$SYS_PROFILE" in
+            minimal)   pkgs="curl ca-certificates nano htop" ;;
+            standard)  pkgs="firefox-esr libreoffice-writer libreoffice-calc vlc" ;;
+            developer) pkgs="git build-essential python3 python3-pip python3-venv docker.io" ;;
+            gamer)     pkgs="steam-installer lutris mangohud gamemode gamescope wine winetricks" ;;
+        esac
+    fi
+    [ -n "$pkgs" ] || { say "no software profile selected"; return 0; }
+
+    if [ "$SYS_PROFILE" = "gamer" ]; then
+        in_target dpkg --add-architecture i386 >>"$LOG" 2>&1 || true
+        in_target apt-get update >>"$LOG" 2>&1 || true
+    fi
+
+    run_step "Installing software profile: $SYS_PROFILE" \
+        in_target apt-get install -y --install-recommends $pkgs
+}
+
 step_system_config() {
     local root_uuid="" esp_uuid="" groups="sudo" g
 
@@ -367,9 +435,14 @@ EOF
 
     if [ -n "$root_uuid" ]; then
         {
-            printf 'UUID=%s  /           ext4  errors=remount-ro  0 1\n' "$root_uuid"
-            [ -n "$esp_uuid" ] && printf 'UUID=%s   /boot/efi   vfat  umask=0077         0 1\n' "$esp_uuid"
-            [ "$SWAP_SIZE" != "none" ] && echo "/swapfile none swap sw 0 0"
+            if [ "$FILESYSTEM" = "btrfs" ]; then
+                printf 'UUID=%s  /       btrfs  subvol=@,compress=zstd:1,noatime      0 0\n' "$root_uuid"
+                printf 'UUID=%s  /home   btrfs  subvol=@home,compress=zstd:1,noatime  0 0\n' "$root_uuid"
+            else
+                printf 'UUID=%s  /  ext4  errors=remount-ro  0 1\n' "$root_uuid"
+                [ "$SWAP_SIZE" != "none" ] && echo "/swapfile none swap sw 0 0"
+            fi
+            [ -n "$esp_uuid" ] && printf 'UUID=%s  /boot/efi  vfat  umask=0077  0 1\n' "$esp_uuid"
         } > "$TARGET/etc/fstab"
     fi
 
@@ -410,9 +483,17 @@ EOF
     run_step "Setting user password" \
         bash -c "printf '%s:%s\n' \"$USERNAME\" \"$PASSWORD\" | chroot $TARGET chpasswd"
 
-    if [ "$SWAP_SIZE" != "none" ]; then
+    if [ "$SWAP_SIZE" != "none" ] && [ "$FILESYSTEM" != "btrfs" ]; then
         run_step "Creating swap file ($SWAP_SIZE)" bash -c \
             "fallocate -l $SWAP_SIZE $TARGET/swapfile && chmod 600 $TARGET/swapfile && mkswap $TARGET/swapfile"
+    fi
+
+    if [ "$FILESYSTEM" = "btrfs" ]; then
+        printf 'ALGO=zstd\nPERCENT=25\n' > "$TARGET/etc/default/zramswap"
+        run_step "Enabling zram swap" in_target systemctl enable zramswap.service
+        run_step "Configuring snapper" in_target snapper -c root create-config /
+        run_step "Enabling snapper timers" \
+            in_target systemctl enable snapper-timeline.timer snapper-cleanup.timer
     fi
 }
 
@@ -463,6 +544,7 @@ do_install() {
     step_sources
     step_base_packages
     step_desktop
+    step_profile
     step_system_config
     step_bootloader
     step_finish
@@ -490,6 +572,8 @@ Hostname      : $HOSTNAME_P
 Root password : $([ -n "$ROOT_PASSWORD" ] && echo set || echo not set)
 User          : ${USERNAME:-not configured}
 Desktop       : $PROFILE
+Profile       : $SYS_PROFILE
+Filesystem    : $FILESYSTEM
 Swap          : $swap
 Timezone      : $TIMEZONE
 Keyboard      : $KEYMAP
@@ -504,7 +588,9 @@ menu_main() {
             --menu "Penguix $VERSION  ·  guided installation\n\nSelect an option and press Enter." \
             26 80 13 \
             "disk"     "Disk configuration      $(disk_state)" \
-            "desktop"  "Desktop profile         $PROFILE" \
+            "filesystem" "Filesystem            $FILESYSTEM" \
+            "desktop"  "Desktop environment     $PROFILE" \
+            "profile"  "Software profile        $SYS_PROFILE" \
             "user"     "User account            ${USERNAME:-not configured}" \
             "root"     "Root password           $([ -n "$ROOT_PASSWORD" ] && echo set || echo not set)" \
             "hostname" "Hostname                $HOSTNAME_P" \
@@ -522,8 +608,10 @@ menu_main() {
             }
 
         case "$choice" in
-            disk)     config_disk ;;
-            desktop)  config_profile ;;
+            disk)       config_disk ;;
+            filesystem) config_filesystem ;;
+            desktop)    config_profile ;;
+            profile)    config_sysprofile ;;
             user)     config_user ;;
             root)     config_root_password ;;
             hostname) config_hostname ;;
@@ -567,6 +655,8 @@ main() {
         ROOT_PASSWORD="${PENGUIX_ROOT_PASSWORD:-$PASSWORD}"
         PROFILE="${PENGUIX_PROFILE:-xfce}"
         SWAP_SIZE="${PENGUIX_SWAP:-2G}"
+        FILESYSTEM="${PENGUIX_FS:-ext4}"
+        SYS_PROFILE="${PENGUIX_SYSPROFILE:-standard}"
         do_install
         return 0
     fi

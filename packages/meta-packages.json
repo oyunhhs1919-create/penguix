@@ -1,0 +1,983 @@
+[
+  {
+    "name": "penguix-pinfo",
+    "group": "tools",
+    "summary": "pinfo - one screen with everything about the system",
+    "description": "Shows host, system, kernel, uptime, CPU, load, memory, swap, disk and address in one block. --json prints the same data as JSON for scripts.",
+    "depends": [
+      "bash",
+      "coreutils"
+    ],
+    "bin": "pinfo",
+    "source": "src/tools/pinfo",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pinfo",
+        "note": ""
+      },
+      {
+        "title": "Show the summary",
+        "cmd": "pinfo",
+        "note": ""
+      },
+      {
+        "title": "Use it in a script",
+        "cmd": "pinfo --json | jq .memory",
+        "note": "Requires jq."
+      }
+    ]
+  },
+  {
+    "name": "penguix-pfree",
+    "group": "tools",
+    "summary": "pfree - disk usage with colour warnings",
+    "description": "Lists every real filesystem with its usage. Mounts above 70 percent turn yellow, above 85 percent red. The threshold is configurable with PFREE_WARN.",
+    "depends": [
+      "bash",
+      "coreutils"
+    ],
+    "bin": "pfree",
+    "source": "src/tools/pfree",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pfree",
+        "note": ""
+      },
+      {
+        "title": "Show disk usage",
+        "cmd": "pfree",
+        "note": ""
+      },
+      {
+        "title": "Change the warning level",
+        "cmd": "PFREE_WARN=95 pfree",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-pbig",
+    "group": "tools",
+    "summary": "pbig - find the largest files under a path",
+    "description": "Walks a directory and prints the biggest files first. Useful before a backup or when a disk is full.",
+    "depends": [
+      "bash",
+      "coreutils",
+      "findutils"
+    ],
+    "bin": "pbig",
+    "source": "src/tools/pbig",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pbig",
+        "note": ""
+      },
+      {
+        "title": "Top 20 in your home",
+        "cmd": "pbig",
+        "note": ""
+      },
+      {
+        "title": "Top 30 in /var",
+        "cmd": "pbig /var 30",
+        "note": ""
+      },
+      {
+        "title": "Find what fills the root disk",
+        "cmd": "sudo pbig / 40",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-pports",
+    "group": "tools",
+    "summary": "pports - listening ports and the process behind them",
+    "description": "One table of every listening TCP and UDP socket with the owning program. No more remembering ss flags.",
+    "depends": [
+      "bash",
+      "iproute2",
+      "gawk"
+    ],
+    "bin": "pports",
+    "source": "src/tools/pports",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pports",
+        "note": ""
+      },
+      {
+        "title": "List all listeners",
+        "cmd": "pports",
+        "note": ""
+      },
+      {
+        "title": "Check one port",
+        "cmd": "pports | grep 8080",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-pnet",
+    "group": "tools",
+    "summary": "pnet - network check in one command",
+    "description": "Tests the default gateway, name resolution and HTTPS in a few seconds. Use it first when the network feels broken.",
+    "depends": [
+      "bash",
+      "iproute2",
+      "curl"
+    ],
+    "bin": "pnet",
+    "source": "src/tools/pnet",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pnet",
+        "note": ""
+      },
+      {
+        "title": "Run the check",
+        "cmd": "pnet",
+        "note": ""
+      },
+      {
+        "title": "Test a specific name",
+        "cmd": "pnet && pdns example.com",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-pclean",
+    "group": "tools",
+    "summary": "pclean - reclaim disk space safely",
+    "description": "Cleans the apt cache, old journal entries, thumbnails, stale /tmp files and unused packages. Prints how much space it freed.",
+    "depends": [
+      "bash",
+      "apt"
+    ],
+    "bin": "pclean",
+    "source": "src/tools/pclean",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pclean",
+        "note": ""
+      },
+      {
+        "title": "See what it would do",
+        "cmd": "sudo pclean --dry-run",
+        "note": ""
+      },
+      {
+        "title": "Clean the system",
+        "cmd": "sudo pclean",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-preport",
+    "group": "tools",
+    "summary": "preport - collect a support bundle",
+    "description": "Packs kernel, hardware, journal and package information into one tar.gz so a bug report is easy to send.",
+    "depends": [
+      "bash",
+      "coreutils",
+      "systemd"
+    ],
+    "bin": "preport",
+    "source": "src/tools/preport",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-preport",
+        "note": ""
+      },
+      {
+        "title": "Create a report",
+        "cmd": "preport",
+        "note": ""
+      },
+      {
+        "title": "Write it to a chosen path",
+        "cmd": "preport /tmp/my-report.tar.gz",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-psvc",
+    "group": "tools",
+    "summary": "psvc - short systemd service helper",
+    "description": "List failed units, list running services, restart a unit or read its last log lines without typing systemctl and journalctl.",
+    "depends": [
+      "bash",
+      "systemd"
+    ],
+    "bin": "psvc",
+    "source": "src/tools/psvc",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-psvc",
+        "note": ""
+      },
+      {
+        "title": "Show failed units",
+        "cmd": "psvc failed",
+        "note": ""
+      },
+      {
+        "title": "Restart a service",
+        "cmd": "sudo psvc restart bluetooth",
+        "note": ""
+      },
+      {
+        "title": "Read its log",
+        "cmd": "psvc logs bluetooth",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-pbat",
+    "group": "tools",
+    "summary": "pbat - battery and power profile",
+    "description": "Prints charge, state and power profile. On a desktop it says so instead of failing.",
+    "depends": [
+      "bash"
+    ],
+    "bin": "pbat",
+    "source": "src/tools/pbat",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pbat",
+        "note": ""
+      },
+      {
+        "title": "Check the battery",
+        "cmd": "pbat",
+        "note": ""
+      },
+      {
+        "title": "Show it in a status bar",
+        "cmd": "pbat | head -1",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-ptemp",
+    "group": "tools",
+    "summary": "ptemp - temperatures from every sensor",
+    "description": "Reads thermal zones and hwmon sensors, deduplicates them and colours the output: green below 70 C, yellow to 85 C, red above.",
+    "depends": [
+      "bash",
+      "coreutils"
+    ],
+    "bin": "ptemp",
+    "source": "src/tools/ptemp",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-ptemp",
+        "note": ""
+      },
+      {
+        "title": "Read the sensors",
+        "cmd": "ptemp",
+        "note": ""
+      },
+      {
+        "title": "Watch it once per second",
+        "cmd": "watch -n1 ptemp",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-pwho",
+    "group": "tools",
+    "summary": "pwho - which program holds a port",
+    "description": "Answers the question that ss makes hard: what is running on port 3000?",
+    "depends": [
+      "bash",
+      "iproute2",
+      "gawk"
+    ],
+    "bin": "pwho",
+    "source": "src/tools/pwho",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pwho",
+        "note": ""
+      },
+      {
+        "title": "Check port 8080",
+        "cmd": "pwho 8080",
+        "note": ""
+      },
+      {
+        "title": "Free the port",
+        "cmd": "pwho 8080",
+        "note": "Read the process name, then stop it with: sudo psvc restart <service>"
+      }
+    ]
+  },
+  {
+    "name": "penguix-pdns",
+    "group": "tools",
+    "summary": "pdns - compare DNS resolvers",
+    "description": "Resolves a name through the system resolver and three public ones, and shows the time each one took.",
+    "depends": [
+      "bash",
+      "coreutils",
+      "bind9-dnsutils"
+    ],
+    "bin": "pdns",
+    "source": "src/tools/pdns",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pdns",
+        "note": ""
+      },
+      {
+        "title": "Compare resolvers",
+        "cmd": "pdns deb.debian.org",
+        "note": ""
+      },
+      {
+        "title": "Test a local name",
+        "cmd": "pdns printer.local",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-pkey",
+    "group": "tools",
+    "summary": "pkey - create and show an SSH key",
+    "description": "Creates an ed25519 key if there is none, prints the public key and can copy it to a server in one step.",
+    "depends": [
+      "bash",
+      "openssh-client"
+    ],
+    "bin": "pkey",
+    "source": "src/tools/pkey",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pkey",
+        "note": ""
+      },
+      {
+        "title": "Create and show the key",
+        "cmd": "pkey",
+        "note": ""
+      },
+      {
+        "title": "Copy it to a server",
+        "cmd": "pkey user@192.168.1.20",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-pfind",
+    "group": "tools",
+    "summary": "pfind - find files by name, size and age",
+    "description": "Readable replacement for find: pfind --name '*.log' --bigger 10M --newer 7.",
+    "depends": [
+      "bash",
+      "findutils"
+    ],
+    "bin": "pfind",
+    "source": "src/tools/pfind",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pfind",
+        "note": ""
+      },
+      {
+        "title": "Find logs",
+        "cmd": "pfind --name '*.log'",
+        "note": ""
+      },
+      {
+        "title": "Big recent files",
+        "cmd": "pfind --name '*' --bigger 100M --newer 7",
+        "note": ""
+      },
+      {
+        "title": "Search another tree",
+        "cmd": "pfind --path /var --name '*.gz'",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-pdup",
+    "group": "tools",
+    "summary": "pdup - report duplicate files",
+    "description": "Hashes files larger than 1 MiB in a directory and lists the duplicates.",
+    "depends": [
+      "bash",
+      "coreutils",
+      "findutils"
+    ],
+    "bin": "pdup",
+    "source": "src/tools/pdup",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pdup",
+        "note": ""
+      },
+      {
+        "title": "Scan your home",
+        "cmd": "pdup ~",
+        "note": ""
+      },
+      {
+        "title": "Scan a photo archive",
+        "cmd": "pdup /data/photos",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-pbackup",
+    "group": "tools",
+    "summary": "pbackup - rsync your home and rotate copies",
+    "description": "Copies your home to a mounted drive with rsync, keeps the newest five copies and skips caches and trash.",
+    "depends": [
+      "bash",
+      "rsync"
+    ],
+    "bin": "pbackup",
+    "source": "src/tools/pbackup",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pbackup",
+        "note": ""
+      },
+      {
+        "title": "Back up to a USB drive",
+        "cmd": "pbackup /media/usb",
+        "note": ""
+      },
+      {
+        "title": "Back up to a network mount",
+        "cmd": "pbackup /mnt/nas/backups",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-pusb",
+    "group": "tools",
+    "summary": "pusb - write an ISO to a USB stick",
+    "description": "Shows the target device, asks you to type ERASE, writes the image with dd and flushes the cache.",
+    "depends": [
+      "bash",
+      "coreutils"
+    ],
+    "bin": "pusb",
+    "source": "src/tools/pusb",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pusb",
+        "note": ""
+      },
+      {
+        "title": "Write the Penguix ISO",
+        "cmd": "pusb penguix-1.0-amd64.iso /dev/sdX",
+        "note": "Confirm the device name with lsblk first."
+      }
+    ]
+  },
+  {
+    "name": "penguix-pwhy",
+    "group": "tools",
+    "summary": "pwhy - explain why a package is installed",
+    "description": "Tells you whether you installed a package by hand or a dependency pulled it in, plus which installed packages depend on it.",
+    "depends": [
+      "bash",
+      "apt"
+    ],
+    "bin": "pwhy",
+    "source": "src/tools/pwhy",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pwhy",
+        "note": ""
+      },
+      {
+        "title": "Ask about a package",
+        "cmd": "pwhy libpng16-16",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-pupd",
+    "group": "tools",
+    "summary": "pupd - summary of pending updates",
+    "description": "Counts pending updates, separates security ones and prints the short list instead of the full apt output.",
+    "depends": [
+      "bash",
+      "apt"
+    ],
+    "bin": "pupd",
+    "source": "src/tools/pupd",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pupd",
+        "note": ""
+      },
+      {
+        "title": "Check for updates",
+        "cmd": "pupd",
+        "note": ""
+      },
+      {
+        "title": "Apply them",
+        "cmd": "sudo tux update",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-pmotd",
+    "group": "tools",
+    "summary": "pmotd - the Penguix message of the day",
+    "description": "Prints a short status block at login: version, uptime, load, memory, disk and pending updates.",
+    "depends": [
+      "bash",
+      "apt"
+    ],
+    "bin": "pmotd",
+    "source": "src/tools/pmotd",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pmotd",
+        "note": ""
+      },
+      {
+        "title": "Preview it",
+        "cmd": "pmotd",
+        "note": ""
+      },
+      {
+        "title": "Install it as /etc/motd",
+        "cmd": "sudo pmotd --install",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-prain",
+    "group": "visual",
+    "summary": "prain - Matrix style rain",
+    "description": "Green characters fall down the screen. Runs until you press Ctrl-C.",
+    "depends": [
+      "python3"
+    ],
+    "bin": "prain",
+    "source": "src/anim/prain",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-prain",
+        "note": ""
+      },
+      {
+        "title": "Start the rain",
+        "cmd": "prain",
+        "note": "Ctrl-C to stop."
+      }
+    ]
+  },
+  {
+    "name": "penguix-plava",
+    "group": "visual",
+    "summary": "plava - lava lamp",
+    "description": "Slow moving blobs of colour, like the lamp on a 1970s shelf.",
+    "depends": [
+      "python3"
+    ],
+    "bin": "plava",
+    "source": "src/anim/plava",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-plava",
+        "note": ""
+      },
+      {
+        "title": "Start the lamp",
+        "cmd": "plava",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-pfire",
+    "group": "visual",
+    "summary": "pfire - fire in the terminal",
+    "description": "A flame that burns at the bottom of the window and licks upward.",
+    "depends": [
+      "python3"
+    ],
+    "bin": "pfire",
+    "source": "src/anim/pfire",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pfire",
+        "note": ""
+      },
+      {
+        "title": "Light the fire",
+        "cmd": "pfire",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-pstars",
+    "group": "visual",
+    "summary": "pstars - warp starfield",
+    "description": "Stars fly past the camera. Good for a spare monitor or a demo.",
+    "depends": [
+      "python3"
+    ],
+    "bin": "pstars",
+    "source": "src/anim/pstars",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pstars",
+        "note": ""
+      },
+      {
+        "title": "Start warp",
+        "cmd": "pstars",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-ppipes",
+    "group": "visual",
+    "summary": "ppipes - endless pipes",
+    "description": "A pipe grows in random directions and changes colour, like the old screensaver.",
+    "depends": [
+      "python3"
+    ],
+    "bin": "ppipes",
+    "source": "src/anim/ppipes",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-ppipes",
+        "note": ""
+      },
+      {
+        "title": "Start drawing",
+        "cmd": "ppipes",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-paqua",
+    "group": "visual",
+    "summary": "paqua - aquarium with penguins",
+    "description": "Fish swim, bubbles rise and a penguin walks along the floor.",
+    "depends": [
+      "python3"
+    ],
+    "bin": "paqua",
+    "source": "src/anim/paqua",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-paqua",
+        "note": ""
+      },
+      {
+        "title": "Open the aquarium",
+        "cmd": "paqua",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-pclock",
+    "group": "visual",
+    "summary": "pclock - large terminal clock",
+    "description": "A big five-row clock with the date under it. Redraws once a minute.",
+    "depends": [
+      "python3"
+    ],
+    "bin": "pclock",
+    "source": "src/anim/pclock",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pclock",
+        "note": ""
+      },
+      {
+        "title": "Show the clock",
+        "cmd": "pclock",
+        "note": ""
+      },
+      {
+        "title": "Use it as a login screen toy",
+        "cmd": "pclock",
+        "note": "Ctrl-C to leave."
+      }
+    ]
+  },
+  {
+    "name": "penguix-pbounce",
+    "group": "visual",
+    "summary": "pbounce - bouncing logo",
+    "description": "The word PENGUIX bounces around the window and changes colour on every wall.",
+    "depends": [
+      "python3"
+    ],
+    "bin": "pbounce",
+    "source": "src/anim/pbounce",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pbounce",
+        "note": ""
+      },
+      {
+        "title": "Start bouncing",
+        "cmd": "pbounce",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-pplasma",
+    "group": "visual",
+    "summary": "pplasma - plasma field",
+    "description": "Smooth waves of colour made from overlapping sine fields.",
+    "depends": [
+      "python3"
+    ],
+    "bin": "pplasma",
+    "source": "src/anim/pplasma",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-pplasma",
+        "note": ""
+      },
+      {
+        "title": "Start plasma",
+        "cmd": "pplasma",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-psnake",
+    "group": "visual",
+    "summary": "psnake - snake game",
+    "description": "The classic snake: arrow keys move, q quits, food makes the snake longer and faster.",
+    "depends": [
+      "python3"
+    ],
+    "bin": "psnake",
+    "source": "src/anim/psnake",
+    "commands": [
+      {
+        "title": "Install",
+        "cmd": "sudo tux install penguix-psnake",
+        "note": ""
+      },
+      {
+        "title": "Play",
+        "cmd": "psnake",
+        "note": "Arrow keys to steer, q to quit."
+      }
+    ]
+  },
+  {
+    "name": "pengu-cli",
+    "generated": false,
+    "summary": "The tux command: packages, updates, doctor, profiles and snapshots",
+    "description": "One command for daily work. tux wraps apt with short names, suggestions for typos, a health check, software profiles and btrfs snapshots. pengu is an alias.",
+    "depends": [
+      "apt",
+      "bash"
+    ],
+    "commands": [
+      {
+        "title": "Install a package",
+        "cmd": "sudo tux install firefox-esr",
+        "note": "Searches the Debian and Penguix repositories together."
+      },
+      {
+        "title": "Search",
+        "cmd": "tux search video editor",
+        "note": ""
+      },
+      {
+        "title": "Full system update",
+        "cmd": "sudo tux update",
+        "note": "Refreshes lists, upgrades packages and updates Flatpaks."
+      },
+      {
+        "title": "Health check",
+        "cmd": "tux doctor",
+        "note": "Disk, services, updates, repository and hardware in one screen."
+      },
+      {
+        "title": "Switch software profile",
+        "cmd": "sudo tux profile gamer",
+        "note": "minimal | standard | developer | gamer"
+      },
+      {
+        "title": "Take a btrfs snapshot",
+        "cmd": "sudo tux snapshot create before-upgrade",
+        "note": "btrfs root only."
+      }
+    ]
+  },
+  {
+    "name": "penguix-update",
+    "generated": false,
+    "summary": "Update menu with snapshot and rollback support",
+    "description": "A whiptail menu that refreshes lists, upgrades the system and can roll back to a snapshot when something breaks.",
+    "depends": [
+      "apt",
+      "whiptail"
+    ],
+    "commands": [
+      {
+        "title": "Open the update menu",
+        "cmd": "sudo penguix-update",
+        "note": ""
+      },
+      {
+        "title": "Roll back after a bad update",
+        "cmd": "sudo penguix-update --rollback",
+        "note": "Lists snapshots and restores the chosen one."
+      }
+    ]
+  },
+  {
+    "name": "penguix-welcome",
+    "generated": false,
+    "summary": "First-login welcome screen",
+    "description": "Shows the release notes and the first steps after installation.",
+    "depends": [
+      "whiptail"
+    ],
+    "commands": [
+      {
+        "title": "Show it again",
+        "cmd": "penguix-welcome",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-installer",
+    "generated": false,
+    "summary": "Guided installer with disk preview, filesystem and profile choice",
+    "description": "The installer that runs from the live ISO: disk selection with a preview, ext4 or btrfs, desktop and software profile, user and root account.",
+    "depends": [
+      "whiptail",
+      "debootstrap",
+      "parted"
+    ],
+    "commands": [
+      {
+        "title": "Start the installer",
+        "cmd": "sudo penguix-install",
+        "note": "Also available from the boot menu as Install Penguix (guided)."
+      },
+      {
+        "title": "Install into a mounted root",
+        "cmd": "sudo PENGUIX_TARGET=/mnt penguix-install",
+        "note": "Manual disk configuration mode."
+      },
+      {
+        "title": "Read the installation log",
+        "cmd": "less /var/log/penguix-install.log",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-base-files",
+    "generated": false,
+    "summary": "Identity, wallpapers, fastfetch config and boot themes",
+    "description": "Ships /etc/os-release, the motd, the fastfetch configuration with the Tux logo, wallpapers, the GRUB theme and the Plymouth boot theme.",
+    "depends": [
+      "base-files"
+    ],
+    "commands": [
+      {
+        "title": "Show the release identity",
+        "cmd": "cat /etc/os-release",
+        "note": ""
+      },
+      {
+        "title": "Show system info",
+        "cmd": "fastfetch",
+        "note": "Uses the Penguix Tux logo."
+      },
+      {
+        "title": "List the wallpapers",
+        "cmd": "ls /usr/share/backgrounds/penguix/",
+        "note": ""
+      }
+    ]
+  },
+  {
+    "name": "penguix-desktop-settings",
+    "generated": false,
+    "summary": "Desktop defaults, fonts and theme tweaks",
+    "description": "Default settings for the supported desktops: fonts, GTK theme, icon theme and terminal defaults.",
+    "depends": [
+      "fonts-dejavu"
+    ],
+    "commands": [
+      {
+        "title": "Re-apply the defaults",
+        "cmd": "sudo dpkg-reconfigure penguix-desktop-settings",
+        "note": ""
+      },
+      {
+        "title": "List the theme files",
+        "cmd": "dpkg -L penguix-desktop-settings",
+        "note": ""
+      }
+    ]
+  }
+]

@@ -1,0 +1,12 @@
+Package: penguix-pbackup
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, rsync
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pbackup - rsync your home and rotate copies
+ Copies your home to a mounted drive with rsync, keeps the newest five copies and skips caches and trash.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

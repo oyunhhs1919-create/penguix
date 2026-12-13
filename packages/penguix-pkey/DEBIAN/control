@@ -1,0 +1,12 @@
+Package: penguix-pkey
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, openssh-client
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pkey - create and show an SSH key
+ Creates an ed25519 key if there is none, prints the public key and can copy it to a server in one step.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

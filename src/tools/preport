@@ -1,0 +1,17 @@
+#!/bin/bash
+# preport - collect a support bundle for bug reports
+set -uo pipefail
+out=${1:-/tmp/penguix-report-$(date +%Y%m%d-%H%M).tar.gz}
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+{ uname -a; echo; cat /etc/os-release; echo; lscpu; echo; free -h; echo; df -h; echo; ip -brief address; } > "$tmp/summary.txt" 2>&1
+journalctl -b -p 4 --no-pager > "$tmp/journal.txt" 2>/dev/null || true
+lsmod > "$tmp/modules.txt" 2>/dev/null || true
+lspci -nn > "$tmp/pci.txt" 2>/dev/null || true
+lsusb > "$tmp/usb.txt" 2>/dev/null || true
+dpkg -l > "$tmp/packages.txt" 2>/dev/null || true
+
+tar -czf "$out" -C "$tmp" .
+echo "preport: $out"
+echo "review the file before sharing it; it contains system details."

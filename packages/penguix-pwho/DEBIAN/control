@@ -1,0 +1,12 @@
+Package: penguix-pwho
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, iproute2, gawk
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pwho - which program holds a port
+ Answers the question that ss makes hard: what is running on port 3000?
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

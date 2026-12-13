@@ -1,0 +1,12 @@
+Package: penguix-pmotd
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, apt
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pmotd - the Penguix message of the day
+ Prints a short status block at login: version, uptime, load, memory, disk and pending updates.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

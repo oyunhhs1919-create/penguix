@@ -1,0 +1,12 @@
+Package: penguix-pbig
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, coreutils, findutils
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pbig - find the largest files under a path
+ Walks a directory and prints the biggest files first. Useful before a backup or when a disk is full.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

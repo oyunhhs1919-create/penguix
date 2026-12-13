@@ -1,0 +1,32 @@
+#!/bin/bash
+# pinfo - one-screen system summary
+set -uo pipefail
+. /etc/os-release 2>/dev/null || true
+up=$(uptime -p 2>/dev/null | sed 's/^up //')
+cpu=$(awk -F': ' '/model name/{print $2; exit}' /proc/cpuinfo | sed 's/  */ /g')
+cores=$(nproc 2>/dev/null || echo "?")
+mem=$(free -h | awk '/^Mem:/{print $3" / "$2}')
+swap=$(free -h | awk '/^Swap:/{print $3" / "$2}')
+disk=$(df -h / | awk 'NR==2{print $3" / "$2" ("$5")"}')
+ip=$(hostname -I 2>/dev/null | awk '{print $1}')
+load=$(cut -d' ' -f1-3 /proc/loadavg)
+
+if [ "${1:-}" = "--json" ]; then
+  printf '{"host":"%s","system":"%s","kernel":"%s","uptime":"%s","cpu":"%s","cores":%s,"memory":"%s","disk":"%s","address":"%s"}\n' \
+    "$(hostname)" "${PRETTY_NAME:-Penguix}" "$(uname -r)" "${up:-?}" "${cpu:-?}" "${cores//[^0-9]/0}" "$mem" "$disk" "${ip:-none}"
+  exit 0
+fi
+
+printf '\n  Penguix system summary\n'
+printf '  %s\n' "--------------------------------------------------"
+printf '  %-9s %s\n' "Host" "$(hostname)"
+printf '  %-9s %s\n' "System" "${PRETTY_NAME:-Penguix}"
+printf '  %-9s %s\n' "Kernel" "$(uname -r)"
+printf '  %-9s %s\n' "Uptime" "${up:-?}"
+printf '  %-9s %s (%s cores)\n' "CPU" "${cpu:-?}" "$cores"
+printf '  %-9s %s\n' "Load" "$load"
+printf '  %-9s %s\n' "Memory" "$mem"
+printf '  %-9s %s\n' "Swap" "$swap"
+printf '  %-9s %s\n' "Disk /" "$disk"
+printf '  %-9s %s\n' "Address" "${ip:-none}"
+printf '\n'

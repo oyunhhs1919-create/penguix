@@ -1,0 +1,12 @@
+Package: penguix-pwhy
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, apt
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pwhy - explain why a package is installed
+ Tells you whether you installed a package by hand or a dependency pulled it in, plus which installed packages depend on it.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

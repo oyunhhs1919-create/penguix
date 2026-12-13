@@ -1,0 +1,12 @@
+Package: penguix-pfree
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, coreutils
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pfree - disk usage with colour warnings
+ Lists every real filesystem with its usage. Mounts above 70 percent turn yellow, above 85 percent red. The threshold is configurable with PFREE_WARN.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

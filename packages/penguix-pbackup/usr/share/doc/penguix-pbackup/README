@@ -1,0 +1,29 @@
+penguix-pbackup
+===============
+
+pbackup - rsync your home and rotate copies
+
+Copies your home to a mounted drive with rsync, keeps the newest five copies and skips caches and trash.
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+  - rsync
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pbackup
+
+  Back up to a USB drive
+    $ pbackup /media/usb
+
+  Back up to a network mount
+    $ pbackup /mnt/nas/backups
+
+Install or remove
+-----------------
+  sudo tux install penguix-pbackup
+  sudo tux remove penguix-pbackup
+
+Maintainer: Huseyin Deger <root@penguix.local>

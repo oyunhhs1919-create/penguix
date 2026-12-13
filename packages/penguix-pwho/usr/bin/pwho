@@ -1,0 +1,16 @@
+#!/bin/bash
+# pwho - which process holds a port
+set -uo pipefail
+port=${1:-}
+[ -n "$port" ] || { echo "usage: pwho <port>" >&2; exit 1; }
+found=0
+while read -r proto local peer proc; do
+  case "$local" in *":$port"|*":$port "*)
+    echo "$proto  $local  $proc"; found=1 ;;
+  esac
+done < <(ss -tulpnH 2>/dev/null | awk '{
+  proc = $0; sub(/^.*users:\(\("/, "", proc); sub(/".*$/, "", proc);
+  if (proc == $0) proc = "-";
+  print $1, $5, $6, proc
+}')
+[ "$found" = 0 ] && echo "pwho: nothing listens on port $port"

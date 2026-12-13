@@ -1,0 +1,27 @@
+{
+  "name": "penguix-pkey",
+  "group": "tools",
+  "summary": "pkey - create and show an SSH key",
+  "description": "Creates an ed25519 key if there is none, prints the public key and can copy it to a server in one step.",
+  "depends": [
+    "bash",
+    "openssh-client"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pkey",
+      "note": ""
+    },
+    {
+      "title": "Create and show the key",
+      "cmd": "pkey",
+      "note": ""
+    },
+    {
+      "title": "Copy it to a server",
+      "cmd": "pkey user@192.168.1.20",
+      "note": ""
+    }
+  ]
+}

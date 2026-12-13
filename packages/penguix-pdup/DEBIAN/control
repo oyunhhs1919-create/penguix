@@ -1,0 +1,12 @@
+Package: penguix-pdup
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, coreutils, findutils
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pdup - report duplicate files
+ Hashes files larger than 1 MiB in a directory and lists the duplicates.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

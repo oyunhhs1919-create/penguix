@@ -1,0 +1,28 @@
+{
+  "name": "penguix-pports",
+  "group": "tools",
+  "summary": "pports - listening ports and the process behind them",
+  "description": "One table of every listening TCP and UDP socket with the owning program. No more remembering ss flags.",
+  "depends": [
+    "bash",
+    "iproute2",
+    "gawk"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pports",
+      "note": ""
+    },
+    {
+      "title": "List all listeners",
+      "cmd": "pports",
+      "note": ""
+    },
+    {
+      "title": "Check one port",
+      "cmd": "pports | grep 8080",
+      "note": ""
+    }
+  ]
+}

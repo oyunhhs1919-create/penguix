@@ -1,0 +1,18 @@
+#!/bin/bash
+# pwhy - explain why a package is installed
+set -uo pipefail
+pkg=${1:-}
+[ -n "$pkg" ] || { echo "usage: pwhy <package>" >&2; exit 1; }
+dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q 'install ok installed' ||
+  { echo "pwhy: $pkg is not installed" >&2; exit 1; }
+
+echo "pwhy: $pkg"
+if apt-mark showmanual "$pkg" 2>/dev/null | grep -qx "$pkg"; then
+  echo "  reason: installed by hand"
+else
+  echo "  reason: pulled in as a dependency"
+fi
+echo "  size  : $(dpkg-query -W -f='${Installed-Size}' "$pkg" 2>/dev/null) KiB"
+echo
+echo "  installed packages that depend on it:"
+apt-cache rdepends --installed "$pkg" 2>/dev/null | tail -n +3 | sed 's/^ *//' | sort -u | head -15 | sed 's/^/    /'

@@ -1,0 +1,12 @@
+Package: penguix-preport
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, coreutils, systemd
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: preport - collect a support bundle
+ Packs kernel, hardware, journal and package information into one tar.gz so a bug report is easy to send.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

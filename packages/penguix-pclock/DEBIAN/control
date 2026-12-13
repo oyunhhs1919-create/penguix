@@ -1,0 +1,12 @@
+Package: penguix-pclock
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: python3
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pclock - large terminal clock
+ A big five-row clock with the date under it. Redraws once a minute.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

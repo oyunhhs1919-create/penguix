@@ -2,8 +2,10 @@
 # tux - Penguix package and system helper
 set -uo pipefail
 
-VERSION="1.2"
+VERSION="1.3"
 CONF_DIR="/etc/penguix"
+PROFILE_DIR="/usr/share/penguix/profiles"
+PROFILE_FILE="/etc/penguix/profile"
 
 if [ -t 1 ]; then
   R=$'\e[0m'; B=$'\e[1m'; Y=$'\e[33m'; G=$'\e[32m'; RD=$'\e[31m'; C=$'\e[36m'
@@ -83,9 +85,12 @@ SYSTEM
   tux info                   run fastfetch
 
 PENGUIX
+  tux doctor                 system health check
   tux driver                 GPU / firmware driver manager
   tux gaming-setup           install gaming packages
-  tux profile <name>         sched-ext: powersave|balanced|gaming|show
+  tux profile <name>         minimal|standard|developer|gamer|show
+  tux power <name>           sched-ext: powersave|balanced|gaming|show
+  tux snapshot <cmd>         list|create [desc]|delete <id>|restore <id>
   tux rollback <cmd>         snapper: list|create|restore <id>
   tux kernel <cmd>           lts|edge|list
   tux flatpak-setup          add the Flathub repository
@@ -297,22 +302,61 @@ cmd_gaming() {
   ok "gaming-setup finished. For Proton: Steam > Compatibility > Proton"
 }
 
+profile_packages() {
+  local f="$PROFILE_DIR/$1.list"
+  [ -f "$f" ] || return 1
+  grep -vE '^\s*(#|$)' "$f" | tr '\n' ' '
+}
+
 cmd_profile() {
-  need_root profile "$@"
+  local p="${1:-show}"
+  case "$p" in
+    powersave|balanced|gaming) cmd_power "$@" ;;
+    show)
+      local cur
+      cur=$(cat "$PROFILE_FILE" 2>/dev/null || echo "not set")
+      say "system profile: $cur"
+      say ""
+      say "available: minimal  standard  developer  gamer"
+      return 0 ;;
+    minimal|standard|developer|gamer) ;;
+    *) err "unknown profile: $p (minimal|standard|developer|gamer|show)"; exit 1 ;;
+  esac
+
+  need_root profile "$p"
+  local pkgs
+  pkgs=$(profile_packages "$p") || { err "profile file missing: $PROFILE_DIR/$p.list"; exit 1; }
+  [ -n "$pkgs" ] || { err "profile $p has no packages"; exit 1; }
+
+  if [ "$p" = "gamer" ]; then
+    dpkg --add-architecture i386 >/dev/null 2>&1 || true
+    apt-get update -qq >/dev/null 2>&1 || true
+  fi
+
+  info "applying profile: $p"
+  # shellcheck disable=SC2086
+  apt-get install -y --install-recommends $pkgs || { err "profile install failed"; exit 1; }
+  mkdir -p "$CONF_DIR"
+  printf '%s\n' "$p" > "$PROFILE_FILE"
+  ok "profile set to $p"
+}
+
+cmd_power() {
+  need_root power "$@"
   local p="${1:-show}"
   case "$p" in
     powersave) echo 'SCX_ARGS="--powersave"' > "$CONF_DIR/sched.conf" ;;
     balanced)  echo 'SCX_ARGS="--autopilot"'  > "$CONF_DIR/sched.conf" ;;
     gaming)    echo 'SCX_ARGS="--performance"' > "$CONF_DIR/sched.conf" ;;
     show)
-      say "active profile: $(cat "$CONF_DIR/sched.conf" 2>/dev/null || echo 'not set')"
+      say "active power profile: $(cat "$CONF_DIR/sched.conf" 2>/dev/null || echo 'not set')"
       systemctl status penguix-sched --no-pager 2>/dev/null | head -5 || true
       return 0 ;;
-    *) err "unknown profile: $p (powersave|balanced|gaming)"; exit 1 ;;
+    *) err "unknown power profile: $p (powersave|balanced|gaming)"; exit 1 ;;
   esac
   systemctl daemon-reload 2>/dev/null || true
   systemctl try-restart penguix-sched 2>/dev/null || true
-  ok "profile: $p"
+  ok "power profile: $p"
 }
 
 cmd_rollback() {
@@ -344,6 +388,132 @@ cmd_flatpak_setup() {
   ok "Flathub repository added"
 }
 
+cmd_doctor() {
+  local okc=0 warnc=0 failc=0
+  local c_ok="[ ok ]" c_warn="[warn]" c_fail="[fail]"
+  if [ -t 1 ]; then
+    c_ok="${G}[ ok ]${R}"; c_warn="${Y}[warn]${R}"; c_fail="${RD}[fail]${R}"
+  fi
+  chk_ok()   { printf '%s %s\n' "$c_ok" "$*"; okc=$((okc+1)); }
+  chk_warn() { printf '%s %s\n' "$c_warn" "$*"; warnc=$((warnc+1)); }
+  chk_fail() { printf '%s %s\n' "$c_fail" "$*"; failc=$((failc+1)); }
+
+  info "system"
+  if [ -r /etc/os-release ]; then
+    # shellcheck disable=SC1091
+    . /etc/os-release
+    say "  ${PRETTY_NAME:-Penguix}  ·  kernel $(uname -r)"
+  fi
+
+  info "storage"
+  local use fs
+  use=$(df -P / 2>/dev/null | awk 'NR==2{gsub("%","",$5); print $5}')
+  fs=$(findmnt -no FSTYPE / 2>/dev/null || echo unknown)
+  if [ -z "$use" ]; then
+    chk_fail "cannot read root filesystem usage"
+  elif [ "$use" -ge 90 ]; then
+    chk_fail "root filesystem ${use}% full (${fs})"
+  elif [ "$use" -ge 80 ]; then
+    chk_warn "root filesystem ${use}% full (${fs})"
+  else
+    chk_ok "root filesystem ${use}% used (${fs})"
+  fi
+
+  if [ "$fs" = "btrfs" ]; then
+    local btrfs_errors
+    btrfs_errors=$(btrfs device stats / 2>/dev/null | awk '{s+=$NF} END{print s+0}')
+    [ "${btrfs_errors:-0}" -eq 0 ] && chk_ok "btrfs device stats clean" \
+      || chk_warn "btrfs reports $btrfs_errors device errors"
+  fi
+
+  local failed
+  failed=$(systemctl --failed --no-legend --plain 2>/dev/null | wc -l)
+  if [ "${failed:-0}" -gt 0 ]; then
+    chk_warn "$failed failed systemd unit(s): systemctl --failed"
+  else
+    chk_ok "no failed systemd units"
+  fi
+
+  info "updates"
+  local upg last
+  upg=$(apt-get -s upgrade 2>/dev/null | grep -c '^Inst ')
+  last=$(stat -c %Y /var/lib/apt/periodic/update-success-stamp 2>/dev/null || echo 0)
+  if [ "${upg:-0}" -gt 0 ]; then
+    chk_warn "$upg package update(s) available: sudo tux update"
+  else
+    chk_ok "no pending package updates"
+  fi
+  if [ "${last:-0}" -gt 0 ]; then
+    local days=$(( ( $(date +%s) - last ) / 86400 ))
+    [ "$days" -le 7 ] && chk_ok "package lists refreshed ${days} day(s) ago" \
+      || chk_warn "package lists are ${days} days old: sudo tux refresh"
+  else
+    chk_warn "package lists were never refreshed: sudo tux refresh"
+  fi
+
+  info "repository"
+  local code
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 6 \
+    "https://oyunhhs1919-create.github.io/penguix/InRelease" 2>/dev/null)
+  case "$code" in
+    200) chk_ok "Penguix repository reachable" ;;
+    000|"") chk_warn "Penguix repository not reachable (offline?)" ;;
+    *) chk_warn "Penguix repository returned HTTP $code" ;;
+  esac
+
+  info "hardware"
+  local mem swap
+  mem=$(awk '/MemTotal/{printf "%d", $2/1024}' /proc/meminfo)
+  swap=$(awk '/SwapTotal/{printf "%d", $2/1024}' /proc/meminfo)
+  if [ "${swap:-0}" -gt 0 ]; then
+    chk_ok "memory ${mem} MiB, swap ${swap} MiB"
+  else
+    chk_warn "memory ${mem} MiB, no swap enabled"
+  fi
+
+  if command -v lspci >/dev/null 2>&1; then
+    if lspci | grep -qi 'vga.*nvidia' && ! lsmod | grep -q '^nvidia'; then
+      chk_warn "NVIDIA GPU detected without the proprietary driver: sudo tux driver"
+    else
+      chk_ok "graphics driver loaded"
+    fi
+  fi
+
+  local jerr
+  jerr=$(journalctl -p 3 -b --no-pager -q 2>/dev/null | wc -l)
+  if [ "${jerr:-0}" -gt 20 ]; then
+    chk_warn "$jerr error lines in this boot's journal: journalctl -p 3 -b"
+  else
+    chk_ok "journal errors in this boot: ${jerr:-0}"
+  fi
+
+  say ""
+  say "doctor: $okc ok, $warnc warning(s), $failc failure(s)"
+  [ "$failc" -eq 0 ]
+}
+
+cmd_snapshot() {
+  need_root snapshot "$@"
+  command -v snapper >/dev/null 2>&1 || {
+    err "snapper is not installed (snapshots need a btrfs root)"
+    say "    install with: sudo tux install snapper"
+    exit 1
+  }
+  [ "$(findmnt -no FSTYPE / 2>/dev/null)" = "btrfs" ] || {
+    err "root filesystem is not btrfs; snapshots are unavailable"
+    exit 1
+  }
+  case "${1:-list}" in
+    list)    snapper -c root list ;;
+    create)  snapper -c root create --description "${2:-manual}" --userdata important=yes ;;
+    delete)  [ -n "${2:-}" ] || { err "snapshot id required"; exit 1; }
+             snapper -c root delete "$2" ;;
+    restore) [ -n "${2:-}" ] || { err "snapshot id required"; exit 1; }
+             snapper -c root undochange "$2..0" ;;
+    *) err "usage: tux snapshot list|create [desc]|delete <id>|restore <id>"; exit 1 ;;
+  esac
+}
+
 cmd_clean() {
   need_root clean
   apt-get autoremove -y
@@ -370,6 +540,9 @@ main() {
     driver)           cmd_driver ;;
     gaming-setup)     cmd_gaming ;;
     profile)          cmd_profile "$@" ;;
+    power)            cmd_power "$@" ;;
+    doctor|check)     cmd_doctor ;;
+    snapshot|snap)    cmd_snapshot "$@" ;;
     rollback)         cmd_rollback "$@" ;;
     kernel)           cmd_kernel "$@" ;;
     flatpak-setup)    cmd_flatpak_setup ;;

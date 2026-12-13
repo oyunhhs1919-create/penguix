@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+import signal, sys
+
+def _cleanup(*_):
+    sys.stdout.write("\x1b[0m\x1b[?25h\x1b[?1049l")
+    sys.stdout.flush()
+    raise SystemExit(0)
+"""pstars - warp starfield."""
+import random, shutil, time
+
+CHARS = " .:+*#@"
+
+
+def main():
+    signal.signal(signal.SIGINT, _cleanup)
+    signal.signal(signal.SIGTERM, _cleanup)
+    sys.stdout.write("\x1b[?1049h\x1b[?25l\x1b[2J")
+    w, h = shutil.get_terminal_size(fallback=(80, 24))
+    cx, cy = w / 2, h / 2
+    stars = [[random.uniform(-1, 1), random.uniform(-1, 1), random.uniform(0.05, 1.0)]
+             for _ in range(140)]
+    while True:
+        buf = ["\x1b[2J"]
+        for s in stars:
+            s[2] -= 0.035
+            if s[2] <= 0.02:
+                s[0] = random.uniform(-1, 1)
+                s[1] = random.uniform(-1, 1)
+                s[2] = 1.0
+                continue
+            px = int(cx + s[0] / s[2] * (w / 6))
+            py = int(cy + s[1] / s[2] * (h / 6))
+            if 0 <= px < w and 0 <= py < h:
+                idx = max(0, min(len(CHARS) - 1, int((1 - s[2]) * len(CHARS))))
+                color = 231 if s[2] < 0.3 else 250 if s[2] < 0.6 else 240
+                buf.append(f"\x1b[{py+1};{px+1}H\x1b[38;5;{color}m{CHARS[idx]}")
+        sys.stdout.write("".join(buf))
+        sys.stdout.flush()
+        time.sleep(0.06)
+
+
+if __name__ == "__main__":
+    main()

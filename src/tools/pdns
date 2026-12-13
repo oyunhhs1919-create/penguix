@@ -1,0 +1,17 @@
+#!/bin/bash
+# pdns - compare DNS resolvers for a name
+set -uo pipefail
+dom=${1:-deb.debian.org}
+echo "pdns: $dom"
+for s in system 1.1.1.1 8.8.8.8 9.9.9.9; do
+  t0=$(date +%s%N)
+  if [ "$s" = system ]; then
+    ip=$(getent hosts "$dom" 2>/dev/null | awk '{print $1; exit}')
+  elif command -v dig >/dev/null 2>&1; then
+    ip=$(dig +short +time=2 +tries=1 "@$s" "$dom" A 2>/dev/null | head -1)
+  else
+    ip=""
+  fi
+  t1=$(date +%s%N)
+  printf '  %-10s %-18s %4s ms\n' "$s" "${ip:-fail}" "$(( (t1 - t0) / 1000000 ))"
+done

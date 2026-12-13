@@ -1,0 +1,33 @@
+penguix-pbig
+============
+
+pbig - find the largest files under a path
+
+Walks a directory and prints the biggest files first. Useful before a backup or when a disk is full.
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+  - coreutils
+  - findutils
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pbig
+
+  Top 20 in your home
+    $ pbig
+
+  Top 30 in /var
+    $ pbig /var 30
+
+  Find what fills the root disk
+    $ sudo pbig / 40
+
+Install or remove
+-----------------
+  sudo tux install penguix-pbig
+  sudo tux remove penguix-pbig
+
+Maintainer: Huseyin Deger <root@penguix.local>

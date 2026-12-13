@@ -1,0 +1,27 @@
+{
+  "name": "penguix-pclean",
+  "group": "tools",
+  "summary": "pclean - reclaim disk space safely",
+  "description": "Cleans the apt cache, old journal entries, thumbnails, stale /tmp files and unused packages. Prints how much space it freed.",
+  "depends": [
+    "bash",
+    "apt"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pclean",
+      "note": ""
+    },
+    {
+      "title": "See what it would do",
+      "cmd": "sudo pclean --dry-run",
+      "note": ""
+    },
+    {
+      "title": "Clean the system",
+      "cmd": "sudo pclean",
+      "note": ""
+    }
+  ]
+}

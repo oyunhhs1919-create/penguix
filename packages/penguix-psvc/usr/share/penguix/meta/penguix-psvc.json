@@ -1,0 +1,32 @@
+{
+  "name": "penguix-psvc",
+  "group": "tools",
+  "summary": "psvc - short systemd service helper",
+  "description": "List failed units, list running services, restart a unit or read its last log lines without typing systemctl and journalctl.",
+  "depends": [
+    "bash",
+    "systemd"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-psvc",
+      "note": ""
+    },
+    {
+      "title": "Show failed units",
+      "cmd": "psvc failed",
+      "note": ""
+    },
+    {
+      "title": "Restart a service",
+      "cmd": "sudo psvc restart bluetooth",
+      "note": ""
+    },
+    {
+      "title": "Read its log",
+      "cmd": "psvc logs bluetooth",
+      "note": ""
+    }
+  ]
+}

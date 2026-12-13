@@ -1,0 +1,12 @@
+Package: penguix-pclean
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, apt
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pclean - reclaim disk space safely
+ Cleans the apt cache, old journal entries, thumbnails, stale /tmp files and unused packages. Prints how much space it freed.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

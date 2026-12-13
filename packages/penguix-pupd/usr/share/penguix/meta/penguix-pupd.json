@@ -1,0 +1,27 @@
+{
+  "name": "penguix-pupd",
+  "group": "tools",
+  "summary": "pupd - summary of pending updates",
+  "description": "Counts pending updates, separates security ones and prints the short list instead of the full apt output.",
+  "depends": [
+    "bash",
+    "apt"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pupd",
+      "note": ""
+    },
+    {
+      "title": "Check for updates",
+      "cmd": "pupd",
+      "note": ""
+    },
+    {
+      "title": "Apply them",
+      "cmd": "sudo tux update",
+      "note": ""
+    }
+  ]
+}

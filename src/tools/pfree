@@ -1,0 +1,16 @@
+#!/bin/bash
+# pfree - disk usage with colour thresholds
+set -uo pipefail
+warn=${PFREE_WARN:-85}
+printf '%-24s %6s %6s %6s %5s  %s\n' SOURCE SIZE USED AVAIL USE MOUNT
+df -h -x tmpfs -x devtmpfs -x squashfs --output=source,size,used,avail,pcent,target 2>/dev/null | tail -n +2 |
+while read -r src size used avail pcent mnt; do
+  n=${pcent%\%}
+  if [ "${n:-0}" -ge "$warn" ]; then
+    printf '\033[31m%-24s %6s %6s %6s %5s  %s\033[0m\n' "$src" "$size" "$used" "$avail" "$pcent" "$mnt"
+  elif [ "${n:-0}" -ge 70 ]; then
+    printf '\033[33m%-24s %6s %6s %6s %5s  %s\033[0m\n' "$src" "$size" "$used" "$avail" "$pcent" "$mnt"
+  else
+    printf '%-24s %6s %6s %6s %5s  %s\n' "$src" "$size" "$used" "$avail" "$pcent" "$mnt"
+  fi
+done

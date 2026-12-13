@@ -1,0 +1,28 @@
+{
+  "name": "penguix-pwho",
+  "group": "tools",
+  "summary": "pwho - which program holds a port",
+  "description": "Answers the question that ss makes hard: what is running on port 3000?",
+  "depends": [
+    "bash",
+    "iproute2",
+    "gawk"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pwho",
+      "note": ""
+    },
+    {
+      "title": "Check port 8080",
+      "cmd": "pwho 8080",
+      "note": ""
+    },
+    {
+      "title": "Free the port",
+      "cmd": "pwho 8080",
+      "note": "Read the process name, then stop it with: sudo psvc restart <service>"
+    }
+  ]
+}

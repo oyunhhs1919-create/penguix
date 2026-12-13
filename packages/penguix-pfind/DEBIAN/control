@@ -1,0 +1,12 @@
+Package: penguix-pfind
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, findutils
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pfind - find files by name, size and age
+ Readable replacement for find: pfind --name '*.log' --bigger 10M --newer 7.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

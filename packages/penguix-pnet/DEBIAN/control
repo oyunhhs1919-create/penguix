@@ -1,0 +1,12 @@
+Package: penguix-pnet
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, iproute2, curl
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pnet - network check in one command
+ Tests the default gateway, name resolution and HTTPS in a few seconds. Use it first when the network feels broken.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

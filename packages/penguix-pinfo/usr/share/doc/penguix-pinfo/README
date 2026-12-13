@@ -1,0 +1,30 @@
+penguix-pinfo
+=============
+
+pinfo - one screen with everything about the system
+
+Shows host, system, kernel, uptime, CPU, load, memory, swap, disk and address in one block. --json prints the same data as JSON for scripts.
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+  - coreutils
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pinfo
+
+  Show the summary
+    $ pinfo
+
+  Use it in a script
+    $ pinfo --json | jq .memory
+    Requires jq.
+
+Install or remove
+-----------------
+  sudo tux install penguix-pinfo
+  sudo tux remove penguix-pinfo
+
+Maintainer: Huseyin Deger <root@penguix.local>

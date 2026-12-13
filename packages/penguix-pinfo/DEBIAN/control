@@ -1,0 +1,12 @@
+Package: penguix-pinfo
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, coreutils
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pinfo - one screen with everything about the system
+ Shows host, system, kernel, uptime, CPU, load, memory, swap, disk and address in one block. --json prints the same data as JSON for scripts.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

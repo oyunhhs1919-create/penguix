@@ -1,0 +1,12 @@
+Package: penguix-psvc
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, systemd
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: psvc - short systemd service helper
+ List failed units, list running services, restart a unit or read its last log lines without typing systemctl and journalctl.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

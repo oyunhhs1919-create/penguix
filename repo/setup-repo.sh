@@ -25,6 +25,9 @@ gpg --export "$KEYID" > "$KEYRING_PKG/penguix-archive-keyring.gpg"
 
 cp "$DEBS"/*.deb "$POOL/pool/main/" 2>/dev/null || true
 
+mkdir -p "$POOL/meta"
+find "$ROOT/packages" -path "*/usr/share/penguix/meta/*.json" -exec cp {} "$POOL/meta/" \; 2>/dev/null || true
+
 cd "$POOL"
 apt-ftparchive packages pool > Packages
 gzip -kf Packages

@@ -1,0 +1,12 @@
+#!/bin/bash
+# psvc - small systemd service helper
+set -uo pipefail
+case "${1:-list}" in
+  failed)  systemctl --failed --no-pager ;;
+  list)    systemctl list-units --type=service --state=running --no-pager | head -30 ;;
+  restart) [ -n "${2:-}" ] || { echo "usage: psvc restart <unit>" >&2; exit 1; }
+           sudo systemctl restart "$2" && echo "psvc: restarted $2" ;;
+  logs)    [ -n "${2:-}" ] || { echo "usage: psvc logs <unit>" >&2; exit 1; }
+           journalctl -u "$2" -n 40 --no-pager ;;
+  *) echo "usage: psvc failed|list|restart <unit>|logs <unit>" >&2; exit 1 ;;
+esac

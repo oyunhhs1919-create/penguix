@@ -4,6 +4,7 @@ import argparse
 import datetime
 import email.utils
 import html
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -197,6 +198,38 @@ footer .links{{display:flex;gap:1.25rem;flex-wrap:wrap;margin-bottom:.75rem}}
 .btn{{display:inline-block;background:var(--accent);color:#161922;font-weight:700;padding:.7rem 1.3rem;border-radius:10px}}
 .btn:hover{{text-decoration:none;filter:brightness(1.08)}}
 kbd{{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:.05rem .35rem;font-size:.85em}}
+.filter{{width:100%;margin:1.1rem 0 1.3rem;padding:.65rem .9rem;border-radius:10px;border:1px solid var(--line);background:#0b0d12;color:var(--fg);font:15px ui-sans-serif,system-ui,sans-serif}}
+.filter:focus{{outline:none;border-color:rgba(250,200,30,.5)}}
+.exp{{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:6px;width:22px;height:22px;margin-right:.55rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;transition:transform .15s,color .15s,border-color .15s}}
+.exp:hover{{color:var(--accent);border-color:rgba(250,200,30,.45)}}
+.exp.open{{transform:rotate(90deg);color:var(--accent)}}
+tr.detail>td{{padding:0;border-bottom:1px solid var(--line);background:#0b0d12}}
+.panel{{padding:1rem 1.1rem 1.25rem}}
+.pdesc{{margin:0 0 .85rem;color:var(--muted);font-size:.92rem;max-width:60rem}}
+.deps{{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-bottom:1rem}}
+.deps .lbl{{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-right:.25rem}}
+.chip{{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:.15rem .6rem;font:12px ui-monospace,Menlo,monospace;color:#cfd5e0}}
+.cmdgrid{{display:grid;gap:.7rem}}
+@media(min-width:60rem){{.cmdgrid{{grid-template-columns:1fr 1fr}}}}
+.cmd{{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.85rem 2.7rem .85rem .9rem}}
+.cmdtitle{{display:block;font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:.45rem}}
+.cmd pre{{margin:0;background:#0b0d12;border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;overflow:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}}
+.cmd code{{color:#dfe3ea;white-space:pre}}
+.cmdcopy{{position:absolute;top:.5rem;right:.5rem;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--muted);cursor:pointer;transition:color .15s,border-color .15s}}
+.cmdcopy:hover{{color:var(--accent);border-color:rgba(250,200,30,.45)}}
+.cmdcopy.copied{{color:var(--ok);border-color:rgba(74,222,128,.45)}}
+.cmdcopy .i-check{{display:none}}
+.cmdcopy.copied .i-copy{{display:none}}
+.cmdcopy.copied .i-check{{display:block}}
+.cmdnote{{margin:.45rem 0 0;font-size:.8rem;color:var(--muted)}}
+.grp{{display:inline-block;font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;padding:.12rem .45rem;border-radius:5px;margin-right:.5rem;vertical-align:middle;border:1px solid var(--line)}}
+.grp.tools{{color:#4ade80;border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.08)}}
+.grp.visual{{color:#c084fc;border-color:rgba(192,132,252,.35);background:rgba(192,132,252,.08)}}
+.grp.system{{color:#60a5fa;border-color:rgba(96,165,250,.35);background:rgba(96,165,250,.08)}}
+.grpfilter{{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}}
+.grpfilter button{{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:.35rem .9rem;font-size:.85rem;cursor:pointer}}
+.grpfilter button:hover{{color:var(--fg);border-color:rgba(250,200,30,.4)}}
+.grpfilter button.active{{background:var(--accent);border-color:var(--accent);color:#161922;font-weight:700}}
 </style>
 </head>
 <body>
@@ -363,13 +396,158 @@ document.querySelectorAll('.copy').forEach(function (btn) {{
 """
 
 
+COPY_ICON = """<svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>"""
+
+GROUP_LABEL = {"tools": "tool", "visual": "animation", "system": "system"}
+
+CHEVRON = """<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>"""
+
+
+def load_meta(pool):
+    meta = {}
+    mdir = Path(pool) / "meta"
+    if not mdir.is_dir():
+        return meta
+    for path in sorted(mdir.glob("*.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if data.get("name"):
+            meta[data["name"]] = data
+    return meta
+
+
+def dep_chips(depends):
+    items = [d.strip().split(" ")[0] for d in (depends or "").split(",") if d.strip()]
+    return "".join(f'<span class="chip">{html.escape(i)}</span>' for i in items)
+
+
+def command_box(cmd):
+    note = f'<p class="cmdnote">{html.escape(cmd["note"])}</p>' if cmd.get("note") else ""
+    return f"""<div class="cmd">
+  <span class="cmdtitle">{html.escape(cmd['title'])}</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command">{COPY_ICON}</button>
+  <pre><code>{html.escape(cmd['cmd'])}</code></pre>
+  {note}
+</div>"""
+
+
+def package_rows(packages, meta):
+    out = []
+    for p in packages:
+        name = p.get("Package", "")
+        info = meta.get(name, {})
+        summary = info.get("summary") or short_desc(p)
+        desc = info.get("description") or short_desc(p)
+        commands = info.get("commands") or [
+            {"title": "Install", "cmd": f"sudo tux install {name}", "note": ""}
+        ]
+        boxes = "\n".join(command_box(c) for c in commands)
+        group = info.get("group", "tools")
+        search = f"{name} {summary} {' '.join(info.get('depends', []))}".lower()
+        out.append(f"""        <tr class="pkg" data-group="{html.escape(group)}" data-search="{html.escape(search)}">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-{html.escape(name)}" title="Show commands">{CHEVRON}</button><span class="grp {html.escape(group)}">{html.escape(GROUP_LABEL.get(group, group))}</span><code>{html.escape(name)}</code></td>
+          <td class="muted">{html.escape(p.get('Version',''))}</td>
+          <td class="muted">{html.escape(p.get('Architecture',''))}</td>
+          <td>{html.escape(summary)}</td>
+          <td class="muted num">{human_size(p.get('Size'))}</td>
+        </tr>
+        <tr class="detail" id="d-{html.escape(name)}" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">{html.escape(desc)}</p>
+              <div class="deps"><span class="lbl">installs</span>{dep_chips(p.get('Depends',''))}</div>
+              <div class="cmdgrid">
+{boxes}
+              </div>
+            </div>
+          </td>
+        </tr>""")
+    return "\n".join(out)
+
+
+SCRIPT = """
+<script>
+(function () {
+  document.querySelectorAll('.exp').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var row = document.getElementById(btn.getAttribute('aria-controls'));
+      if (!row) return;
+      var opening = row.hasAttribute('hidden');
+      if (opening) { row.removeAttribute('hidden'); } else { row.setAttribute('hidden', ''); }
+      btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      btn.classList.toggle('open', opening);
+    });
+  });
+
+  document.querySelectorAll('.cmdcopy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = btn.parentElement.querySelector('pre');
+      if (!pre) return;
+      var text = pre.innerText;
+      var done = function () {
+        btn.classList.add('copied');
+        setTimeout(function () { btn.classList.remove('copied'); }, 1400);
+      };
+      var fallback = function () {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } else {
+        fallback();
+      }
+    });
+  });
+
+  var filter = document.getElementById('pkgfilter');
+  var groupBar = document.getElementById('grpfilter');
+  var activeGroup = 'all';
+
+  function applyFilters() {
+    var q = filter ? filter.value.toLowerCase().trim() : '';
+    document.querySelectorAll('tr.pkg').forEach(function (tr) {
+      var okGroup = activeGroup === 'all' || tr.dataset.group === activeGroup;
+      var okText = !q || tr.dataset.search.indexOf(q) !== -1;
+      var hit = okGroup && okText;
+      tr.style.display = hit ? '' : 'none';
+      var d = document.getElementById(tr.querySelector('.exp').getAttribute('aria-controls'));
+      if (d) { d.style.display = hit ? '' : 'none'; }
+    });
+  }
+
+  if (filter) { filter.addEventListener('input', applyFilters); }
+  if (groupBar) {
+    groupBar.querySelectorAll('button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        groupBar.querySelectorAll('button').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        activeGroup = btn.dataset.group;
+        applyFilters();
+      });
+    });
+  }
+})();
+</script>
+"""
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--pool", required=True, help="repository directory (InRelease, Packages, pool/)")
-    ap.add_argument("--out", required=True, help="index.html to generate")
+    ap.add_argument("--pool", required=True)
+    ap.add_argument("--out", required=True)
     ap.add_argument("--repo-url", required=True)
-    ap.add_argument("--logo", default="", help="SVG file to inline")
+    ap.add_argument("--logo", default="")
     args = ap.parse_args()
+
     html_main = build_html(args)
     out = Path(args.out)
     out.write_text(html_main, encoding="utf-8")
@@ -377,19 +555,14 @@ def main():
 
     head = html_main.split("<body>")[0].replace("<title>Penguix APT deposu</title>",
                                                  "<title>Penguix - packages</title>")
-    packages = parse_stanzas((Path(args.pool) / "Packages").read_text())
+    pool = Path(args.pool)
+    packages = parse_stanzas((pool / "Packages").read_text())
     packages.sort(key=lambda x: x.get("Package", ""))
-    rows = "\n".join(
-        f"""        <tr>
-          <td title="{html.escape(p.get('Depends',''))}"><code>{html.escape(p.get('Package',''))}</code></td>
-          <td class="muted">{html.escape(p.get('Version',''))}</td>
-          <td class="muted">{html.escape(p.get('Architecture',''))}</td>
-          <td>{html.escape(short_desc(p))}</td>
-          <td class="muted num">{human_size(p.get('Size'))}</td>
-        </tr>"""
-        for p in packages
-    )
-    page = head + """<body>
+    meta = load_meta(pool)
+    documented = sum(1 for p in packages if p.get("Package") in meta)
+    rows = package_rows(packages, meta)
+
+    page = head + f"""<body>
 <nav class="toc">
   <div class="wrap">
     <ul>
@@ -405,13 +578,20 @@ def main():
 <section id="paketler">
   <div class="wrap">
     <h2><span class="n">01</span>Packages</h2>
-    <p class="lead">""" + str(len(packages)) + """ packages in this repository. The list is generated from the <code>Packages</code> file on every publish.</p>
-    <p class="muted" style="font-size:.9rem">Install: <code>sudo tux install &lt;package&gt;</code> &mdash; the Debian and Penguix repositories are searched together in one command.</p>
+    <p class="lead">{len(packages)} packages in this repository, {documented} with command documentation. Click the arrow next to a package to open its commands.</p>
+    <p class="muted" style="font-size:.9rem">Every command sits in its own box; the icon in the corner copies it. Install with <code>sudo tux install &lt;package&gt;</code> &mdash; the Debian and Penguix repositories are searched together.</p>
+    <div class="grpfilter" id="grpfilter">
+      <button type="button" data-group="all" class="active">All packages</button>
+      <button type="button" data-group="tools">Helper tools</button>
+      <button type="button" data-group="visual">Terminal animations</button>
+      <button type="button" data-group="system">System</button>
+    </div>
+    <input class="filter" id="pkgfilter" type="search" placeholder="Filter by name, description or dependency..." autocomplete="off">
     <div class="scroll">
       <table>
-        <thead><tr><th>Package</th><th>Version</th><th>Architecture</th><th>Description</th><th class="num">.deb</th></tr></thead>
+        <thead><tr><th>Package</th><th>Version</th><th>Arch</th><th>Description</th><th class="num">.deb</th></tr></thead>
         <tbody>
-""" + rows + """
+{rows}
         </tbody>
       </table>
     </div>
@@ -424,6 +604,7 @@ def main():
     <p>This page is generated automatically by <code>tools/gen-repo-index.py</code>.</p>
   </div>
 </footer>
+{SCRIPT}
 </body>
 </html>
 """

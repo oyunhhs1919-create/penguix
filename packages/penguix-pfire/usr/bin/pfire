@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+import signal, sys
+
+def _cleanup(*_):
+    sys.stdout.write("\x1b[0m\x1b[?25h\x1b[?1049l")
+    sys.stdout.flush()
+    raise SystemExit(0)
+"""pfire - a fire made of characters."""
+import random, shutil, time
+
+RAMP = " .:-=+*#%@"
+
+
+def main():
+    signal.signal(signal.SIGINT, _cleanup)
+    signal.signal(signal.SIGTERM, _cleanup)
+    sys.stdout.write("\x1b[?1049h\x1b[?25l\x1b[2J")
+    w, h = shutil.get_terminal_size(fallback=(80, 24))
+    w = max(20, min(w, 120))
+    h = max(8, h)
+    fire = [[0] * w for _ in range(h)]
+    while True:
+        for x in range(w):
+            fire[h - 1][x] = random.randint(6, 9) if random.random() > 0.25 else 0
+        for y in range(h - 1, 0, -1):
+            for x in range(w):
+                v = fire[y][x]
+                if v == 0:
+                    continue
+                nx = max(0, min(w - 1, x + random.randint(-1, 1)))
+                fire[y - 1][nx] = max(0, v - random.randint(0, 2))
+        buf = []
+        for y in range(h):
+            for x in range(w):
+                v = fire[y][x]
+                ch = RAMP[min(len(RAMP) - 1, v)]
+                color = 196 if v >= 7 else 202 if v >= 5 else 208 if v >= 3 else 88
+                buf.append(f"\x1b[{y+1};{x+1}H\x1b[38;5;{color}m{ch}")
+        sys.stdout.write("".join(buf))
+        sys.stdout.flush()
+        time.sleep(0.07)
+
+
+if __name__ == "__main__":
+    main()

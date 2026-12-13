@@ -1,0 +1,22 @@
+{
+  "name": "penguix-update",
+  "group": "tools",
+  "summary": "Update menu with snapshot and rollback support",
+  "description": "A whiptail menu that refreshes lists, upgrades the system and can roll back to a snapshot when something breaks.",
+  "depends": [
+    "apt",
+    "whiptail"
+  ],
+  "commands": [
+    {
+      "title": "Open the update menu",
+      "cmd": "sudo penguix-update",
+      "note": ""
+    },
+    {
+      "title": "Roll back after a bad update",
+      "cmd": "sudo penguix-update --rollback",
+      "note": "Lists snapshots and restores the chosen one."
+    }
+  ]
+}

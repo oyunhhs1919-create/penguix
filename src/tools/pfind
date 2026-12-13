@@ -1,0 +1,19 @@
+#!/bin/bash
+# pfind - find files by name, size or age
+set -uo pipefail
+name=""; bigger=""; newer=""; path="."
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --name)   name=${2:-}; shift 2 ;;
+    --bigger) bigger=${2:-}; shift 2 ;;
+    --newer)  newer=${2:-}; shift 2 ;;
+    --path)   path=${2:-.}; shift 2 ;;
+    -h|--help) echo "usage: pfind --name '*.log' [--bigger 10M] [--newer 7] [--path DIR]"; exit 0 ;;
+    *) echo "pfind: unknown option $1" >&2; exit 1 ;;
+  esac
+done
+[ -n "$name" ] || { echo "usage: pfind --name '*.log' [--bigger 10M] [--newer 7]" >&2; exit 1; }
+args=(-type f -iname "$name")
+[ -n "$bigger" ] && args+=(-size "+$bigger")
+[ -n "$newer" ] && args+=(-mtime "-$newer")
+find "$path" "${args[@]}" 2>/dev/null | head -50

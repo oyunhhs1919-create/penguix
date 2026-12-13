@@ -1,0 +1,12 @@
+Package: penguix-psnake
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: python3
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: psnake - snake game
+ The classic snake: arrow keys move, q quits, food makes the snake longer and faster.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

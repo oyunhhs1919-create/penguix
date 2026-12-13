@@ -132,8 +132,17 @@ debootstrap
 parted
 dosfstools
 e2fsprogs
+btrfs-progs
 gdisk
 whiptail
+network-manager
+snapper
+zram-tools
+firmware-iwlwifi
+firmware-realtek
+lshw
+pciutils
+usbutils
 plymouth
 plymouth-themes
 fastfetch

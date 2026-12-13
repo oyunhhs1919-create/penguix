@@ -1,0 +1,32 @@
+penguix-pfind
+=============
+
+pfind - find files by name, size and age
+
+Readable replacement for find: pfind --name '*.log' --bigger 10M --newer 7.
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+  - findutils
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pfind
+
+  Find logs
+    $ pfind --name '*.log'
+
+  Big recent files
+    $ pfind --name '*' --bigger 100M --newer 7
+
+  Search another tree
+    $ pfind --path /var --name '*.gz'
+
+Install or remove
+-----------------
+  sudo tux install penguix-pfind
+  sudo tux remove penguix-pfind
+
+Maintainer: Huseyin Deger <root@penguix.local>

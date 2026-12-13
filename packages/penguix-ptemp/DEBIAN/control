@@ -1,0 +1,12 @@
+Package: penguix-ptemp
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, coreutils
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: ptemp - temperatures from every sensor
+ Reads thermal zones and hwmon sensors, deduplicates them and colours the output: green below 70 C, yellow to 85 C, red above.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

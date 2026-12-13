@@ -1,0 +1,12 @@
+Package: penguix-pbat
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pbat - battery and power profile
+ Prints charge, state and power profile. On a desktop it says so instead of failing.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

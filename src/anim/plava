@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+import signal, sys
+
+def _cleanup(*_):
+    sys.stdout.write("\x1b[0m\x1b[?25h\x1b[?1049l")
+    sys.stdout.flush()
+    raise SystemExit(0)
+"""plava - a lava lamp made of characters."""
+import math, random, shutil, time
+
+RAMP = " .:-=+*#%@"
+
+
+def main():
+    signal.signal(signal.SIGINT, _cleanup)
+    signal.signal(signal.SIGTERM, _cleanup)
+    sys.stdout.write("\x1b[?1049h\x1b[?25l\x1b[2J")
+    w, h = shutil.get_terminal_size(fallback=(80, 24))
+    w = max(20, min(w, 100))
+    h = max(8, h)
+    blobs = [{"x": random.uniform(0, w), "y": random.uniform(0, h),
+              "vx": random.uniform(-0.35, 0.35), "vy": random.uniform(-0.18, 0.18),
+              "r": random.uniform(5, 11)} for _ in range(6)]
+    t = 0.0
+    while True:
+        t += 0.05
+        for b in blobs:
+            b["x"] += b["vx"]
+            b["y"] += b["vy"]
+            if b["x"] < 0 or b["x"] > w:
+                b["vx"] *= -1
+            if b["y"] < 0 or b["y"] > h:
+                b["vy"] *= -1
+        buf = []
+        for row in range(h):
+            for col in range(w):
+                v = 0.0
+                for b in blobs:
+                    dx = (col - b["x"]) / (b["r"] * 0.9)
+                    dy = (row - b["y"]) / (b["r"] * 0.45)
+                    v += 1.0 / (1.0 + dx * dx + dy * dy)
+                v += 0.25 * math.sin((col + t * 6) * 0.08) * math.cos((row - t * 4) * 0.12)
+                idx = max(0, min(len(RAMP) - 1, int(v * 2.2)))
+                color = 196 if v > 1.6 else 202 if v > 1.0 else 208 if v > 0.6 else 52
+                buf.append(f"\x1b[{row+1};{col+1}H\x1b[38;5;{color}m{RAMP[idx]}")
+        sys.stdout.write("".join(buf))
+        sys.stdout.flush()
+        time.sleep(0.06)
+
+
+if __name__ == "__main__":
+    main()

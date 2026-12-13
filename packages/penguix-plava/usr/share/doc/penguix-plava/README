@@ -1,0 +1,25 @@
+penguix-plava
+=============
+
+plava - lava lamp
+
+Slow moving blobs of colour, like the lamp on a 1970s shelf.
+
+Packages installed by this meta package
+---------------------------------------
+  - python3
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-plava
+
+  Start the lamp
+    $ plava
+
+Install or remove
+-----------------
+  sudo tux install penguix-plava
+  sudo tux remove penguix-plava
+
+Maintainer: Huseyin Deger <root@penguix.local>

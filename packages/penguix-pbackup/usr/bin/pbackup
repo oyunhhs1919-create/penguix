@@ -1,0 +1,15 @@
+#!/bin/bash
+# pbackup - rsync your home to a drive and keep the last 5 copies
+set -uo pipefail
+target=${1:-}
+[ -n "$target" ] || { echo "usage: pbackup /media/usb" >&2; exit 1; }
+[ -d "$target" ] || { echo "pbackup: not a directory: $target" >&2; exit 1; }
+stamp=$(date +%Y%m%d-%H%M)
+dest="$target/penguix-backup-$stamp"
+mkdir -p "$dest" || exit 1
+rsync -aH --info=progress2 \
+  --exclude=.cache --exclude='.local/share/Trash' --exclude='.mozilla/firefox/*/cache2' \
+  "$HOME/" "$dest/home/" || { echo "pbackup: rsync failed" >&2; exit 1; }
+echo "pbackup: written $dest"
+ls -d "$target"/penguix-backup-* 2>/dev/null | sort | head -n -5 | xargs -r rm -rf
+echo "pbackup: kept the newest 5 backups"

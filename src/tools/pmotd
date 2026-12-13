@@ -1,0 +1,20 @@
+#!/bin/bash
+# pmotd - print or install the Penguix message of the day
+set -uo pipefail
+. /etc/os-release 2>/dev/null || true
+body=$(cat <<EOF
+
+  ${PRETTY_NAME:-Penguix}  $(uname -r)
+  uptime $(uptime -p 2>/dev/null | sed 's/^up //')   load $(cut -d' ' -f1-3 /proc/loadavg)
+  memory $(free -h | awk '/^Mem:/{print $3" / "$2}')   disk $(df -h / | awk 'NR==2{print $5" used"}')
+  updates: $(apt list --upgradable 2>/dev/null | grep -c . )   help: tux --help
+
+EOF
+)
+if [ "${1:-}" = "--install" ]; then
+  [ "$(id -u)" -eq 0 ] || { echo "pmotd: run with sudo" >&2; exit 1; }
+  printf '%s' "$body" > /etc/motd
+  echo "pmotd: written /etc/motd"
+else
+  printf '%s' "$body"
+fi

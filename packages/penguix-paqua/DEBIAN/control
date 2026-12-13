@@ -1,0 +1,12 @@
+Package: penguix-paqua
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: python3
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: paqua - aquarium with penguins
+ Fish swim, bubbles rise and a penguin walks along the floor.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

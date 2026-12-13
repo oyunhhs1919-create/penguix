@@ -1,0 +1,24 @@
+#!/bin/bash
+# pnet - quick network diagnosis: gateway, DNS, HTTPS
+set -uo pipefail
+ok() { printf '  \033[32mok\033[0m   %s\n' "$*"; }
+bad() { printf '  \033[31mfail\033[0m %s\n' "$*"; }
+
+gw=$(ip route 2>/dev/null | awk '/^default/{print $3; exit}')
+echo "pnet: network check"
+printf '  %-14s %s\n' "gateway" "${gw:-none}"
+[ -n "$gw" ] && { ping -c1 -W2 "$gw" >/dev/null 2>&1 && ok "ping $gw" || bad "ping $gw"; }
+
+for h in 1.1.1.1 deb.debian.org; do
+  getent hosts "$h" >/dev/null 2>&1 && ok "resolve $h" || bad "resolve $h"
+done
+
+if curl -fsS --max-time 6 -o /dev/null https://deb.debian.org 2>/dev/null; then
+  ok "https deb.debian.org"
+else
+  bad "https deb.debian.org"
+fi
+
+if command -v curl >/dev/null 2>&1; then
+  printf '  %-14s %s\n' "public ip" "$(curl -fsS --max-time 5 https://ifconfig.me 2>/dev/null || echo unknown)"
+fi

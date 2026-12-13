@@ -1,0 +1,12 @@
+Package: penguix-pstars
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: python3
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pstars - warp starfield
+ Stars fly past the camera. Good for a spare monitor or a demo.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

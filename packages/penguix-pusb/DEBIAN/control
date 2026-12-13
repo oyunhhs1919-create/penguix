@@ -1,0 +1,12 @@
+Package: penguix-pusb
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, coreutils
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pusb - write an ISO to a USB stick
+ Shows the target device, asks you to type ERASE, writes the image with dd and flushes the cache.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

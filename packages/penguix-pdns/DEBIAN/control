@@ -1,0 +1,12 @@
+Package: penguix-pdns
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, coreutils, bind9-dnsutils
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pdns - compare DNS resolvers
+ Resolves a name through the system resolver and three public ones, and shows the time each one took.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

@@ -1,0 +1,27 @@
+penguix-pusb
+============
+
+pusb - write an ISO to a USB stick
+
+Shows the target device, asks you to type ERASE, writes the image with dd and flushes the cache.
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+  - coreutils
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pusb
+
+  Write the Penguix ISO
+    $ pusb penguix-1.0-amd64.iso /dev/sdX
+    Confirm the device name with lsblk first.
+
+Install or remove
+-----------------
+  sudo tux install penguix-pusb
+  sudo tux remove penguix-pusb
+
+Maintainer: Huseyin Deger <root@penguix.local>

@@ -1,0 +1,12 @@
+Package: penguix-pports
+Version: 1.0
+Section: utils
+Priority: optional
+Architecture: all
+Depends: bash, iproute2, gawk
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: pports - listening ports and the process behind them
+ One table of every listening TCP and UDP socket with the owning program. No more remembering ss flags.
+ .
+ This is a meta package: it installs the listed programs and ships
+ documentation for them. Removing it does not remove the programs.

@@ -1,0 +1,27 @@
+{
+  "name": "penguix-ptemp",
+  "group": "tools",
+  "summary": "ptemp - temperatures from every sensor",
+  "description": "Reads thermal zones and hwmon sensors, deduplicates them and colours the output: green below 70 C, yellow to 85 C, red above.",
+  "depends": [
+    "bash",
+    "coreutils"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-ptemp",
+      "note": ""
+    },
+    {
+      "title": "Read the sensors",
+      "cmd": "ptemp",
+      "note": ""
+    },
+    {
+      "title": "Watch it once per second",
+      "cmd": "watch -n1 ptemp",
+      "note": ""
+    }
+  ]
+}

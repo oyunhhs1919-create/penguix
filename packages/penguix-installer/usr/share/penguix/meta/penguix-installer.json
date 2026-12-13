@@ -1,0 +1,28 @@
+{
+  "name": "penguix-installer",
+  "group": "tools",
+  "summary": "Guided installer with disk preview, filesystem and profile choice",
+  "description": "The installer that runs from the live ISO: disk selection with a preview, ext4 or btrfs, desktop and software profile, user and root account.",
+  "depends": [
+    "whiptail",
+    "debootstrap",
+    "parted"
+  ],
+  "commands": [
+    {
+      "title": "Start the installer",
+      "cmd": "sudo penguix-install",
+      "note": "Also available from the boot menu as Install Penguix (guided)."
+    },
+    {
+      "title": "Install into a mounted root",
+      "cmd": "sudo PENGUIX_TARGET=/mnt penguix-install",
+      "note": "Manual disk configuration mode."
+    },
+    {
+      "title": "Read the installation log",
+      "cmd": "less /var/log/penguix-install.log",
+      "note": ""
+    }
+  ]
+}
