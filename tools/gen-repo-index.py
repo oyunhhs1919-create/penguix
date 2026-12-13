@@ -270,9 +270,9 @@ tr.detail>td{{padding:0;border-bottom:1px solid var(--line);background:#0b0d12}}
       <li><a href="#guvenlik">Security</a></li>
       <li><a href="#dogrulama">Verification</a></li>
       <li><a href="#bilgi">Repository info</a></li>
-      <li><a href="indir.html">Download</a></li>
+      <li><a href="paketler.html">Packages</a></li>
       <li class="spacer"></li>
-      <li><a class="btn-nav" href="paketler.html">Packages &rarr;</a></li>
+      <li><a class="btn-nav" href="indir.html">Download &rarr;</a></li>
     </ul>
   </div>
 </nav>
