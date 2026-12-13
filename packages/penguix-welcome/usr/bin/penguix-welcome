@@ -26,9 +26,9 @@ def has_gtk():
 def actions():
     return [
         ("Sistemi guncelle", "penguix-update"),
-        ("Surucu yoneticisi", "sudo pengu driver"),
-        ("Flathub kur", "sudo pengu flatpak-setup"),
-        ("Gaming setup", "sudo pengu gaming-setup"),
+        ("Surucu yoneticisi", "sudo tux driver"),
+        ("Flathub kur", "sudo tux flatpak-setup"),
+        ("Gaming setup", "sudo tux gaming-setup"),
         ("Dokumantasyon", "xdg-open /usr/share/doc/penguix/README.md || true"),
         ("Sistem bilgisi", "fastfetch"),
     ]

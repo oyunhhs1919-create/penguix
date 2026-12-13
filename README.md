@@ -42,17 +42,21 @@ ci/           GitHub Actions
 docs/         mimari ve paket dokümantasyonu
 ```
 
-## APT deposu
+## Paket yönetimi
 
-Depo 7/24 GitHub Pages üzerinde yayında:
-
-```
-https://oyunhhs1919-create.github.io/penguix
-```
-
-Kullanım:
+Penguix'te paket komutu `tux`'tur. Debian ve Penguix depolarını birlikte kullanır:
 
 ```bash
+sudo tux install fastfetch      # Debian deposundan gelir
+sudo tux install pengu-cli      # Penguix deposundan gelir
+sudo tux update                 # depoları yenile + yükselt
+tux search video editor
+```
+
+Penguix dışı bir Debian sisteminde depoyu elle eklemek isterseniz:
+
+```bash
+curl -fsSLO https://oyunhhs1919-create.github.io/penguix/penguix-archive-keyring.asc
 sudo install -m 644 penguix-archive-keyring.asc \
   /usr/share/keyrings/penguix-archive-keyring.gpg
 echo "deb [signed-by=/usr/share/keyrings/penguix-archive-keyring.gpg] \
@@ -60,6 +64,10 @@ https://oyunhhs1919-create.github.io/penguix ./" \
   | sudo tee /etc/apt/sources.list.d/penguix.list
 sudo apt update && sudo apt install pengu-cli
 ```
+
+Debian paketlerini kendi alan adınız üzerinden geçirmek isterseniz
+[tools/debian-proxy-worker.js](tools/debian-proxy-worker.js) ve
+[docs/PROXY.md](docs/PROXY.md) dosyalarına bakın.
 
 `main` dalına yapılan her push'ta `repo-publish` iş akışı paketleri derler,
 GPG ile imzalar ve `gh-pages` dalına yayınlar. Ayrıntı: [docs/REPO.md](docs/REPO.md).
