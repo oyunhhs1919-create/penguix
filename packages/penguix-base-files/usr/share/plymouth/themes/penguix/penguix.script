@@ -1,6 +1,6 @@
-# Penguix plymouth theme - walking Tux
-Window.SetBackgroundTopColor(0.039, 0.043, 0.070);
-Window.SetBackgroundBottomColor(0.016, 0.016, 0.031);
+# Penguix plymouth theme - Tux running boot animation
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
 
 screen_width = Window.GetWidth();
 screen_height = Window.GetHeight();
@@ -10,39 +10,64 @@ images = [];
 for (i = 0; i < frames; i++)
   images[i] = Image("tux-" + i + ".png");
 
-logo_w = 160;
-logo_h = 160;
-base_x = (screen_width - logo_w) / 2;
-base_y = screen_height * 0.42;
+logo_w = 140;
+
+title_image = Image.Text("Penguix 1.0", 0.980, 0.784, 0.117, 1.0);
+title_sprite = Sprite(title_image);
+title_sprite.SetX((screen_width - title_image.GetWidth()) / 2);
+title_sprite.SetY(screen_height * 0.22);
+title_sprite.SetZ(10);
+
+sub_image = Image.Text("penguix.local", 0.60, 0.64, 0.70, 1.0);
+sub_sprite = Sprite(sub_image);
+sub_sprite.SetX((screen_width - sub_image.GetWidth()) / 2);
+sub_sprite.SetY(screen_height * 0.22 + title_image.GetHeight() + 8);
+sub_sprite.SetZ(10);
 
 sprite = Sprite(images[0]);
-sprite.SetX(base_x);
-sprite.SetY(base_y);
-sprite.SetZ(10);
+sprite.SetZ(11);
 
-bar_w = screen_width * 0.40;
-bar_h = 8;
+bar_w = screen_width * 0.42;
+bar_h = 10;
 bar_x = (screen_width - bar_w) / 2;
-bar_y = screen_height * 0.70;
+bar_y = screen_height * 0.68;
+
+glow = Rectangle(bar_x - 6, bar_y - 6, bar_x + bar_w + 6, bar_y + bar_h + 6);
+glow.SetColor(0.980, 0.784, 0.117, 0.10);
+glow.SetZ(4);
 
 bar_bg = Rectangle(bar_x, bar_y, bar_x + bar_w, bar_y + bar_h);
-bar_bg.SetColor(0.16, 0.16, 0.22, 0.85);
+bar_bg.SetColor(0.12, 0.13, 0.18, 1.0);
 bar_bg.SetZ(5);
 
 bar_fg = Rectangle(bar_x, bar_y, bar_x, bar_y + bar_h);
-bar_fg.SetColor(0.95, 0.72, 0.11, 1.0);
+bar_fg.SetColor(0.980, 0.784, 0.117, 1.0);
 bar_fg.SetZ(6);
 
 progress = 0;
+shown = 0;
 phase = 0;
+span = screen_width - logo_w - 80;
 
 fun refresh_callback()
 {
-  phase = phase + 0.12;
+  phase = phase + 0.22;
   frame = Math.Int(phase) % frames;
   sprite.SetImage(images[frame]);
-  sprite.SetY(base_y + Math.Sin(phase) * 5);
-  bar_fg.SetWidth(bar_w * progress);
+
+  x = 40 + (Math.Sin(phase * 0.22) * 0.5 + 0.5) * span;
+  sprite.SetX(x);
+  sprite.SetY(screen_height * 0.42 + Math.Sin(phase * 1.4) * 7);
+
+  if (shown < progress)
+    shown = progress;
+  else
+    if (shown < 0.92)
+      shown = shown + 0.0015;
+
+  bar_fg.SetWidth(bar_w * shown);
+  if (shown > 0.99)
+    bar_fg.SetColor(0.31, 0.86, 0.51, 1.0);
 }
 
 fun boot_progress_callback(duration, progress_value)

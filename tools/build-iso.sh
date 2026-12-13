@@ -26,16 +26,23 @@ lb config \
   --distribution "$SUITE" \
   --archive-areas "main contrib non-free-firmware" \
   --debian-installer live \
-  --debian-installer-gui false \
-  --debian-installer-preseedfile "$ROOT/build/penguix-preseed.cfg" \
+  --debian-installer-gui true \
+  --bootappend-install "preseed/file=/cdrom/penguix-preseed.cfg priority=critical" \
   --apt-options "--yes -o Acquire::Check-Valid-Until=false" \
   --bootappend-live "boot=live components quiet splash" \
   --iso-application "Penguix 1.0" \
-  --iso-publisher "Penguix <root@penguix.local>" \
+  --iso-publisher "Penguix - Huseyin Deger <root@penguix.local>" \
   --iso-volume "PENGUIX" \
   --linux-flavours amd64 \
   --memtest none \
   --loadlin false
+
+mkdir -p config/includes.binary
+cp "$ROOT/build/penguix-preseed.cfg" config/includes.binary/penguix-preseed.cfg
+
+mkdir -p config/bootloaders/syslinux_common
+cp "$ROOT"/installer/iso/boot/syslinux_common/* config/bootloaders/syslinux_common/
+cp "$ROOT"/installer/iso/boot/splash.svg config/bootloaders/syslinux_common/splash.svg
 
 mkdir -p config/includes.chroot/usr/share/tasksel/descs
 cp "$ROOT"/installer/tasksel/tasks/*.desc config/includes.chroot/usr/share/tasksel/descs/
@@ -61,6 +68,56 @@ echo "deb [trusted=yes] file:///opt/penguix-repo ./" > /etc/apt/sources.list.d/p
 HOOK
 chmod 755 config/hooks/normal/0990-penguix-sources.hook.chroot
 
+cat > config/hooks/normal/0995-penguix-identity.hook.chroot <<'HOOK'
+#!/bin/sh
+set -e
+echo penguix > /etc/hostname
+printf 'Penguix 1.0 \\n \\l\n' > /etc/issue
+printf 'Penguix 1.0\n' > /etc/issue.net
+cat > /etc/motd <<'MOTD'
+
+  Welcome to Penguix 1.0
+
+  * Update system     : sudo penguix-update
+  * Install packages  : sudo tux install <paket>
+  * Pengu alias       : sudo pengu install <paket>
+  * Gaming setup      : sudo tux gaming-setup
+  * Driver manager    : sudo tux driver
+  * System info       : fastfetch
+
+MOTD
+cat > /etc/os-release <<'OSREL'
+PRETTY_NAME="Penguix 1.0"
+NAME="Penguix"
+VERSION_ID="1.0"
+VERSION="1.0"
+VERSION_CODENAME=penguix
+ID=penguix
+ID_LIKE=debian
+HOME_URL="https://oyunhhs1919-create.github.io/penguix/"
+SUPPORT_URL="https://github.com/oyunhhs1919-create/penguix/issues"
+BUG_REPORT_URL="https://github.com/oyunhhs1919-create/penguix/issues"
+LOGO=penguix-logo
+ANSI_COLOR="1;33"
+OSREL
+cat > /etc/lsb-release <<'LSB'
+DISTRIB_ID=Penguix
+DISTRIB_RELEASE=1.0
+DISTRIB_CODENAME=penguix
+DISTRIB_DESCRIPTION="Penguix 1.0"
+LSB
+HOOK
+chmod 755 config/hooks/normal/0995-penguix-identity.hook.chroot
+
+cat > config/hooks/normal/0996-penguix-plymouth.hook.chroot <<'HOOK'
+#!/bin/sh
+set -e
+if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+  plymouth-set-default-theme -R penguix || plymouth-set-default-theme penguix || true
+fi
+HOOK
+chmod 755 config/hooks/normal/0996-penguix-plymouth.hook.chroot
+
 mkdir -p config/package-lists
 cat > config/package-lists/penguix.list.chroot <<'EOF'
 penguix-base-files
@@ -68,6 +125,8 @@ penguix-desktop-settings
 penguix-welcome
 penguix-update
 pengu-cli
+plymouth
+plymouth-themes
 fastfetch
 flatpak
 zram-tools

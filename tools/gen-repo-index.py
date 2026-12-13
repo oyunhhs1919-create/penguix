@@ -160,6 +160,8 @@ nav.toc{{position:sticky;top:0;z-index:5;background:rgba(15,17,22,.92);backdrop-
 nav.toc ul{{display:flex;gap:1.25rem;list-style:none;margin:0;padding:.85rem 0;overflow-x:auto;font-size:.9rem}}
 nav.toc a{{color:var(--muted)}}
 nav.toc a:hover{{color:var(--accent)}}
+nav.toc li.spacer{{margin-left:auto}}
+nav.toc a.btn-nav{{background:var(--accent);color:#161922;font-weight:700;padding:.35rem .9rem;border-radius:999px}}
 section{{padding:2.75rem 0;border-bottom:1px solid var(--line)}}
 h2{{font-size:1.35rem;margin:0 0 1rem;letter-spacing:-.01em}}
 h2 .n{{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:.5rem}}
@@ -222,101 +224,19 @@ kbd{{background:var(--panel2);border:1px solid var(--line);border-radius:5px;pad
 <nav class="toc">
   <div class="wrap">
     <ul>
-      <li><a href="#indir">Indir</a></li>
-      <li><a href="#kullanim">Kullanim</a></li>
-      <li><a href="#paketler">Paketler</a></li>
       <li><a href="#kaynaklar">Kaynaklar</a></li>
       <li><a href="#guvenlik">Guvenlik</a></li>
       <li><a href="#dogrulama">Dogrulama</a></li>
       <li><a href="#bilgi">Depo bilgisi</a></li>
+      <li class="spacer"></li>
+      <li><a class="btn-nav" href="paketler.html">Paketler &rarr;</a></li>
     </ul>
   </div>
 </nav>
 
-<section id="indir">
-  <div class="wrap">
-    <h2><span class="n">00</span>Indir</h2>
-    <p class="lead">Penguix 1.0 amd64 &mdash; 2,26 GB. GitHub tek dosyada 2 GB siniri koydugu icin ISO iki parca halinde yayinlanir.</p>
-
-    <p><a class="btn" href="https://github.com/oyunhhs1919-create/penguix/releases/tag/v1.0">Penguix 1.0 surum sayfasi &rarr;</a></p>
-
-    <div class="scroll" style="margin-top:1.25rem">
-      <table>
-        <thead><tr><th>Dosya</th><th class="num">Boyut</th><th>Baglanti</th></tr></thead>
-        <tbody>
-          <tr><td><code>penguix-1.0-amd64.iso.part00</code></td><td class="num">1,2 GB</td><td><a href="https://github.com/oyunhhs1919-create/penguix/releases/download/v1.0/penguix-1.0-amd64.iso.part00">indir</a></td></tr>
-          <tr><td><code>penguix-1.0-amd64.iso.part01</code></td><td class="num">1,1 GB</td><td><a href="https://github.com/oyunhhs1919-create/penguix/releases/download/v1.0/penguix-1.0-amd64.iso.part01">indir</a></td></tr>
-          <tr><td><code>INDIRME.txt</code></td><td class="num">1 KB</td><td><a href="https://github.com/oyunhhs1919-create/penguix/releases/download/v1.0/INDIRME.txt">indir</a></td></tr>
-          <tr><td><code>penguix-1.0-amd64.iso.sha256</code></td><td class="num">92 B</td><td><a href="https://github.com/oyunhhs1919-create/penguix/releases/download/v1.0/penguix-1.0-amd64.iso.sha256">indir</a></td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h3>Birlestirme</h3>
-    {join_step}
-
-    <div class="note" style="margin-top:1rem">
-      Beklenen ozet: <code>2aafacace9f669d8107f8a757f2f9665dec049334e039e18a1144443d8c856b4</code><br>
-      Parcalar ayni klasorde olmali; <code>cat</code> sirasi part00 &rarr; part01.
-    </div>
-  </div>
-</section>
-
-<section id="kullanim">
-  <div class="wrap">
-    <h2><span class="n">01</span>Kullanim</h2>
-    <p class="lead">Penguix'te bu depo ve imza anahtari kurulumla birlikte gelir. Elle depo eklemeniz gerekmez.</p>
-
-    {use_main}
-
-    <div class="grid two" style="margin-top:1.5rem">
-      <div class="card hl">
-        <h4>Kurulum yok, hazir</h4>
-        <p>Anahtar <code>/usr/share/keyrings/penguix-archive-keyring.gpg</code> icinde, kaynak <code>/etc/apt/sources.list.d/penguix.list</code> icinde onyuklu gelir.</p>
-      </div>
-      <div class="card">
-        <h4>Debian paketleri de gelir</h4>
-        <p><code>tux install fastfetch</code> yazdiginizda fastfetch Debian deposundan, Penguix'e ozel paketler bu depodan alinir. Ikisi tek komutta birlesir.</p>
-      </div>
-    </div>
-
-    <h3>Komutlar</h3>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>Komut</th><th>Is</th></tr></thead>
-        <tbody>
-          <tr><td><code>sudo tux install &lt;paket&gt;</code></td><td>Paket kur (Debian + Penguix)</td></tr>
-          <tr><td><code>sudo tux remove &lt;paket&gt;</code></td><td>Paket kaldir</td></tr>
-          <tr><td><code>sudo tux purge &lt;paket&gt;</code></td><td>Ayarlariyla kaldir</td></tr>
-          <tr><td><code>tux search &lt;kelime&gt;</code></td><td>Depolarda ara</td></tr>
-          <tr><td><code>tux show &lt;paket&gt;</code></td><td>Paket bilgisi</td></tr>
-          <tr><td><code>tux list</code></td><td>Kurulu paketler</td></tr>
-          <tr><td><code>sudo tux update</code></td><td>Depolari yenile, sistemi yukselt</td></tr>
-          <tr><td><code>tux info</code></td><td>fastfetch calistir</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<section id="paketler">
-  <div class="wrap">
-    <h2><span class="n">02</span>Penguix paketleri</h2>
-    <p class="lead">{len(packages)} paket bu depoda. Liste her yayinda <code>Packages</code> dosyasindan uretilir.</p>
-    <div class="scroll">
-      <table>
-        <thead><tr><th>Paket</th><th>Surum</th><th>Mimari</th><th>Aciklama</th><th class="num">.deb</th></tr></thead>
-        <tbody>
-{rows}
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
 <section id="kaynaklar">
   <div class="wrap">
-    <h2><span class="n">03</span>Paket kaynaklari</h2>
+    <h2><span class="n">01</span>Paket kaynaklari</h2>
     <p class="lead">Penguix uc kaynaktan beslenir. Bu sayfa yalniz ucuncusunu barindirir.</p>
 
     <div class="grid three">
@@ -345,7 +265,7 @@ kbd{{background:var(--panel2);border:1px solid var(--line);border-radius:5px;pad
 
 <section id="guvenlik">
   <div class="wrap">
-    <h2><span class="n">04</span>Guvenlik</h2>
+    <h2><span class="n">02</span>Guvenlik</h2>
     <p class="lead">Iki katman: tasima katmaninda HTTPS, paket katmaninda GPG imzasi.</p>
 
     <h3>Imza anahtari parmak izi</h3>
@@ -380,7 +300,7 @@ kbd{{background:var(--panel2);border:1px solid var(--line);border-radius:5px;pad
 
 <section id="dogrulama">
   <div class="wrap">
-    <h2><span class="n">05</span>Elle dogrulama</h2>
+    <h2><span class="n">03</span>Elle dogrulama</h2>
     <p class="lead">APT'ye guvenmeden imzayi kendiniz kontrol edebilirsiniz.</p>
     {verify_step}
     <ul class="checks">
@@ -393,7 +313,7 @@ kbd{{background:var(--panel2);border:1px solid var(--line);border-radius:5px;pad
 
 <section id="bilgi">
   <div class="wrap">
-    <h2><span class="n">06</span>Depo bilgisi</h2>
+    <h2><span class="n">04</span>Depo bilgisi</h2>
     <div class="scroll">
       <table>
         <tbody>
@@ -420,7 +340,7 @@ kbd{{background:var(--panel2);border:1px solid var(--line);border-radius:5px;pad
       <a href="https://github.com/oyunhhs1919-create/penguix/blob/main/docs/REPO.md">Depo dokumani</a>
       <a href="https://github.com/oyunhhs1919-create/penguix/issues">Sorun bildir</a>
     </div>
-    <p>Penguix &mdash; Debian tabanli, Tux logolu ozgur dagitim. Kod MIT lisanslidir; Tux logosu Larry Ewing'e aittir.</p>
+    <p>Penguix &mdash; Debian tabanli, Tux logolu ozgur dagitim. Kod MIT lisanslidir; Gelistirici: <b>Huseyin Deger</b>. Tux logosu Larry Ewing'e aittir.</p>
     <p>Bu sayfa <code>tools/gen-repo-index.py</code> tarafindan otomatik uretilir.</p>
   </div>
 </footer>
@@ -450,8 +370,65 @@ def main():
     ap.add_argument("--repo-url", required=True)
     ap.add_argument("--logo", default="", help="satir ici gomulecek SVG dosyasi")
     args = ap.parse_args()
-    Path(args.out).write_text(build_html(args), encoding="utf-8")
-    print(f"index yazildi: {args.out}")
+    html_main = build_html(args)
+    out = Path(args.out)
+    out.write_text(html_main, encoding="utf-8")
+    print(f"index yazildi: {out}")
+
+    head = html_main.split("<body>")[0].replace("<title>Penguix APT deposu</title>",
+                                                 "<title>Penguix - paketler</title>")
+    packages = parse_stanzas((Path(args.pool) / "Packages").read_text())
+    packages.sort(key=lambda x: x.get("Package", ""))
+    rows = "\n".join(
+        f"""        <tr>
+          <td title="{html.escape(p.get('Depends',''))}"><code>{html.escape(p.get('Package',''))}</code></td>
+          <td class="muted">{html.escape(p.get('Version',''))}</td>
+          <td class="muted">{html.escape(p.get('Architecture',''))}</td>
+          <td>{html.escape(short_desc(p))}</td>
+          <td class="muted num">{human_size(p.get('Size'))}</td>
+        </tr>"""
+        for p in packages
+    )
+    page = head + """<body>
+<nav class="toc">
+  <div class="wrap">
+    <ul>
+      <li><a href="index.html">&larr; Ana sayfa</a></li>
+      <li><a href="index.html#kaynaklar">Kaynaklar</a></li>
+      <li><a href="index.html#guvenlik">Guvenlik</a></li>
+      <li><a href="index.html#dogrulama">Dogrulama</a></li>
+      <li><a href="index.html#bilgi">Depo bilgisi</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section id="paketler">
+  <div class="wrap">
+    <h2><span class="n">01</span>Paketler</h2>
+    <p class="lead">""" + str(len(packages)) + """ paket bu depoda. Liste her yayinda <code>Packages</code> dosyasindan uretilir.</p>
+    <p class="muted" style="font-size:.9rem">Kurulum: <code>sudo tux install &lt;paket&gt;</code> &mdash; Debian ve Penguix depolari tek komutta birlikte aranir.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Paket</th><th>Surum</th><th>Mimari</th><th>Aciklama</th><th class="num">.deb</th></tr></thead>
+        <tbody>
+""" + rows + """
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Penguix &mdash; Debian tabanli, Tux logolu ozgur dagitim. Gelistirici: <b>Huseyin Deger</b>.</p>
+    <p>Bu sayfa <code>tools/gen-repo-index.py</code> tarafindan otomatik uretilir.</p>
+  </div>
+</footer>
+</body>
+</html>
+"""
+    (out.parent / "paketler.html").write_text(page, encoding="utf-8")
+    print(f"paketler yazildi: {out.parent / 'paketler.html'}")
 
 
 if __name__ == "__main__":

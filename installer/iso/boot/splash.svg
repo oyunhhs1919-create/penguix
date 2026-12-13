@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12141c"/>
+      <stop offset="1" stop-color="#07080d"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fac81e" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#fac81e" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="480" fill="url(#bg)"/>
+  <rect x="0" y="0" width="640" height="6" fill="#fac81e"/>
+  <rect x="0" y="6" width="640" height="120" fill="url(#glow)"/>
+
+  <g transform="translate(34,26) scale(0.52)">
+    <ellipse cx="100" cy="78" rx="46" ry="56" fill="#0d0e13"/>
+    <ellipse cx="100" cy="150" rx="52" ry="62" fill="#0d0e13"/>
+    <ellipse cx="100" cy="158" rx="38" ry="50" fill="#ffffff"/>
+    <ellipse cx="84" cy="72" rx="15" ry="17" fill="#ffffff"/>
+    <circle cx="86" cy="74" r="7" fill="#0d0e13"/>
+    <ellipse cx="116" cy="72" rx="15" ry="17" fill="#ffffff"/>
+    <circle cx="114" cy="74" r="7" fill="#0d0e13"/>
+    <path d="M78 96 q22 22 44 0 q-8 20 -22 20 q-14 0 -22 -20z" fill="#f7a01c"/>
+    <ellipse cx="56" cy="205" rx="26" ry="16" fill="#f7c40f"/>
+    <ellipse cx="144" cy="205" rx="26" ry="16" fill="#f7c40f"/>
+  </g>
+
+  <text x="158" y="92" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="46" font-weight="bold" fill="#ffffff">Penguix</text>
+  <text x="160" y="124" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="18" fill="#fac81e">1.0  &#183;  Debian-based Linux</text>
+  <text x="160" y="148" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="13" fill="#9aa3b2">penguix.local</text>
+
+  <text x="34" y="462" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="12" fill="#6b7280">Tux &#169; Larry Ewing  &#183;  Penguix &#169; H&#252;seyin De&#287;er</text>
+</svg>
