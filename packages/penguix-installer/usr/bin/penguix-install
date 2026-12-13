@@ -1,30 +1,29 @@
 #!/bin/bash
-# penguix-install - guided terminal installer for Penguix
+# penguix-install - guided installer for Penguix (archinstall-style menu)
 set -uo pipefail
 
-TITLE="Penguix Installer"
+APP="Penguix Installer"
 VERSION="1.0"
 TARGET="${PENGUIX_TARGET:-/mnt}"
-EXISTING_ROOT=0
-[ -n "${PENGUIX_TARGET:-}" ] && EXISTING_ROOT=1
 LOG=/var/log/penguix-install.log
 MIRROR="${MIRROR:-http://deb.debian.org/debian}"
 SUITE="${SUITE:-forky}"
 REPO_URL="${REPO_URL:-https://oyunhhs1919-create.github.io/penguix}"
 AUTO="${PENGUIX_YES:-0}"
 
+EXISTING_ROOT=0
 DISK=""
 ESP=""
 ROOTP=""
 HOSTNAME_P="penguix"
-USERNAME="penguix"
+USERNAME=""
 PASSWORD=""
 ROOT_PASSWORD=""
 PROFILE="xfce"
 TIMEZONE="Europe/Istanbul"
 KEYMAP="tr"
 LOCALE="en_US.UTF-8"
-SWAPFILE="yes"
+SWAP_SIZE="2G"
 UEFI=0
 
 : > "$LOG"
@@ -36,37 +35,37 @@ die() {
     if [ "$AUTO" = 1 ]; then
         printf 'Installation failed: %s\n' "$*" >&2
     else
-        whiptail --title "$TITLE" --msgbox "Installation failed.\n\n$*\n\nLog: $LOG" 16 74 || true
+        whiptail --title "$APP" --msgbox "Installation failed.\n\n$*\n\nLog: $LOG" 16 74 || true
     fi
     exit 1
 }
 
 msgbox() {
-    if [ "$AUTO" = 1 ]; then printf '%b\n' "$1" | tee -a "$LOG"; return 0; fi
-    whiptail --title "$TITLE" --msgbox "$1" 18 74
+    if [ "$AUTO" = 1 ]; then printf '%b\n' "$1" >>"$LOG"; return 0; fi
+    whiptail --title "$APP" --msgbox "$1" 18 74
 }
 
 yesno() {
     if [ "$AUTO" = 1 ]; then return 0; fi
-    whiptail --title "$TITLE" --yesno "$1" 14 74
+    whiptail --title "$APP" --yesno "$1" 14 74
 }
 
 infobox() {
     if [ "$AUTO" = 1 ]; then printf '%b\n' "$1" >>"$LOG"; return 0; fi
-    whiptail --title "$TITLE" --infobox "$1" 9 70
+    whiptail --title "$APP" --infobox "$1" 9 70
 }
 
 inputbox() {
     local prompt="$1" default="${2:-}" answer
     if [ "$AUTO" = 1 ]; then printf '%s\n' "$default"; return 0; fi
-    answer=$(whiptail --title "$TITLE" --inputbox "$prompt" 10 66 "$default" 3>&1 1>&2 2>&3) || return 1
+    answer=$(whiptail --title "$APP" --inputbox "$prompt" 10 66 "$default" 3>&1 1>&2 2>&3) || return 1
     printf '%s\n' "$answer"
 }
 
 passwordbox() {
     local prompt="$1" answer
     if [ "$AUTO" = 1 ]; then printf '%s\n' "${PENGUIX_PASSWORD:-penguix}"; return 0; fi
-    answer=$(whiptail --title "$TITLE" --passwordbox "$prompt" 10 66 3>&1 1>&2 2>&3) || return 1
+    answer=$(whiptail --title "$APP" --passwordbox "$prompt" 10 66 3>&1 1>&2 2>&3) || return 1
     printf '%s\n' "$answer"
 }
 
@@ -74,7 +73,7 @@ pick() {
     local prompt="$1"; shift
     local answer
     if [ "$AUTO" = 1 ]; then printf '%s\n' "$1"; return 0; fi
-    answer=$(whiptail --title "$TITLE" --menu "$prompt" 22 76 12 "$@" 3>&1 1>&2 2>&3) || return 1
+    answer=$(whiptail --title "$APP" --menu "$prompt" 22 78 12 "$@" 3>&1 1>&2 2>&3) || return 1
     printf '%s\n' "$answer"
 }
 
@@ -84,16 +83,15 @@ run_step() {
     infobox "Working: $label\n\nThis can take a few minutes."
     if ! "$@" >>"$LOG" 2>&1; then
         say "--- last log lines ---"
-        tail -n 25 "$LOG" | tee -a "$LOG" >&2
+        tail -n 25 "$LOG" >&2
         die "$label"
     fi
 }
 
 partition_device() {
-    local disk="$1" num="$2"
-    case "$disk" in
-        *[0-9]) printf '%sp%s\n' "$disk" "$num" ;;
-        *)      printf '%s%s\n' "$disk" "$num" ;;
+    case "$1" in
+        *[0-9]) printf '%sp%s\n' "$1" "$2" ;;
+        *)      printf '%s%s\n' "$1" "$2" ;;
     esac
 }
 
@@ -112,15 +110,11 @@ check_network() {
     return 0
 }
 
-step_welcome() {
-    msgbox "Welcome to the Penguix installer.\n\nThis guide sets up Penguix on a disk in a few steps:\n\n  1. choose the disk\n  2. hostname, user and password\n  3. desktop profile\n  4. installation (10-25 minutes)\n\nAll data on the chosen disk is erased."
-}
-
-step_network() {
+require_network() {
     local tries=0
     while ! check_network; do
         tries=$((tries + 1))
-        [ "$tries" -gt 3 ] && die "No network connection. The installer needs internet access to download packages."
+        [ "$tries" -gt 3 ] && die "No network connection."
         if ! yesno "No network connection was detected.\n\nThe installer downloads packages from the internet.\n\nConnect a cable or Wi-Fi and choose Yes to try again."; then
             die "Network is required."
         fi
@@ -128,87 +122,125 @@ step_network() {
     done
 }
 
-step_disk() {
-    local disks choice size model
-    if [ -n "${PENGUIX_DISK:-}" ]; then
-        DISK="$PENGUIX_DISK"
+# ---------------------------------------------------------------- configuration
+
+config_disk() {
+    local mode disks choice size word
+    mode=$(pick "Disk configuration\n\nAutomatic erases a whole disk. Manual uses a root filesystem that is already mounted at $TARGET." \
+        "auto"   "Automatic: erase a disk and use the whole disk" \
+        "manual" "Manual: use the mounted root at $TARGET") || return 0
+
+    if [ "$mode" = "manual" ]; then
+        EXISTING_ROOT=1
+        DISK=""
+        msgbox "Manual mode.\n\nThe installer will use $TARGET as the root filesystem.\nMake sure it is mounted before you start the installation."
         return 0
     fi
+
     disks=$(list_disks)
-    [ -n "$disks" ] || die "No disk found."
+    [ -n "$disks" ] || { msgbox "No disk found."; return 0; }
 
     local -a items=()
     while read -r name size model; do
         items+=("$name" "$size  $model")
     done <<< "$disks"
 
-    choice=$(pick "Select the disk to install Penguix on.\n\nAll data on this disk will be erased." "${items[@]}") || exit 0
-    DISK="$choice"
+    choice=$(pick "Select the disk to install Penguix on.\n\nAll data on this disk will be erased." "${items[@]}") || return 0
+    size=$(lsblk -dpno SIZE "$choice")
+    word=$(inputbox "Disk:  $choice\nSize:  $size\n\nEverything on this disk will be erased.\n\nType ERASE to confirm:" "") || return 0
+    [ "$word" = "ERASE" ] || { msgbox "Disk was not changed."; return 0; }
 
-    size=$(lsblk -dpno SIZE "$DISK")
-    msgbox "Disk:  $DISK\nSize:  $size\n\nEverything on this disk will be erased.\n\nType ERASE on the next screen to confirm."
-    local word
-    word=$(inputbox "Type ERASE to confirm that $DISK will be wiped:" "")
-    [ "$word" = "ERASE" ] || die "Installation cancelled by user."
+    DISK="$choice"
+    EXISTING_ROOT=0
 }
 
-step_identity() {
-    HOSTNAME_P="${PENGUIX_HOSTNAME:-$(inputbox "Computer name (hostname):" "penguix")}"
-    [ -n "$HOSTNAME_P" ] || die "Hostname cannot be empty."
+config_hostname() {
+    local answer
+    answer=$(inputbox "Computer name (hostname):" "$HOSTNAME_P") || return 0
+    [ -n "$answer" ] || return 0
+    HOSTNAME_P="$answer"
+}
 
-    USERNAME="${PENGUIX_USER:-$(inputbox "Username for the first account:" "penguix")}"
-    [ -n "$USERNAME" ] || die "Username cannot be empty."
-
-    PASSWORD="${PENGUIX_PASSWORD:-$(passwordbox "Password for $USERNAME:")}"
-    [ -n "$PASSWORD" ] || die "Password cannot be empty."
+config_root_password() {
+    local first second
+    first=$(passwordbox "New password for root:") || return 0
+    [ -n "$first" ] || return 0
     if [ "$AUTO" != 1 ]; then
-        local again
-        again=$(passwordbox "Repeat the password:")
-        [ "$again" = "$PASSWORD" ] || die "Passwords do not match."
+        second=$(passwordbox "Repeat the root password:") || return 0
+        [ "$second" = "$first" ] || { msgbox "Passwords do not match."; return 0; }
     fi
+    ROOT_PASSWORD="$first"
+}
 
-    if [ "$AUTO" = 1 ]; then
-        ROOT_PASSWORD="${PENGUIX_ROOT_PASSWORD:-$PASSWORD}"
-    elif yesno "Use the same password for the root account?"; then
-        ROOT_PASSWORD="$PASSWORD"
-    else
-        ROOT_PASSWORD=$(passwordbox "Password for root:")
+config_user() {
+    local name first second
+    name=$(inputbox "Username for the first account:" "${USERNAME:-penguix}") || return 0
+    [ -n "$name" ] || return 0
+    first=$(passwordbox "Password for $name:") || return 0
+    [ -n "$first" ] || return 0
+    if [ "$AUTO" != 1 ]; then
+        second=$(passwordbox "Repeat the password:") || return 0
+        [ "$second" = "$first" ] || { msgbox "Passwords do not match."; return 0; }
     fi
+    USERNAME="$name"
+    PASSWORD="$first"
+}
 
-    local tz
-    tz=$(pick "Select the time zone:" \
-        "Europe/Istanbul" "Turkiye" \
-        "Europe/Berlin" "Germany" \
-        "Europe/London" "United Kingdom" \
+config_profile() {
+    local choice
+    choice=$(pick "Desktop profile\n\nThe desktop environment is installed after the base system." \
+        "gnome"    "GNOME" \
+        "kde"      "KDE Plasma" \
+        "xfce"     "Xfce (recommended)" \
+        "cinnamon" "Cinnamon" \
+        "mate"     "MATE" \
+        "lxqt"     "LXQt" \
+        "cosmic"   "COSMIC" \
+        "hyprland" "Hyprland (Wayland tiling)" \
+        "i3"       "i3 (X11 tiling)" \
+        "none"     "None (console only)") || return 0
+    PROFILE="$choice"
+}
+
+config_swap() {
+    local choice
+    choice=$(pick "Swap" \
+        "2G"   "2 GiB swap file (recommended)" \
+        "4G"   "4 GiB swap file" \
+        "none" "No swap") || return 0
+    SWAP_SIZE="$choice"
+}
+
+config_timezone() {
+    local choice
+    choice=$(pick "Time zone" \
+        "Europe/Istanbul"  "Turkiye" \
+        "Europe/Berlin"    "Germany" \
+        "Europe/London"    "United Kingdom" \
         "America/New_York" "US Eastern" \
-        "UTC" "Universal time") || exit 0
-    TIMEZONE="$tz"
+        "UTC"              "Universal time") || return 0
+    TIMEZONE="$choice"
+}
 
-    local km
-    km=$(pick "Select the keyboard layout:" \
+config_keymap() {
+    local choice
+    choice=$(pick "Keyboard layout" \
         "tr" "Turkish" \
         "us" "English (US)" \
         "de" "German" \
         "fr" "French" \
-        "az" "Azerbaijani") || exit 0
-    KEYMAP="$km"
+        "az" "Azerbaijani") || return 0
+    KEYMAP="$choice"
 }
 
-step_profile() {
-    PROFILE="${PENGUIX_PROFILE:-}"
-    if [ -z "$PROFILE" ]; then
-        PROFILE=$(pick "Select the desktop environment to install:" \
-            "gnome"    "GNOME (modern, heavy)" \
-            "kde"      "KDE Plasma (feature rich)" \
-            "xfce"     "Xfce (light, recommended)" \
-            "cinnamon" "Cinnamon" \
-            "mate"     "MATE" \
-            "lxqt"     "LXQt (very light)" \
-            "cosmic"   "COSMIC (new, experimental)" \
-            "hyprland" "Hyprland (tiling, Wayland)" \
-            "i3"       "i3 (tiling, X11)" \
-            "none"     "No desktop (console only)") || exit 0
-    fi
+config_locale() {
+    local choice
+    choice=$(pick "System locale" \
+        "en_US.UTF-8" "English (US)" \
+        "tr_TR.UTF-8" "Turkish" \
+        "de_DE.UTF-8" "German" \
+        "C.UTF-8"     "Minimal") || return 0
+    LOCALE="$choice"
 }
 
 profile_packages() {
@@ -220,48 +252,35 @@ profile_packages() {
         mate)     echo "task-mate-desktop" ;;
         lxqt)     echo "task-lxqt-desktop" ;;
         cosmic)   echo "cosmic-session" ;;
-        hyprland) echo "hyprland kitty waybar wofi xdg-desktop-portal-wlr polkit-kde-agent-1" ;;
+        hyprland) echo "hyprland kitty waybar wofi xdg-desktop-portal-wlr" ;;
         i3)       echo "i3 i3status i3lock dmenu lightdm lightdm-gtk-greeter xterm" ;;
         none)     echo "" ;;
         *)        echo "task-xfce-desktop" ;;
     esac
 }
 
-step_confirm() {
-    local summary
-    summary="Ready to install Penguix.\n\nDisk:      $DISK\nHostname:  $HOSTNAME_P\nUser:      $USERNAME\nDesktop:   $PROFILE\nTimezone:  $TIMEZONE\nKeyboard:  $KEYMAP\nBoot:      $([ "$UEFI" = 1 ] && echo UEFI || echo BIOS)\n\nThe disk will be erased and the system installed."
-    if ! yesno "$summary"; then
-        die "Installation cancelled."
-    fi
-}
+# --------------------------------------------------------------------- install
 
 step_partition() {
     ESP=$(partition_device "$DISK" 1)
     ROOTP=$(partition_device "$DISK" 2)
 
+    umount -R "$TARGET" >>"$LOG" 2>&1 || true
     wipefs -a "$DISK" >>"$LOG" 2>&1 || true
     parted -s "$DISK" mklabel gpt >>"$LOG" 2>&1 || die "cannot write partition table"
     parted -s "$DISK" mkpart ESP fat32 1MiB 513MiB >>"$LOG" 2>&1 || die "cannot create ESP"
     parted -s "$DISK" set 1 esp on >>"$LOG" 2>&1 || true
     parted -s "$DISK" mkpart root ext4 513MiB 100% >>"$LOG" 2>&1 || die "cannot create root"
     partprobe "$DISK" >>"$LOG" 2>&1 || true
-    sleep 2
     udevadm settle >>"$LOG" 2>&1 || true
 
     run_step "Formatting $ESP (EFI)" mkfs.fat -F32 -n PENGUIX_ESP "$ESP"
     run_step "Formatting $ROOTP (ext4)" mkfs.ext4 -F -L PENGUIX "$ROOTP"
 
     mkdir -p "$TARGET"
-    run_step "Mounting target" mount "$ROOTP" "$TARGET"
+    run_step "Mounting root" mount "$ROOTP" "$TARGET"
     mkdir -p "$TARGET/boot/efi"
     run_step "Mounting EFI partition" mount "$ESP" "$TARGET/boot/efi"
-}
-
-step_debootstrap() {
-    run_step "Downloading base system (debootstrap)" \
-        env DEBIAN_FRONTEND=noninteractive debootstrap --arch=amd64 --variant=minbase \
-        --include=apt,ca-certificates,gnupg,locales,sudo,systemd-sysv,kmod,console-setup \
-        "$SUITE" "$TARGET" "$MIRROR"
 }
 
 mount_chroot() {
@@ -271,16 +290,7 @@ mount_chroot() {
     mount -t proc proc "$TARGET/proc" >>"$LOG" 2>&1 || true
     mount -t sysfs sysfs "$TARGET/sys" >>"$LOG" 2>&1 || true
     mount --bind /run "$TARGET/run" >>"$LOG" 2>&1 || true
-    if [ -f /etc/resolv.conf ]; then
-        cp /etc/resolv.conf "$TARGET/etc/resolv.conf" >>"$LOG" 2>&1 || true
-    fi
-}
-
-umount_chroot() {
-    umount -R "$TARGET/run" >>"$LOG" 2>&1 || true
-    umount -R "$TARGET/sys" >>"$LOG" 2>&1 || true
-    umount -R "$TARGET/proc" >>"$LOG" 2>&1 || true
-    umount -R "$TARGET/dev" >>"$LOG" 2>&1 || true
+    cp /etc/resolv.conf "$TARGET/etc/resolv.conf" >>"$LOG" 2>&1 || true
 }
 
 cleanup_mounts() {
@@ -294,37 +304,41 @@ in_target() {
     chroot "$TARGET" env DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 LC_ALL=C.UTF-8 "$@"
 }
 
+step_debootstrap() {
+    run_step "Downloading base system (debootstrap)" \
+        env DEBIAN_FRONTEND=noninteractive debootstrap --arch=amd64 --variant=minbase \
+        --include=apt,ca-certificates,gnupg,locales,sudo,systemd-sysv,kmod \
+        "$SUITE" "$TARGET" "$MIRROR"
+}
+
 step_sources() {
-    cat > "$TARGET/etc/apt/sources.list" <<EOF
-deb $MIRROR $SUITE main contrib non-free-firmware
-EOF
+    printf 'deb %s %s main contrib non-free-firmware\n' "$MIRROR" "$SUITE" > "$TARGET/etc/apt/sources.list"
     mkdir -p "$TARGET/usr/share/keyrings" "$TARGET/etc/apt/sources.list.d"
     if curl -fsSL --max-time 30 "$REPO_URL/penguix-archive-keyring.asc" \
         -o "$TARGET/usr/share/keyrings/penguix-archive-keyring.asc" >>"$LOG" 2>&1; then
         cp "$TARGET/usr/share/keyrings/penguix-archive-keyring.asc" \
            "$TARGET/usr/share/keyrings/penguix-archive-keyring.gpg"
-        cat > "$TARGET/etc/apt/sources.list.d/penguix.list" <<EOF
-deb [signed-by=/usr/share/keyrings/penguix-archive-keyring.gpg] $REPO_URL ./
-EOF
+        printf 'deb [signed-by=/usr/share/keyrings/penguix-archive-keyring.gpg] %s ./\n' \
+            "$REPO_URL" > "$TARGET/etc/apt/sources.list.d/penguix.list"
     else
-        say "warning: Penguix repository key could not be downloaded, skipping repository"
+        say "warning: Penguix repository key could not be downloaded"
     fi
     run_step "Updating package lists" in_target apt-get update
 }
 
 step_base_packages() {
-    local pkgs="linux-image-amd64 initramfs-tools grub-efi-amd64 grub2-common \
-        sudo locales tzdata console-setup keyboard-configuration \
-        nano curl ca-certificates gnupg net-tools iproute2 \
-        firmware-linux-free"
+    local pkgs="linux-image-amd64 initramfs-tools grub-efi-amd64 grub2-common
+        sudo locales tzdata console-setup keyboard-configuration
+        nano curl ca-certificates gnupg net-tools iproute2 firmware-linux-free"
 
     run_step "Installing kernel and bootloader" \
         in_target apt-get install -y --no-install-recommends $pkgs
 
-    local brand="penguix-base-files penguix-desktop-settings pengu-cli penguix-update penguix-welcome"
     if [ -f "$TARGET/etc/apt/sources.list.d/penguix.list" ]; then
         run_step "Installing Penguix packages" \
-            in_target apt-get install -y --no-install-recommends $brand fastfetch plymouth plymouth-themes
+            in_target apt-get install -y --no-install-recommends \
+            penguix-base-files penguix-desktop-settings pengu-cli penguix-update \
+            penguix-welcome fastfetch plymouth plymouth-themes
     else
         run_step "Installing extra packages" \
             in_target apt-get install -y --no-install-recommends fastfetch plymouth plymouth-themes
@@ -335,14 +349,14 @@ step_desktop() {
     local pkgs
     pkgs=$(profile_packages "$PROFILE")
     [ -n "$pkgs" ] || { say "no desktop selected"; return 0; }
-    run_step "Installing desktop profile: $PROFILE" \
-        in_target apt-get install -y $pkgs
+    run_step "Installing desktop profile: $PROFILE" in_target apt-get install -y $pkgs
 }
 
 step_system_config() {
-    local root_uuid esp_uuid
-    root_uuid=$(blkid -s UUID -o value "$ROOTP")
-    esp_uuid=$(blkid -s UUID -o value "$ESP")
+    local root_uuid="" esp_uuid="" groups="sudo" g
+
+    [ -n "$ROOTP" ] && root_uuid=$(blkid -s UUID -o value "$ROOTP")
+    [ -n "$ESP" ] && esp_uuid=$(blkid -s UUID -o value "$ESP")
 
     printf '%s\n' "$HOSTNAME_P" > "$TARGET/etc/hostname"
     cat > "$TARGET/etc/hosts" <<EOF
@@ -355,12 +369,12 @@ EOF
         {
             printf 'UUID=%s  /           ext4  errors=remount-ro  0 1\n' "$root_uuid"
             [ -n "$esp_uuid" ] && printf 'UUID=%s   /boot/efi   vfat  umask=0077         0 1\n' "$esp_uuid"
-            [ "$SWAPFILE" = "yes" ] && echo "/swapfile none swap sw 0 0"
+            [ "$SWAP_SIZE" != "none" ] && echo "/swapfile none swap sw 0 0"
         } > "$TARGET/etc/fstab"
     fi
 
     printf 'LANG=%s\n' "$LOCALE" > "$TARGET/etc/default/locale"
-    echo "$LOCALE UTF-8" > "$TARGET/etc/locale.gen"
+    printf '%s UTF-8\n' "$LOCALE" > "$TARGET/etc/locale.gen"
     run_step "Generating locale" in_target locale-gen
 
     ln -sf "/usr/share/zoneinfo/$TIMEZONE" "$TARGET/etc/localtime"
@@ -382,25 +396,23 @@ GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
 GRUB_CMDLINE_LINUX=""
 GRUB_DISABLE_OS_PROBER=false
 EOF
-
-    if [ -d "$TARGET/boot/grub/themes/penguix" ]; then
+    [ -d "$TARGET/boot/grub/themes/penguix" ] && \
         echo 'GRUB_THEME="/boot/grub/themes/penguix/theme.txt"' >> "$TARGET/etc/default/grub"
-    fi
 
-    run_step "Setting root password" bash -c "printf 'root:%s\n' \"$ROOT_PASSWORD\" | chroot $TARGET chpasswd"
-    local groups="sudo" g
+    run_step "Setting root password" \
+        bash -c "printf 'root:%s\n' \"$ROOT_PASSWORD\" | chroot $TARGET chpasswd"
+
     for g in audio video plugdev netdev cdrom lp; do
-        if in_target getent group "$g" >/dev/null 2>&1; then
-            groups="$groups,$g"
-        fi
+        in_target getent group "$g" >/dev/null 2>&1 && groups="$groups,$g"
     done
     run_step "Creating user $USERNAME" \
         in_target useradd -m -s /bin/bash -G "$groups" "$USERNAME"
-    run_step "Setting user password" bash -c "printf '%s:%s\n' \"$USERNAME\" \"$PASSWORD\" | chroot $TARGET chpasswd"
+    run_step "Setting user password" \
+        bash -c "printf '%s:%s\n' \"$USERNAME\" \"$PASSWORD\" | chroot $TARGET chpasswd"
 
-    if [ "$SWAPFILE" = "yes" ]; then
-        run_step "Creating swap file" bash -c \
-            "fallocate -l 2G $TARGET/swapfile && chmod 600 $TARGET/swapfile && mkswap $TARGET/swapfile"
+    if [ "$SWAP_SIZE" != "none" ]; then
+        run_step "Creating swap file ($SWAP_SIZE)" bash -c \
+            "fallocate -l $SWAP_SIZE $TARGET/swapfile && chmod 600 $TARGET/swapfile && mkswap $TARGET/swapfile"
     fi
 }
 
@@ -418,13 +430,13 @@ step_bootloader() {
     fi
     run_step "Updating GRUB config" in_target update-grub
     if [ -x "$TARGET/usr/sbin/plymouth-set-default-theme" ]; then
-        run_step "Setting boot theme" in_target plymouth-set-default-theme -R penguix || true
+        run_step "Setting boot theme" in_target plymouth-set-default-theme -R penguix
     fi
     run_step "Rebuilding initramfs" in_target update-initramfs -u -k all
 }
 
 step_finish() {
-    umount_chroot
+    cleanup_mounts
     if [ "$EXISTING_ROOT" = 0 ]; then
         umount -R "$TARGET/boot/efi" >>"$LOG" 2>&1 || true
         umount -R "$TARGET" >>"$LOG" 2>&1 || true
@@ -434,26 +446,14 @@ step_finish() {
         printf 'Installation complete.\n'
         return 0
     fi
-    if whiptail --title "$TITLE" --yesno "Installation complete.\n\nRemove the installation media and reboot now?" 12 66; then
+    if whiptail --title "$APP" --yesno "Installation complete.\n\nRemove the installation media and reboot now?" 12 66; then
         reboot
     fi
 }
 
-main() {
-    [ "$(id -u)" -eq 0 ] || exec sudo -- "$0" "$@"
-    trap cleanup_mounts EXIT
-    [ -d /sys/firmware/efi ] && UEFI=1
-
-    step_welcome
-    step_network
-    if [ "$EXISTING_ROOT" = 0 ]; then
-        step_disk
-    fi
-    step_identity
-    step_profile
-    step_confirm
-
-    say "disk=$DISK host=$HOSTNAME_P user=$USERNAME profile=$PROFILE uefi=$UEFI"
+do_install() {
+    require_network
+    say "disk=$DISK host=$HOSTNAME_P user=$USERNAME profile=$PROFILE swap=$SWAP_SIZE uefi=$UEFI"
 
     if [ "$EXISTING_ROOT" = 0 ]; then
         step_partition
@@ -466,6 +466,113 @@ main() {
     step_system_config
     step_bootloader
     step_finish
+}
+
+# ------------------------------------------------------------------------ menu
+
+disk_state() {
+    if [ "$EXISTING_ROOT" = 1 ]; then
+        echo "manual ($TARGET)"
+    elif [ -n "$DISK" ]; then
+        echo "$DISK"
+    else
+        echo "not configured"
+    fi
+}
+
+summary() {
+    local swap="$SWAP_SIZE"
+    [ "$swap" = "none" ] && swap="disabled"
+    cat <<EOF
+Disk          : $(disk_state)
+Boot mode     : $([ "$UEFI" = 1 ] && echo UEFI || echo BIOS)
+Hostname      : $HOSTNAME_P
+Root password : $([ -n "$ROOT_PASSWORD" ] && echo set || echo not set)
+User          : ${USERNAME:-not configured}
+Desktop       : $PROFILE
+Swap          : $swap
+Timezone      : $TIMEZONE
+Keyboard      : $KEYMAP
+Locale        : $LOCALE
+EOF
+}
+
+menu_main() {
+    local choice
+    while true; do
+        choice=$(whiptail --title "$APP" --cancel-button "Abort" --default-item "install" \
+            --menu "Penguix $VERSION  ·  guided installation\n\nSelect an option and press Enter." \
+            26 80 13 \
+            "disk"     "Disk configuration      $(disk_state)" \
+            "desktop"  "Desktop profile         $PROFILE" \
+            "user"     "User account            ${USERNAME:-not configured}" \
+            "root"     "Root password           $([ -n "$ROOT_PASSWORD" ] && echo set || echo not set)" \
+            "hostname" "Hostname                $HOSTNAME_P" \
+            "swap"     "Swap                    $SWAP_SIZE" \
+            "timezone" "Timezone                $TIMEZONE" \
+            "keyboard" "Keyboard layout         $KEYMAP" \
+            "locale"   "Locale                  $LOCALE" \
+            "install"  ">> Install" \
+            3>&1 1>&2 2>&3) || {
+                if yesno "Abort the installation?"; then
+                    say "aborted by user"
+                    exit 0
+                fi
+                continue
+            }
+
+        case "$choice" in
+            disk)     config_disk ;;
+            desktop)  config_profile ;;
+            user)     config_user ;;
+            root)     config_root_password ;;
+            hostname) config_hostname ;;
+            swap)     config_swap ;;
+            timezone) config_timezone ;;
+            keyboard) config_keymap ;;
+            locale)   config_locale ;;
+            install)
+                if [ -z "$USERNAME" ] || [ -z "$PASSWORD" ]; then
+                    msgbox "No user account configured.\n\nSet the user account first."
+                    continue
+                fi
+                if [ -z "$ROOT_PASSWORD" ]; then
+                    msgbox "No root password configured.\n\nSet the root password first."
+                    continue
+                fi
+                if [ "$EXISTING_ROOT" = 0 ] && [ -z "$DISK" ]; then
+                    msgbox "No disk configured.\n\nRun the disk configuration first."
+                    continue
+                fi
+                if whiptail --title "$APP" --yesno "Configuration\n\n$(summary)\n\nStart the installation now?" 24 74; then
+                    do_install
+                    return 0
+                fi
+                ;;
+        esac
+    done
+}
+
+main() {
+    [ "$(id -u)" -eq 0 ] || exec sudo -- "$0" "$@"
+    trap cleanup_mounts EXIT
+    [ -d /sys/firmware/efi ] && UEFI=1
+
+    if [ "$AUTO" = 1 ]; then
+        DISK="${PENGUIX_DISK:-}"
+        [ -n "${PENGUIX_TARGET:-}" ] && EXISTING_ROOT=1
+        HOSTNAME_P="${PENGUIX_HOSTNAME:-penguix}"
+        USERNAME="${PENGUIX_USER:-penguix}"
+        PASSWORD="${PENGUIX_PASSWORD:-penguix}"
+        ROOT_PASSWORD="${PENGUIX_ROOT_PASSWORD:-$PASSWORD}"
+        PROFILE="${PENGUIX_PROFILE:-xfce}"
+        SWAP_SIZE="${PENGUIX_SWAP:-2G}"
+        do_install
+        return 0
+    fi
+
+    msgbox "Penguix $VERSION\n\nThis is the guided installer. The main menu lets you\nconfigure the system step by step, then start the\ninstallation with the Install entry.\n\nAll data on the chosen disk is erased."
+    menu_main
 }
 
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then
