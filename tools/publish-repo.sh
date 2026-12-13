@@ -35,6 +35,12 @@ git remote add origin "$(git -C "$ROOT" remote get-url "${REMOTE:-origin}")" 2>/
 git add -A
 git -c user.name="Penguix Repo" -c user.email="repo@penguix.local" \
   commit -qm "repo: $(date -u +%Y-%m-%dT%H:%M:%SZ) ($(grep -c '^Package:' Packages) packages)"
-git push -f "${REMOTE:-origin}" "$BRANCH"
+CRED="${GIT_CREDENTIAL_STORE:-/tmp/.git-credentials}"
+if [ -f "$CRED" ]; then
+  git -c credential.helper= -c credential.helper="store --file=$CRED" \
+    push -f "${REMOTE:-origin}" "$BRANCH"
+else
+  git push -f "${REMOTE:-origin}" "$BRANCH"
+fi
 
 echo "published to $BRANCH"
