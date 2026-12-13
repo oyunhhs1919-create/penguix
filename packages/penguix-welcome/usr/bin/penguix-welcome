@@ -25,12 +25,12 @@ def has_gtk():
 
 def actions():
     return [
-        ("Sistemi guncelle", "penguix-update"),
-        ("Surucu yoneticisi", "sudo tux driver"),
-        ("Flathub kur", "sudo tux flatpak-setup"),
+        ("Update system", "penguix-update"),
+        ("Driver manager", "sudo tux driver"),
+        ("Set up Flathub", "sudo tux flatpak-setup"),
         ("Gaming setup", "sudo tux gaming-setup"),
-        ("Dokumantasyon", "xdg-open /usr/share/doc/penguix/README.md || true"),
-        ("Sistem bilgisi", "fastfetch"),
+        ("Documentation", "xdg-open /usr/share/doc/penguix/README.md || true"),
+        ("System information", "fastfetch"),
     ]
 
 
@@ -56,7 +56,7 @@ def gtk_main():
             logo.set_pixel_size(160)
             box.append(logo)
 
-            title = Gtk.Label(label="Penguix'e hos geldiniz")
+            title = Gtk.Label(label="Welcome to Penguix")
             title.add_css_class("title-1")
             box.append(title)
 
@@ -80,7 +80,7 @@ def gtk_main():
 
 def tui_main():
     items = " ".join(f'"{i+1}" "{label}"' for i, (label, _) in enumerate(actions()))
-    cmd = f"whiptail --title 'Penguix {VERSION}' --menu 'Hos geldiniz' 22 66 8 {items} '0' 'Cikis' 3>&1 1>&2 2>&3"
+    cmd = f"whiptail --title 'Penguix {VERSION}' --menu 'Welcome' 22 66 8 {items} '0' 'Exit' 3>&1 1>&2 2>&3"
     try:
         choice = subprocess.check_output(["bash", "-c", cmd], text=True).strip()
     except subprocess.CalledProcessError:

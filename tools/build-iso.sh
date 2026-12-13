@@ -27,7 +27,7 @@ lb config \
   --archive-areas "main contrib non-free-firmware" \
   --debian-installer live \
   --debian-installer-gui true \
-  --bootappend-install "preseed/file=/cdrom/penguix-preseed.cfg priority=critical" \
+  --bootappend-install "language=en country=US locale=en_US.UTF-8 keymap=tr preseed/file=/cdrom/penguix-preseed.cfg priority=critical" \
   --apt-options "--yes -o Acquire::Check-Valid-Until=false" \
   --bootappend-live "boot=live components quiet splash" \
   --iso-application "Penguix 1.0" \
@@ -79,8 +79,8 @@ cat > /etc/motd <<'MOTD'
   Welcome to Penguix 1.0
 
   * Update system     : sudo penguix-update
-  * Install packages  : sudo tux install <paket>
-  * Pengu alias       : sudo pengu install <paket>
+  * Install packages  : sudo tux install <package>
+  * Pengu alias       : sudo pengu install <package>
   * Gaming setup      : sudo tux gaming-setup
   * Driver manager    : sudo tux driver
   * System info       : fastfetch

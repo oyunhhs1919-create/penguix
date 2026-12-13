@@ -1,8 +1,8 @@
 #!/bin/bash
-# tux - Penguix paket ve sistem yardimcisi
+# tux - Penguix package and system helper
 set -uo pipefail
 
-VERSION="1.1"
+VERSION="1.2"
 CONF_DIR="/etc/penguix"
 
 if [ -t 1 ]; then
@@ -22,35 +22,75 @@ need_root() {
   fi
 }
 
+# Common names people type -> real package names
+declare -A ALIAS=(
+  [python]=python3
+  [python2]=python2.7
+  [pip]=python3-pip
+  [pip3]=python3-pip
+  [node]=nodejs
+  [yarn]=yarnpkg
+  [java]=default-jdk
+  [jdk]=default-jdk
+  [jre]=default-jre
+  [docker]=docker.io
+  [vscode]=code
+  [chrome]=chromium
+  [google-chrome]=chromium
+  [firefox]=firefox-esr
+  [telegram]=telegram-desktop
+  [steam]=steam-installer
+  [postgres]=postgresql
+  [postgresql-server]=postgresql
+  [mysql]=mariadb-server
+  [mariadb]=mariadb-server
+  [ssh]=openssh-server
+  [sshd]=openssh-server
+  [apache]=apache2
+  [golang]=golang
+  [rust]=rustc
+  [dotnet]=dotnet-sdk-8.0
+  [obs]=obs-studio
+  [neofetch]=fastfetch
+  [qemu]=qemu-system-x86
+  [vbox]=virtualbox
+  [7z]=p7zip-full
+  [kde]=kde-plasma-desktop
+  [plasma]=kde-plasma-desktop
+  [xfce]=xfce4
+  [cosmic]=cosmic-session
+  [mate]=mate-desktop-environment
+)
+
 usage() {
   cat <<'EOF'
-tux - Penguix paket ve sistem yardimcisi
+tux - Penguix package and system helper
 
-PAKET
-  tux install <paket...>     paket kur            (apt install)
-  tux remove  <paket...>     paket kaldir         (apt remove)
-  tux purge   <paket...>     ayarlariyla kaldir   (apt purge)
-  tux search  <kelime>       paket ara
-  tux show    <paket>        paket bilgisi
-  tux list [kurulu|guncellenebilir]
-  tux files   <paket>        paketin dosyalari
-  tux clean                  onbellegi temizle
+PACKAGES
+  tux install <pkg...>       install (searches Penguix + Debian)
+  tux remove  <pkg...>       remove
+  tux purge   <pkg...>       remove with config files
+  tux search  <word>         search repositories
+  tux show    <pkg>          package details
+  tux list [installed|upgradable]
+  tux files   <pkg>          files owned by package
+  tux clean                  clean cache
 
-SISTEM
-  tux update                 depolari yenile + sistemi yukselt
-  tux refresh                sadece depo listelerini yenile
-  tux upgrade                sistem yukseltmesi
-  tux info                   fastfetch calistir
+SYSTEM
+  tux update                 refresh repos + full upgrade
+  tux refresh                refresh repo lists only
+  tux upgrade                full system upgrade
+  tux info                   run fastfetch
 
 PENGUIX
-  tux driver                 GPU / firmware surucu yoneticisi
-  tux gaming-setup           oyun paketlerini kur
-  tux profile <ad>           sched-ext: powersave|balanced|gaming|show
-  tux rollback <altkomut>    snapper: list|create|restore <id>
-  tux kernel <altkomut>      lts|edge|list
-  tux flatpak-setup          Flathub deposunu ekle
+  tux driver                 GPU / firmware driver manager
+  tux gaming-setup           install gaming packages
+  tux profile <name>         sched-ext: powersave|balanced|gaming|show
+  tux rollback <cmd>         snapper: list|create|restore <id>
+  tux kernel <cmd>           lts|edge|list
+  tux flatpak-setup          add the Flathub repository
 
-ORNEKLER
+EXAMPLES
   sudo tux install fastfetch
   sudo tux install steam mangohud
   tux search video editor
@@ -58,73 +98,147 @@ ORNEKLER
 EOF
 }
 
+pkg_available() {
+  local c
+  c=$(apt-cache policy "$1" 2>/dev/null | awk '/Candidate:/{print $2; exit}')
+  [ -n "$c" ] && [ "$c" != "(none)" ]
+}
+
+pkg_installed() {
+  dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'
+}
+
+# Print a replacement name for a wrong/old package name, empty if none
+suggest_for() {
+  local p="$1"
+  if [ -n "${ALIAS[$p]:-}" ] && pkg_available "${ALIAS[$p]}"; then
+    printf '%s\n' "${ALIAS[$p]}"
+    return 0
+  fi
+  apt-cache search --names-only "^${p}" 2>/dev/null | awk '{print $1}' | head -4
+}
+
+# Resolve a missing package: suggest a real one and optionally substitute it
+resolve_missing() {
+  local p="$1" s ans
+  s=$(suggest_for "$p" | head -1)
+  err "package '$p' was not found in the Penguix or Debian repositories"
+  if [ -z "$s" ]; then
+    say "    try: tux search $p"
+    return 1
+  fi
+  say "    did you mean: $s"
+  say "    run: sudo tux install $s"
+  if [ -t 0 ] && [ -t 1 ]; then
+    printf '    install %s instead? [Y/n] ' "$s"
+    read -r ans
+    case "${ans:-y}" in
+      y|Y|yes|"") printf '%s\n' "$s"; return 0 ;;
+    esac
+  fi
+  return 1
+}
+
 apt_do() {
   local action="$1"; shift
-  [ $# -gt 0 ] || { err "paket adi gerekli"; exit 1; }
+  [ $# -gt 0 ] || { err "package name required"; exit 1; }
   need_root "$action" "$@"
   info "$action: $*"
   if ! DEBIAN_FRONTEND=readline apt-get "$action" "$@"; then
-    err "islem tamamlanmadi"
+    err "operation failed"
     say ""
-    say "Paket adini kontrol et:  tux search <kelime>"
+    say "Check the package name:  tux search <word>"
     exit 1
   fi
 }
 
 cmd_install() {
-  [ $# -gt 0 ] || { err "kurulacak paket yok. ornek: sudo tux install fastfetch"; exit 1; }
-  apt_do install --install-recommends "$@"
+  local -a want=() missing=()
+  local a s
+  [ $# -gt 0 ] || { err "no package given. example: sudo tux install fastfetch"; exit 1; }
+  for a in "$@"; do
+    case "$a" in
+      -*) want+=("$a") ;;
+      *)  if pkg_available "$a"; then want+=("$a"); else missing+=("$a"); fi ;;
+    esac
+  done
+  if [ ${#missing[@]} -gt 0 ]; then
+    for a in "${missing[@]}"; do
+      s=$(resolve_missing "$a") || { say ""; exit 1; }
+      want+=("$s")
+    done
+  fi
+  apt_do install --install-recommends "${want[@]}"
   case " $* " in *" -s "*|*" --simulate "*|*" --dry-run "*) return 0 ;; esac
-  ok "kuruldu"
+  ok "installed: ${want[*]}"
 }
 
 cmd_remove() {
-  [ $# -gt 0 ] || { err "kaldirilacak paket yok"; exit 1; }
-  apt_do remove "$@"
-  ok "kaldirildi"
+  local -a gone=()
+  local a
+  [ $# -gt 0 ] || { err "no package given"; exit 1; }
+  for a in "$@"; do
+    if pkg_installed "$a"; then gone+=("$a"); else err "not installed: $a"; fi
+  done
+  [ ${#gone[@]} -gt 0 ] || exit 1
+  apt_do remove "${gone[@]}"
+  ok "removed: ${gone[*]}"
 }
 
 cmd_purge() {
-  [ $# -gt 0 ] || { err "kaldirilacak paket yok"; exit 1; }
-  apt_do purge "$@"
-  ok "kaldirildi (ayarlariyla)"
+  local -a gone=()
+  local a
+  [ $# -gt 0 ] || { err "no package given"; exit 1; }
+  for a in "$@"; do
+    if pkg_installed "$a"; then gone+=("$a"); else err "not installed: $a"; fi
+  done
+  [ ${#gone[@]} -gt 0 ] || exit 1
+  apt_do purge "${gone[@]}"
+  ok "purged: ${gone[*]}"
 }
 
 cmd_search() {
-  [ $# -gt 0 ] || { err "aranacak kelime yok"; exit 1; }
+  [ $# -gt 0 ] || { err "search word required"; exit 1; }
   apt-cache search "$*" | head -40
 }
 
 cmd_show() {
-  [ $# -gt 0 ] || { err "paket adi gerekli"; exit 1; }
-  apt-cache show "$1" 2>/dev/null | head -25 || { err "paket bulunamadi: $1"; exit 1; }
+  local p="${1:-}" s
+  [ -n "$p" ] || { err "package name required"; exit 1; }
+  if ! pkg_available "$p"; then
+    s=$(suggest_for "$p" | head -1)
+    err "package not found: $p"
+    [ -n "$s" ] && say "    did you mean: $s"
+    exit 1
+  fi
+  apt-cache show "$p" | head -25
 }
 
 cmd_list() {
-  case "${1:-kurulu}" in
-    kurulu|installed)        dpkg-query -W -f '${Package}\t${Version}\n' | sort ;;
-    guncellenebilir|upgradable) apt list --upgradable 2>/dev/null | tail -n +2 ;;
-    *) err "kullanim: tux list [kurulu|guncellenebilir]"; exit 1 ;;
+  case "${1:-installed}" in
+    installed|kurulu)            dpkg-query -W -f '${Package}\t${Version}\n' | sort ;;
+    upgradable|guncellenebilir)  apt list --upgradable 2>/dev/null | tail -n +2 ;;
+    *) err "usage: tux list [installed|upgradable]"; exit 1 ;;
   esac
 }
 
 cmd_files() {
-  [ $# -gt 0 ] || { err "paket adi gerekli"; exit 1; }
-  dpkg -L "$1" 2>/dev/null | head -60 || { err "paket kurulu degil: $1"; exit 1; }
+  [ $# -gt 0 ] || { err "package name required"; exit 1; }
+  dpkg -L "$1" 2>/dev/null | head -60 || { err "package is not installed: $1"; exit 1; }
 }
 
 cmd_refresh() {
   need_root refresh
-  info "depo listeleri yenileniyor"
+  info "refreshing repository lists"
   apt-get update || exit 1
-  ok "liste guncel"
+  ok "lists are up to date"
 }
 
 cmd_upgrade() {
   need_root upgrade
-  info "sistem yukseltiliyor"
+  info "upgrading system"
   apt-get full-upgrade || exit 1
-  ok "sistem guncel"
+  ok "system is up to date"
 }
 
 cmd_update() {
@@ -132,17 +246,17 @@ cmd_update() {
   apt-get update || exit 1
   apt-get full-upgrade || exit 1
   if command -v flatpak >/dev/null 2>&1; then
-    info "flatpak guncelleniyor"
+    info "updating flatpaks"
     flatpak update -y || true
   fi
-  ok "sistem guncel"
+  ok "system is up to date"
 }
 
 cmd_info() {
   if command -v fastfetch >/dev/null 2>&1; then
     fastfetch
   else
-    err "fastfetch kurulu degil: sudo tux install fastfetch"
+    err "fastfetch is not installed: sudo tux install fastfetch"
   fi
 }
 
@@ -152,15 +266,15 @@ gpu_list() {
 
 cmd_driver() {
   need_root driver
-  say "${B}Algilanan GPU:${R}"
+  say "${B}Detected GPU:${R}"
   gpu_list | sed 's/^/  /'
   say ""
-  say " 1) NVIDIA (proprietary) surucu"
+  say " 1) NVIDIA (proprietary) driver"
   say " 2) NVIDIA (open kernel module)"
   say " 3) AMD / Intel Mesa + firmware"
-  say " 4) fwupd ile BIOS/firmware guncelle"
-  say " 0) cikis"
-  printf "secim: "
+  say " 4) Update BIOS/firmware with fwupd"
+  say " 0) exit"
+  printf "choice: "
   read -r choice
   case "$choice" in
     1) apt-get install -y nvidia-driver firmware-misc-nonfree ;;
@@ -168,19 +282,19 @@ cmd_driver() {
     3) apt-get install -y mesa-vulkan-drivers firmware-amd-graphics firmware-misc-nonfree ;;
     4) apt-get install -y fwupd && fwupdmgr refresh && fwupdmgr get-updates || true ;;
     0) exit 0 ;;
-    *) err "gecersiz secim"; exit 1 ;;
+    *) err "invalid choice"; exit 1 ;;
   esac
-  ok "surucu islemi tamam"
+  ok "driver step finished"
 }
 
 cmd_gaming() {
   need_root gaming-setup
-  info "oyun paketleri kuruluyor"
+  info "installing gaming packages"
   apt-get install -y --no-install-recommends \
     steam-installer lutris mangohud gamemode gamescope \
     wine winetricks vulkan-tools mesa-vulkan-drivers \
     libgl1-mesa-dri
-  ok "gaming-setup bitti. Proton icin Steam > Compatibility > Proton sec."
+  ok "gaming-setup finished. For Proton: Steam > Compatibility > Proton"
 }
 
 cmd_profile() {
@@ -191,25 +305,25 @@ cmd_profile() {
     balanced)  echo 'SCX_ARGS="--autopilot"'  > "$CONF_DIR/sched.conf" ;;
     gaming)    echo 'SCX_ARGS="--performance"' > "$CONF_DIR/sched.conf" ;;
     show)
-      say "aktif profil: $(cat "$CONF_DIR/sched.conf" 2>/dev/null || echo 'ayarlanmamis')"
+      say "active profile: $(cat "$CONF_DIR/sched.conf" 2>/dev/null || echo 'not set')"
       systemctl status penguix-sched --no-pager 2>/dev/null | head -5 || true
       return 0 ;;
-    *) err "bilinmeyen profil: $p (powersave|balanced|gaming)"; exit 1 ;;
+    *) err "unknown profile: $p (powersave|balanced|gaming)"; exit 1 ;;
   esac
   systemctl daemon-reload 2>/dev/null || true
   systemctl try-restart penguix-sched 2>/dev/null || true
-  ok "profil: $p"
+  ok "profile: $p"
 }
 
 cmd_rollback() {
   need_root rollback "$@"
-  command -v snapper >/dev/null 2>&1 || { err "snapper kurulu degil"; exit 1; }
+  command -v snapper >/dev/null 2>&1 || { err "snapper is not installed"; exit 1; }
   case "${1:-list}" in
     list)    snapper -c root list ;;
     create)  snapper -c root create --description "${2:-manual}" ;;
-    restore) [ -n "${2:-}" ] || { err "snapshot id gerekli"; exit 1; }
+    restore) [ -n "${2:-}" ] || { err "snapshot id required"; exit 1; }
              snapper -c root undochange "${2}..0" ;;
-    *) err "kullanim: tux rollback list|create|restore <id>"; exit 1 ;;
+    *) err "usage: tux rollback list|create|restore <id>"; exit 1 ;;
   esac
 }
 
@@ -219,7 +333,7 @@ cmd_kernel() {
     list)  apt-cache search '^linux-image-penguix' ;;
     lts)   apt-get install -y linux-image-penguix-lts ;;
     edge)  apt-get install -y linux-image-penguix-edge ;;
-    *) err "kullanim: tux kernel lts|edge|list"; exit 1 ;;
+    *) err "usage: tux kernel lts|edge|list"; exit 1 ;;
   esac
 }
 
@@ -227,14 +341,14 @@ cmd_flatpak_setup() {
   need_root flatpak-setup
   command -v flatpak >/dev/null 2>&1 || apt-get install -y flatpak
   flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-  ok "Flathub eklendi"
+  ok "Flathub repository added"
 }
 
 cmd_clean() {
   need_root clean
   apt-get autoremove -y
   apt-get clean
-  ok "temizlendi"
+  ok "cache cleaned"
 }
 
 main() {
@@ -261,7 +375,7 @@ main() {
     flatpak-setup)    cmd_flatpak_setup ;;
     clean)            cmd_clean ;;
     version)          say "tux $VERSION (pengu-cli)" ;;
-    *) err "bilinmeyen komut: $sub"; usage; exit 1 ;;
+    *) err "unknown command: $sub"; usage; exit 1 ;;
   esac
 }
 
