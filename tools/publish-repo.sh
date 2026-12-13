@@ -38,6 +38,10 @@ sudo apt install pengu-cli penguix-base-files</pre>
 <a href="penguix-archive-keyring.asc">penguix-archive-keyring.asc</a></p>
 HTML
 
+if [ -n "${REPO_URL:-}" ]; then
+  sed -i "s|REPO_URL|${REPO_URL}|" "$STAGE/index.html"
+fi
+
 if [ -n "$CNAME_VALUE" ]; then
   echo "$CNAME_VALUE" > "$STAGE/CNAME"
 fi

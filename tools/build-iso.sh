@@ -34,7 +34,8 @@ lb config \
   --iso-publisher "Penguix <root@penguix.local>" \
   --iso-volume "PENGUIX" \
   --linux-flavours amd64 \
-  --memtest none
+  --memtest none \
+  --loadlin false
 
 mkdir -p config/includes.chroot/usr/share/tasksel/descs
 cp "$ROOT"/installer/tasksel/tasks/*.desc config/includes.chroot/usr/share/tasksel/descs/
@@ -44,6 +45,11 @@ cp -r "$ROOT/out/repo/." config/includes.chroot/opt/penguix-repo/
 
 mkdir -p config/archives
 echo "deb [trusted=yes] file://$ROOT/out/repo ./" > config/archives/penguix.list.chroot
+
+mkdir -p config/includes.chroot/etc/apt/sources.list.d
+cat > config/includes.chroot/etc/apt/sources.list.d/penguix-online.list <<EOF
+deb [signed-by=/usr/share/keyrings/penguix-archive-keyring.gpg] ${REPO_URL:-https://oyunhhs1919-create.github.io/penguix} ./
+EOF
 
 mkdir -p config/hooks/normal
 cat > config/hooks/normal/0990-penguix-sources.hook.chroot <<'HOOK'

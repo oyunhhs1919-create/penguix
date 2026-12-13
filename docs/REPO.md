@@ -3,6 +3,12 @@
 Depo, GitHub Pages üzerinde statik olarak yayınlanır. 7/24 açıktır, sunucu
 bakımı gerektirmez.
 
+Durum: **yayında**
+
+- Site: https://oyunhhs1919-create.github.io/penguix
+- Kaynak dal: `main` · Yayın dalı: `gh-pages`
+- Pages: `Deploy from a branch` → `gh-pages` / kök dizin, HTTPS zorunlu
+
 ## Yerleşim
 
 | Yol | İçerik |
