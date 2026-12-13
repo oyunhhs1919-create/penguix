@@ -61,3 +61,18 @@ setsid nohup python3 tools/serve-downloads.py /workspace/downloads 12000 \
 
 Adres: https://work-1-bsskfcnztzyvphfz.prod-runtime.all-hands.dev/
 (tools/serve-downloads.py Range destekler; 1.6 GB dosya duraklatilip devam ettirilebilir.)
+
+## GitHub Pages yayin notu
+
+Sayfa `gh-pages` dalindan yayinlanir ama Pages "pages build and deployment"
+workflow'u ile derlenir. Ust uste hizli push edilirse onceki run `cancelled`
+olur ve son run `in_progress` durumunda takilabilir. Yayin sonrasi dogrulama:
+
+```bash
+curl -s -H "Authorization: token $GITHUB_TOKEN" \
+  "https://api.github.com/repos/oyunhhs1919-create/penguix/actions/runs?per_page=1" \
+  | python3 -c "import json,sys; r=json.load(sys.stdin)['workflow_runs'][0]; print(r['status'], r['conclusion'])"
+```
+
+`completed success` olmadan canli sayfayi kontrol etme. Takilirsa bos bir push
+ile yeniden tetikle; `.nojekyll` gh-pages kokunde duruyor.
