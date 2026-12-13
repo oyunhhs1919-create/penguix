@@ -1,0 +1,10 @@
+Package: penguix-installer
+Version: 1.0
+Section: admin
+Priority: optional
+Architecture: all
+Depends: whiptail, debootstrap, parted, dosfstools, e2fsprogs, gdisk, util-linux, curl, ca-certificates
+Maintainer: Huseyin Deger <root@penguix.local>
+Description: Penguix guided installer
+ Terminal installer that sets up a Penguix system on a disk: partitioning,
+ debootstrap, desktop profile, bootloader and user account.

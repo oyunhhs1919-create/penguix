@@ -33,42 +33,40 @@ def _font(size, bold=True):
     return ImageFont.load_default(size=size)
 
 
+LOGO_SVG = os.path.join(ROOT, "branding", "penguix-logo.svg")
+_tux_cache = {}
+
+
+def render_logo(size):
+    """Rasterize branding/penguix-logo.svg at the given size."""
+    if size in _tux_cache:
+        return _tux_cache[size].copy()
+    import subprocess
+    import tempfile
+
+    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
+        out = tmp.name
+    try:
+        subprocess.run(
+            ["rsvg-convert", "-w", str(size), "-h", str(size), LOGO_SVG, "-o", out],
+            check=True,
+        )
+        img = Image.open(out).convert("RGBA")
+    finally:
+        os.unlink(out)
+    _tux_cache[size] = img
+    return img.copy()
+
+
 def draw_tux(frame=0, size=512):
-    """Draw a simplified Tux. frame 0..3 animates feet and body bob."""
-    s = 4
-    canvas = size * s
-    img = Image.new("RGBA", (canvas, canvas), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    k = canvas / 512.0
-
-    def box(x1, y1, x2, y2):
-        return [x1 * k, y1 * k, x2 * k, y2 * k]
-
-    bob = [0, -5, 0, 5][frame]
-    swing = [-12, 0, 12, 0][frame]
-
-    d.ellipse(box(70, 235, 148, 390), fill=BLACK)
-    d.ellipse(box(364, 235, 442, 390), fill=BLACK)
-
-    d.ellipse(box(104, 424 + swing * 0.6, 252, 506 + swing * 0.6), fill=YELLOW)
-    d.ellipse(box(260, 424 - swing * 0.6, 408, 506 - swing * 0.6), fill=YELLOW)
-
-    d.ellipse(box(118, 150 + bob, 394, 472 + bob), fill=BLACK)
-    d.ellipse(box(148, 28 + bob, 364, 300 + bob), fill=BLACK)
-
-    d.ellipse(box(182, 232 + bob, 330, 454 + bob), fill=WHITE)
-
-    d.ellipse(box(196, 108 + bob, 252, 186 + bob), fill=WHITE)
-    d.ellipse(box(260, 108 + bob, 316, 186 + bob), fill=WHITE)
-    d.ellipse(box(214, 134 + bob, 242, 170 + bob), fill=BLACK)
-    d.ellipse(box(270, 134 + bob, 298, 170 + bob), fill=BLACK)
-    d.ellipse(box(221, 139 + bob, 231, 149 + bob), fill=WHITE)
-    d.ellipse(box(277, 139 + bob, 287, 149 + bob), fill=WHITE)
-
-    d.ellipse(box(222, 182 + bob, 290, 228 + bob), fill=ORANGE)
-    d.ellipse(box(232, 196 + bob, 280, 222 + bob), fill=(214, 128, 12, 255))
-
-    return img.resize((size, size), Image.LANCZOS)
+    """Tux from the SVG logo; frame 0..3 bobs up and down for the boot animation."""
+    img = render_logo(size)
+    shift = [0, -int(size * 0.018), 0, int(size * 0.018)][frame % 4]
+    if shift:
+        moved = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        moved.alpha_composite(img, (0, shift))
+        img = moved
+    return img
 
 
 def gradient(width, height):
@@ -127,9 +125,34 @@ def wallpaper(width, height, title=True):
 
 def grub_background(width=1920, height=1080):
     img = gradient(width, height).convert("RGBA")
-    tux = draw_tux(0, int(height * 0.75))
-    tux.putalpha(tux.getchannel("A").point(lambda a: int(a * 0.10)))
-    img.alpha_composite(tux, (int(width * 0.02), int(height * 0.22)))
+
+    glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    r = int(height * 0.55)
+    gd.ellipse(
+        [int(width * 0.22) - r, int(height * 0.45) - r,
+         int(width * 0.22) + r, int(height * 0.45) + r],
+        fill=(242, 176, 30, 30),
+    )
+    img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(height // 6)))
+
+    size = int(height * 0.50)
+    tux = draw_tux(0, size)
+    tx, ty = int(width * 0.055), int(height * 0.07)
+    img.alpha_composite(tux, (tx, ty))
+
+    d = ImageDraw.Draw(img)
+    f = _font(int(height * 0.085))
+    d.text((tx + 10, height * 0.615), "Penguix", font=f, fill=(250, 250, 252, 255))
+    f2 = _font(int(height * 0.030))
+    d.text((tx + 16, height * 0.715), "1.0  \u00b7  Debian-based Linux",
+           font=f2, fill=(250, 200, 30, 235))
+    f3 = _font(int(height * 0.022), bold=False)
+    d.text((tx + 16, height * 0.775), "penguix.local", font=f3, fill=(150, 157, 170, 220))
+
+    d.line([(int(width * 0.435), int(height * 0.12)),
+            (int(width * 0.435), int(height * 0.88))],
+           fill=(38, 43, 56, 255), width=2)
     return img.convert("RGB")
 
 

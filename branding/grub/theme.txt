@@ -28,7 +28,7 @@ terminal-box: "terminal_box_c.png"
   align = "left"
   color = "#6f7787"
   font = "Unifont Regular 16"
-  text = "Gelismis secenekler icin 'e' / yardim icin 'c'"
+  text = "Press e for advanced options   /   c for a command line"
 }
 
 + progress_bar {

@@ -25,9 +25,6 @@ cd "$WORK"
 lb config \
   --distribution "$SUITE" \
   --archive-areas "main contrib non-free-firmware" \
-  --debian-installer live \
-  --debian-installer-gui true \
-  --bootappend-install "language=en country=US locale=en_US.UTF-8 keymap=tr preseed/file=/cdrom/penguix-preseed.cfg priority=critical" \
   --apt-options "--yes -o Acquire::Check-Valid-Until=false" \
   --bootappend-live "boot=live components quiet splash" \
   --iso-application "Penguix 1.0" \
@@ -37,8 +34,6 @@ lb config \
   --memtest none \
   --loadlin false
 
-mkdir -p config/includes.binary
-cp "$ROOT/build/penguix-preseed.cfg" config/includes.binary/penguix-preseed.cfg
 
 mkdir -p config/bootloaders/syslinux_common
 cp "$ROOT"/installer/iso/boot/syslinux_common/* config/bootloaders/syslinux_common/
@@ -118,13 +113,27 @@ fi
 HOOK
 chmod 755 config/hooks/normal/0996-penguix-plymouth.hook.chroot
 
+cat > config/hooks/normal/0997-penguix-installer.hook.chroot <<'HOOK'
+#!/bin/sh
+set -e
+systemctl enable penguix-installer.service >/dev/null 2>&1 || true
+HOOK
+chmod 755 config/hooks/normal/0997-penguix-installer.hook.chroot
+
 mkdir -p config/package-lists
 cat > config/package-lists/penguix.list.chroot <<'EOF'
 penguix-base-files
 penguix-desktop-settings
 penguix-welcome
 penguix-update
+penguix-installer
 pengu-cli
+debootstrap
+parted
+dosfstools
+e2fsprogs
+gdisk
+whiptail
 plymouth
 plymouth-themes
 fastfetch

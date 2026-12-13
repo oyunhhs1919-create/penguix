@@ -1,21 +1,85 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <title>Penguix</title>
-  <g>
-    <ellipse cx="109" cy="312" rx="39" ry="78" fill="#16181e"/>
-    <ellipse cx="403" cy="312" rx="39" ry="78" fill="#16181e"/>
-    <ellipse cx="178" cy="465" rx="74" ry="41" fill="#fac81e"/>
-    <ellipse cx="334" cy="465" rx="74" ry="41" fill="#fac81e"/>
-    <ellipse cx="256" cy="311" rx="138" ry="161" fill="#16181e"/>
-    <ellipse cx="256" cy="164" rx="108" ry="136" fill="#16181e"/>
-    <ellipse cx="256" cy="343" rx="74" ry="111" fill="#fafafc"/>
-    <ellipse cx="224" cy="147" rx="28" ry="39" fill="#fafafc"/>
-    <ellipse cx="288" cy="147" rx="28" ry="39" fill="#fafafc"/>
-    <ellipse cx="228" cy="152" rx="14" ry="18" fill="#16181e"/>
-    <ellipse cx="292" cy="152" rx="14" ry="18" fill="#16181e"/>
-    <ellipse cx="226" cy="144" rx="5" ry="5" fill="#fafafc"/>
-    <ellipse cx="290" cy="144" rx="5" ry="5" fill="#fafafc"/>
-    <ellipse cx="256" cy="205" rx="34" ry="23" fill="#f39c12"/>
-    <ellipse cx="256" cy="209" rx="24" ry="13" fill="#d6800c"/>
+  <defs>
+    <radialGradient id="body" cx="42%" cy="26%" r="82%">
+      <stop offset="0%" stop-color="#3a3f4d"/>
+      <stop offset="45%" stop-color="#1d2028"/>
+      <stop offset="100%" stop-color="#0b0c10"/>
+    </radialGradient>
+    <linearGradient id="belly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="70%" stop-color="#f2f3f7"/>
+      <stop offset="100%" stop-color="#d9dbe3"/>
+    </linearGradient>
+    <linearGradient id="beak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffc247"/>
+      <stop offset="55%" stop-color="#f5a01a"/>
+      <stop offset="100%" stop-color="#c9750a"/>
+    </linearGradient>
+    <linearGradient id="foot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffc84f"/>
+      <stop offset="60%" stop-color="#f2a115"/>
+      <stop offset="100%" stop-color="#bd6f08"/>
+    </linearGradient>
+    <linearGradient id="flipper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2c303b"/>
+      <stop offset="100%" stop-color="#0d0e13"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#000000" stop-opacity=".55"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="256" cy="484" rx="176" ry="26" fill="url(#shadow)"/>
+
+  <!-- flippers -->
+  <path d="M140 250c-34 4-62 34-70 84-8 56 10 96 40 96 26 0 36-34 38-78 2-40 4-76-8-102z" fill="url(#flipper)"/>
+  <path d="M372 250c34 4 62 34 70 84 8 56-10 96-40 96-26 0-36-34-38-78-2-40-4-76 8-102z" fill="url(#flipper)"/>
+  <path d="M160 300c-14 18-20 50-18 80 1 14 2 24 4 30" stroke="#4a5060" stroke-width="6" fill="none" opacity=".5" stroke-linecap="round"/>
+  <path d="M352 300c14 18 20 50 18 80-1 14-2 24-4 30" stroke="#4a5060" stroke-width="6" fill="none" opacity=".5" stroke-linecap="round"/>
+
+  <!-- feet -->
+  <g fill="url(#foot)">
+    <ellipse cx="130" cy="470" rx="33" ry="26"/>
+    <ellipse cx="172" cy="479" rx="35" ry="27"/>
+    <ellipse cx="214" cy="470" rx="33" ry="26"/>
+    <ellipse cx="382" cy="470" rx="33" ry="26"/>
+    <ellipse cx="340" cy="479" rx="35" ry="27"/>
+    <ellipse cx="298" cy="470" rx="33" ry="26"/>
   </g>
+  <g stroke="#a35c05" stroke-width="3" opacity=".35" stroke-linecap="round">
+    <path d="M150 487c2 6 6 9 12 9" fill="none"/>
+    <path d="M196 493c2 6 6 9 12 9" fill="none"/>
+    <path d="M362 487c-2 6-6 9-12 9" fill="none"/>
+    <path d="M316 493c-2 6-6 9-12 9" fill="none"/>
+  </g>
+
+  <!-- body -->
+  <path d="M256 96c-96 0-160 66-166 152-3 44 6 86 24 120 16 30 44 50 78 54 22 3 42 4 64 4s42-1 64-4c34-4 62-24 78-54 18-34 27-76 24-120-6-86-70-152-166-152z" fill="url(#body)"/>
+  <!-- head -->
+  <ellipse cx="256" cy="146" rx="124" ry="128" fill="url(#body)"/>
+  <!-- head highlight -->
+  <path d="M170 92c22-26 52-40 86-40 20 0 38 4 54 12" stroke="#5a6172" stroke-width="10" fill="none" opacity=".35" stroke-linecap="round"/>
+
+  <!-- belly -->
+  <path d="M256 214c-56 0-92 42-96 104-2 36 4 70 16 96 8 20 24 32 44 36 12 2 24 3 36 3s24-1 36-3c20-4 36-16 44-36 12-26 18-60 16-96-4-62-40-104-96-104z" fill="url(#belly)"/>
+  <path d="M204 300c10-26 28-42 52-46" stroke="#ffffff" stroke-width="8" fill="none" opacity=".8" stroke-linecap="round"/>
+
+  <!-- eyes -->
+  <ellipse cx="216" cy="140" rx="40" ry="52" fill="#ffffff"/>
+  <ellipse cx="296" cy="140" rx="40" ry="52" fill="#ffffff"/>
+  <ellipse cx="212" cy="148" rx="22" ry="30" fill="#101218"/>
+  <ellipse cx="292" cy="148" rx="22" ry="30" fill="#101218"/>
+  <circle cx="205" cy="136" r="8" fill="#ffffff"/>
+  <circle cx="285" cy="136" r="8" fill="#ffffff"/>
+  <circle cx="219" cy="160" r="4" fill="#ffffff" opacity=".65"/>
+  <circle cx="299" cy="160" r="4" fill="#ffffff" opacity=".65"/>
+
+  <!-- beak -->
+  <path d="M256 178c-26 0-48 12-48 28 0 16 22 30 48 30s48-14 48-30c0-16-22-28-48-28z" fill="url(#beak)"/>
+  <path d="M256 210c-20 0-36 8-36 18 0 8 16 14 36 14s36-6 36-14c0-10-16-18-36-18z" fill="#c9750a" opacity=".55"/>
+  <path d="M222 190c8-6 20-10 34-10" stroke="#ffe0a0" stroke-width="5" fill="none" opacity=".7" stroke-linecap="round"/>
+  <path d="M256 178c-26 0-48 12-48 28 0 16 22 30 48 30s48-14 48-30c0-16-22-28-48-28z" fill="none" stroke="#8a5205" stroke-width="3" opacity=".55"/>
 </svg>
