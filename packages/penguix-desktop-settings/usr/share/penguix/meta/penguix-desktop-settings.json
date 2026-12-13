@@ -1,6 +1,6 @@
 {
   "name": "penguix-desktop-settings",
-  "group": "tools",
+  "group": "system",
   "summary": "Desktop defaults, fonts and theme tweaks",
   "description": "Default settings for the supported desktops: fonts, GTK theme, icon theme and terminal defaults.",
   "depends": [

@@ -1,6 +1,6 @@
 {
   "name": "penguix-base-files",
-  "group": "tools",
+  "group": "system",
   "summary": "Identity, wallpapers, fastfetch config and boot themes",
   "description": "Ships /etc/os-release, the motd, the fastfetch configuration with the Tux logo, wallpapers, the GRUB theme and the Plymouth boot theme.",
   "depends": [

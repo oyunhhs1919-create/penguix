@@ -30,6 +30,8 @@ fi
 
 cd "$STAGE"
 git init -q -b "$BRANCH"
+git remote add origin "$(git -C "$ROOT" remote get-url "${REMOTE:-origin}")" 2>/dev/null || \
+  git remote set-url origin "$(git -C "$ROOT" remote get-url "${REMOTE:-origin}")"
 git add -A
 git -c user.name="Penguix Repo" -c user.email="repo@penguix.local" \
   commit -qm "repo: $(date -u +%Y-%m-%dT%H:%M:%SZ) ($(grep -c '^Package:' Packages) packages)"

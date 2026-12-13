@@ -1,0 +1,26 @@
+{
+  "name": "penguix-archive-keyring",
+  "group": "system",
+  "summary": "GnuPG key that signs the Penguix repository",
+  "description": "The public key used to verify InRelease and every package from the Penguix repository. It is installed to /usr/share/keyrings and referenced with signed-by in the apt source.",
+  "depends": [
+    "gnupg"
+  ],
+  "commands": [
+    {
+      "title": "Show the key",
+      "cmd": "gpg --show-keys --with-colons /usr/share/keyrings/penguix-archive-keyring.gpg",
+      "note": ""
+    },
+    {
+      "title": "Verify the repository file",
+      "cmd": "curl -fsSLO https://oyunhhs1919-create.github.io/penguix/InRelease && gpg --verify InRelease",
+      "note": ""
+    },
+    {
+      "title": "Check the apt source",
+      "cmd": "cat /etc/apt/sources.list.d/penguix.list",
+      "note": "Uses signed-by, never trusted=yes."
+    }
+  ]
+}

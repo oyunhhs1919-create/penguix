@@ -230,6 +230,14 @@ tr.detail>td{{padding:0;border-bottom:1px solid var(--line);background:#0b0d12}}
 .grpfilter button{{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:.35rem .9rem;font-size:.85rem;cursor:pointer}}
 .grpfilter button:hover{{color:var(--fg);border-color:rgba(250,200,30,.4)}}
 .grpfilter button.active{{background:var(--accent);border-color:var(--accent);color:#161922;font-weight:700}}
+.grpsec{{margin:0 0 2rem}}
+.sechead{{display:flex;align-items:baseline;gap:.6rem;margin:0 0 .75rem;font-size:1.05rem}}
+.sechead .count{{color:var(--muted);font-size:.85rem;font-weight:400}}
+.sechead .bar{{flex:1;height:1px;background:var(--line)}}
+.sechead.tools .dot,.sechead.visual .dot,.sechead.system .dot{{width:8px;height:8px;border-radius:50%;display:inline-block}}
+.sechead.tools .dot{{background:#4ade80}}
+.sechead.visual .dot{{background:#c084fc}}
+.sechead.system .dot{{background:#60a5fa}}
 </style>
 </head>
 <body>
@@ -433,21 +441,47 @@ def command_box(cmd):
 </div>"""
 
 
-def package_rows(packages, meta):
-    out = []
+def package_sections(packages, meta):
+    groups = [("system", "System"), ("tools", "Helper tools"), ("visual", "Terminal animations")]
+    by_group = {key: [] for key, _ in groups}
     for p in packages:
-        name = p.get("Package", "")
-        info = meta.get(name, {})
-        summary = info.get("summary") or short_desc(p)
-        desc = info.get("description") or short_desc(p)
-        commands = info.get("commands") or [
-            {"title": "Install", "cmd": f"sudo tux install {name}", "note": ""}
-        ]
-        boxes = "\n".join(command_box(c) for c in commands)
-        group = info.get("group", "tools")
-        search = f"{name} {summary} {' '.join(info.get('depends', []))}".lower()
-        out.append(f"""        <tr class="pkg" data-group="{html.escape(group)}" data-search="{html.escape(search)}">
-          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-{html.escape(name)}" title="Show commands">{CHEVRON}</button><span class="grp {html.escape(group)}">{html.escape(GROUP_LABEL.get(group, group))}</span><code>{html.escape(name)}</code></td>
+        info = meta.get(p.get("Package", ""), {})
+        key = info.get("group", "tools")
+        by_group.setdefault(key, []).append(p)
+
+    out = []
+    for key, label in groups:
+        items = by_group.get(key, [])
+        if not items:
+            continue
+        rows = "\n".join(package_row(p, meta) for p in items)
+        out.append(f"""<div class="grpsec" data-group="{key}">
+  <h3 class="sechead {key}"><span class="dot"></span>{label}<span class="count">{len(items)} packages</span><span class="bar"></span></h3>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Package</th><th>Version</th><th>Arch</th><th>Description</th><th class="num">.deb</th></tr></thead>
+      <tbody>
+{rows}
+      </tbody>
+    </table>
+  </div>
+</div>""")
+    return "\n".join(out)
+
+
+def package_row(p, meta):
+    name = p.get("Package", "")
+    info = meta.get(name, {})
+    summary = info.get("summary") or short_desc(p)
+    desc = info.get("description") or short_desc(p)
+    commands = info.get("commands") or [
+        {"title": "Install", "cmd": f"sudo tux install {name}", "note": ""}
+    ]
+    boxes = "\n".join(command_box(c) for c in commands)
+    group = info.get("group", "tools")
+    search = f"{name} {summary} {' '.join(info.get('depends', []))}".lower()
+    return f"""        <tr class="pkg" data-group="{html.escape(group)}" data-search="{html.escape(search)}">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-{html.escape(name)}" title="Show commands">{CHEVRON}</button><code>{html.escape(name)}</code></td>
           <td class="muted">{html.escape(p.get('Version',''))}</td>
           <td class="muted">{html.escape(p.get('Architecture',''))}</td>
           <td>{html.escape(summary)}</td>
@@ -463,8 +497,7 @@ def package_rows(packages, meta):
               </div>
             </div>
           </td>
-        </tr>""")
-    return "\n".join(out)
+        </tr>"""
 
 
 SCRIPT = """
@@ -514,6 +547,9 @@ SCRIPT = """
 
   function applyFilters() {
     var q = filter ? filter.value.toLowerCase().trim() : '';
+    document.querySelectorAll('.grpsec').forEach(function (sec) {
+      sec.style.display = (activeGroup === 'all' || sec.dataset.group === activeGroup) ? '' : 'none';
+    });
     document.querySelectorAll('tr.pkg').forEach(function (tr) {
       var okGroup = activeGroup === 'all' || tr.dataset.group === activeGroup;
       var okText = !q || tr.dataset.search.indexOf(q) !== -1;
@@ -560,7 +596,7 @@ def main():
     packages.sort(key=lambda x: x.get("Package", ""))
     meta = load_meta(pool)
     documented = sum(1 for p in packages if p.get("Package") in meta)
-    rows = package_rows(packages, meta)
+    sections = package_sections(packages, meta)
 
     page = head + f"""<body>
 <nav class="toc">
@@ -587,14 +623,7 @@ def main():
       <button type="button" data-group="system">System</button>
     </div>
     <input class="filter" id="pkgfilter" type="search" placeholder="Filter by name, description or dependency..." autocomplete="off">
-    <div class="scroll">
-      <table>
-        <thead><tr><th>Package</th><th>Version</th><th>Arch</th><th>Description</th><th class="num">.deb</th></tr></thead>
-        <tbody>
-{rows}
-        </tbody>
-      </table>
-    </div>
+{sections}
   </div>
 </section>
 

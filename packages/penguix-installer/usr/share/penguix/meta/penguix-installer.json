@@ -1,6 +1,6 @@
 {
   "name": "penguix-installer",
-  "group": "tools",
+  "group": "system",
   "summary": "Guided installer with disk preview, filesystem and profile choice",
   "description": "The installer that runs from the live ISO: disk selection with a preview, ext4 or btrfs, desktop and software profile, user and root account.",
   "depends": [

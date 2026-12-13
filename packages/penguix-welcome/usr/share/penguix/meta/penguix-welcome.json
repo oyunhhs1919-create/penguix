@@ -1,6 +1,6 @@
 {
   "name": "penguix-welcome",
-  "group": "tools",
+  "group": "system",
   "summary": "First-login welcome screen",
   "description": "Shows the release notes and the first steps after installation.",
   "depends": [
