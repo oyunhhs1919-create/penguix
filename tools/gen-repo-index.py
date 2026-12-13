@@ -164,6 +164,10 @@ nav.toc a{{color:var(--muted)}}
 nav.toc a:hover{{color:var(--accent)}}
 nav.toc li.spacer{{margin-left:auto}}
 nav.toc a.btn-nav{{background:var(--accent);color:#161922;font-weight:700;padding:.35rem .9rem;border-radius:999px}}
+nav.toc a.btn-nav:hover{{color:#161922;filter:brightness(1.08)}}
+.hero-cta{{margin-top:1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}}
+.btn.big{{padding:.75rem 1.35rem;font-size:1.02rem;font-weight:700}}
+.hero-cta .meta{{font-size:.9rem}}
 section{{padding:2.75rem 0;border-bottom:1px solid var(--line)}}
 h2{{font-size:1.35rem;margin:0 0 1rem;letter-spacing:-.01em}}
 h2 .n{{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:.5rem}}
@@ -260,6 +264,10 @@ tr.detail>td{{padding:0;border-bottom:1px solid var(--line);background:#0b0d12}}
       <span class="badge">penguix packages <b>{len(packages)}</b></span>
       <span class="badge">updated <b>{html.escape(updated or '-')}</b></span>
     </div>
+    <div class="hero-cta">
+      <a class="btn big" href="indir.html">Download Penguix 1.0 ISO &darr;</a>
+      <span class="meta">{iso_size_text()} &middot; amd64 &middot; UEFI + BIOS &middot; kernel 7.3.8</span>
+    </div>
   </div>
 </header>
 
@@ -271,7 +279,8 @@ tr.detail>td{{padding:0;border-bottom:1px solid var(--line);background:#0b0d12}}
       <li><a href="#dogrulama">Verification</a></li>
       <li><a href="#bilgi">Repository info</a></li>
       <li><a href="paketler.html">Packages</a></li>
-      <li><a href="indir.html">Download</a></li>
+      <li class="spacer"></li>
+      <li><a class="btn-nav" href="indir.html">Download</a></li>
     </ul>
   </div>
 </nav>
@@ -611,7 +620,8 @@ def build_download_page(head, args):
       <li><a href="index.html#kaynaklar">Sources</a></li>
       <li><a href="index.html#guvenlik">Security</a></li>
       <li><a href="index.html#dogrulama">Verification</a></li>
-      <li><a href="indir.html">Download</a></li>
+      <li class="spacer"></li>
+      <li><a class="btn-nav" href="indir.html">Download</a></li>
     </ul>
   </div>
 </nav>
@@ -627,7 +637,7 @@ def build_download_page(head, args):
           <h4 style="font-size:1.05rem">penguix-1.0-amd64.iso</h4>
           <p class="muted">{size} &middot; amd64 &middot; UEFI + BIOS &middot; kernel 7.3.8</p>
         </div>
-        <div><a class="btn" href="{html.escape(ISO_URL)}">Download ISO &darr;</a></div>
+        <div><a class="btn big" href="{html.escape(ISO_URL)}">Download ISO &darr;</a></div>
       </div>
       <div class="meta">The file is served from the build host, not from GitHub Pages, because it is {size}.</div>
     </div>
@@ -653,10 +663,11 @@ def build_download_page(head, args):
       <table>
         <thead><tr><th>Item</th><th>Detail</th></tr></thead>
         <tbody>
-          <tr><td>Desktops</td><td>GNOME, KDE Plasma, XFCE, Cinnamon, MATE, LXQt, Budgie, i3, Sway, Hyprland</td></tr>
+          <tr><td>Desktops</td><td>XFCE, GNOME, KDE Plasma &mdash; one of the three, installed during setup</td></tr>
+          <tr><td>Dual boot</td><td>Install alongside Windows or another Linux; the EFI partition is reused, never formatted, and GRUB lists the other systems</td></tr>
           <tr><td>Filesystem</td><td>ext4, or btrfs with <code>@</code> and <code>@home</code> subvolumes plus snapper</td></tr>
           <tr><td>Install profile</td><td>Minimal, Standard, Developer, Gamer</td></tr>
-          <tr><td>Installer</td><td>Disk preview, ERASE confirmation, language, keyboard and timezone</td></tr>
+          <tr><td>Installer</td><td>English or Turkish interface, disk preview with detected systems, erase or alongside, real progress with package count and time left</td></tr>
           <tr><td>Package manager</td><td><code>tux</code> &mdash; install, doctor, profile, snapshot, power</td></tr>
           <tr><td>Our repository</td><td>37 packages &mdash; see <a href="paketler.html">packages</a></td></tr>
         </tbody>
@@ -723,7 +734,8 @@ def main():
       <li><a href="index.html#guvenlik">Security</a></li>
       <li><a href="index.html#dogrulama">Verification</a></li>
       <li><a href="index.html#bilgi">Repository info</a></li>
-      <li><a href="indir.html">Download</a></li>
+      <li class="spacer"></li>
+      <li><a class="btn-nav" href="indir.html">Download</a></li>
     </ul>
   </div>
 </nav>

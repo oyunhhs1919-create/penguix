@@ -91,3 +91,22 @@ ile yeniden tetikle; `.nojekyll` gh-pages kokunde duruyor.
 `penguix-install` iki dilli: `PENGUIX_LANG=en|tr`. Menude "Language" satiri var.
 Secim `LOCALE`, `KEYMAP`, motd ve dil paketlerini (task-turkish-desktop /
 task-english, firefox-esr-l10n-tr, libreoffice-l10n-tr) birlikte ayarlar.
+
+## Cift isletim sistemi (dual boot)
+
+Kurulumda disk adimi iki mod sunar: `erase` ve `alongside`.
+
+- `alongside` modu mevcut EFI bolumunu (`find_esp`) yeniden kullanir, bicimlendirmez.
+- Bos alan `parted -m unit MiB print free` ile bulunur; en az 20 GiB gerekir.
+- Yeni kok bolumu bos alana `mkpart` ile acilir; mevcut bolumlere dokunulmaz.
+- BIOS/MBR disklerde ESP zorunlu degil; GRUB MBR'ye yazilir.
+- `os-prober` ve `efibootmgr` her zaman kurulur; `GRUB_DISABLE_OS_PROBER=false`.
+- Cift boot'ta `GRUB_TIMEOUT=10`, tek sistemde 5.
+- Yardimcilar: `find_esp`, `free_region`, `free_space_gb`, `disk_os`, `esp_oses`.
+  Birim testi: `bash /tmp/test-disk.sh` (fake `parted`/`lsblk` ile).
+
+## Site uretimi
+
+`tools/gen-repo-index.py` ISO boyutunu ve SHA256'yı `out/` altindan okur; sayfada
+sabit deger yok. Indirme dugmesi nav'da `a.btn-nav` (sari kapsul) ve hero'da
+`.hero-cta` olarak durur; kaldirma.

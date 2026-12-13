@@ -3,7 +3,7 @@
 set -uo pipefail
 
 APP="Penguix Installer"
-VERSION="1.1"
+VERSION="1.3"
 TARGET="${PENGUIX_TARGET:-/mnt}"
 LOG="${PENGUIX_LOG:-/var/log/penguix-install.log}"
 if ! : 2>/dev/null >>"$LOG"; then LOG=/tmp/penguix-install.log; fi
@@ -14,6 +14,8 @@ REPO_URL="${REPO_URL:-https://oyunhhs1919-create.github.io/penguix}"
 AUTO="${PENGUIX_YES:-0}"
 
 EXISTING_ROOT=0
+INSTALL_MODE="erase"
+DUAL_BOOT=0
 DISK=""
 ESP=""
 ROOTP=""
@@ -74,6 +76,18 @@ _en() {
     disk_confirm)     printf 'Disk:  %s\nSize:  %s\n\nCurrent contents:\n\n%s' "$1" "$2" "$3" ;;
     disk_erase)       printf 'Everything on %s will be erased.\n\nType ERASE to confirm:' "$1" ;;
     disk_untouched)   printf 'Disk was not changed.' ;;
+    disk_mode)        printf 'Disk %s\n\nHow should Penguix use this disk?' "$1" ;;
+    disk_mode_erase)  printf 'Erase the disk and use all of it' ;;
+    disk_mode_alongside) printf 'Install alongside the existing system (keeps Windows and other data)' ;;
+    disk_alongside_ok) printf 'Install alongside\n\nDisk:          %s\nEFI partition: %s\nFree space:    %s GB\nDetected:      %s\n\nPenguix goes into the free space. Existing partitions and the EFI partition are not formatted.' "$1" "$2" "$3" "$4" ;;
+    disk_alongside_nospace) printf 'Not enough free space\n\n%s has only %s GB unallocated.\n\nPenguix needs about 20 GB. Shrink a partition with another tool, or choose Erase disk.' "$1" "$2" ;;
+    disk_alongside_noesp) printf 'No EFI system partition\n\n%s has no EFI system partition. A UEFI system needs one.\n\nChoose Erase disk, or create an EFI partition first.' "$1" ;;
+    disk_detected)    printf 'Detected: %s' "$1" ;;
+    disk_os_none)     printf 'no other system' ;;
+    mode_erase)       printf 'erase disk' ;;
+    mode_alongside)   printf 'alongside' ;;
+    m_mode)           printf 'Install mode            %s' "$1" ;;
+    lbl_dual)         printf 'Detecting other systems (dual boot)' ;;
     fs_prompt)        printf 'Root filesystem' ;;
     fs_ext4)          printf 'ext4 (safe, simple, recommended)' ;;
     fs_btrfs)         printf 'btrfs (snapshots, compression)' ;;
@@ -187,6 +201,18 @@ _tr() {
     disk_confirm)     printf 'Disk:  %s\nBoyut: %s\n\nSu anki icerik:\n\n%s' "$1" "$2" "$3" ;;
     disk_erase)       printf '%s uzerindeki her sey silinecek.\n\nOnaylamak icin ERASE yaz:' "$1" ;;
     disk_untouched)   printf 'Diskte degisiklik yapilmadi.' ;;
+    disk_mode)        printf 'Disk %s\n\nPenguix bu diski nasil kullansin?' "$1" ;;
+    disk_mode_erase)  printf 'Diski sil ve tamamini kullan' ;;
+    disk_mode_alongside) printf 'Mevcut sistemin yanina kur (Windows ve diger veriler korunur)' ;;
+    disk_alongside_ok) printf 'Yanina kurulum\n\nDisk:         %s\nEFI bolumu:   %s\nBos alan:     %s GB\nBulunan:      %s\n\nPenguix bos alana kurulur. Mevcut bolumler ve EFI bolumu bicimlendirilmez.' "$1" "$2" "$3" "$4" ;;
+    disk_alongside_nospace) printf 'Yeterli bos alan yok\n\n%s diskinde sadece %s GB ayrilmamis alan var.\n\nPenguix yaklasik 20 GB ister. Baska bir arac ile bolum kucultun veya diski sil secenegini kullanin.' "$1" "$2" ;;
+    disk_alongside_noesp) printf 'EFI bolumu yok\n\n%s diskinde EFI sistem bolumu yok. UEFI sistem icin gereklidir.\n\nDiski sil secenegini kullan veya once bir EFI bolumu olustur.' "$1" ;;
+    disk_detected)    printf 'Bulunan: %s' "$1" ;;
+    disk_os_none)     printf 'baska sistem yok' ;;
+    mode_erase)       printf 'diski sil' ;;
+    mode_alongside)   printf 'yanina kur' ;;
+    m_mode)           printf 'Kurulum modu            %s' "$1" ;;
+    lbl_dual)         printf 'Diger sistemler araniyor (dual boot)' ;;
     fs_prompt)        printf 'Kok dosya sistemi' ;;
     fs_ext4)          printf 'ext4 (guvenli, basit, onerilen)' ;;
     fs_btrfs)         printf 'btrfs (anlik goruntu, sikistirma)' ;;
@@ -433,6 +459,53 @@ list_disks() {
     lsblk -dpno NAME,SIZE,MODEL 2>/dev/null | grep -v -E 'loop|zram|sr[0-9]|ram[0-9]'
 }
 
+# Mounts an EFI partition read-only and reports the systems it boots.
+esp_oses() {
+    local esp="$1" mnt=/run/penguix-esp os=""
+    mkdir -p "$mnt" 2>/dev/null
+    mount -o ro "$esp" "$mnt" 2>/dev/null || { rmdir "$mnt" 2>/dev/null; return 0; }
+    [ -d "$mnt/EFI/Microsoft" ] && os="Windows"
+    if [ -d "$mnt/EFI/ubuntu" ] || [ -d "$mnt/EFI/debian" ] || [ -d "$mnt/EFI/fedora" ] ||
+       [ -d "$mnt/EFI/arch" ] || [ -d "$mnt/EFI/opensuse" ] || [ -d "$mnt/EFI/penguix" ]; then
+        os="${os:+$os + }Linux"
+    fi
+    umount "$mnt" 2>/dev/null || true
+    rmdir "$mnt" 2>/dev/null || true
+    printf '%s\n' "$os"
+}
+
+find_esp() {
+    local disk="$1" num
+    num=$(parted -m -s "$disk" print 2>/dev/null | awk -F: '$5=="fat32" && $7 ~ /esp/ {print $1; exit}')
+    [ -n "$num" ] || num=$(parted -m -s "$disk" print 2>/dev/null | awk -F: '$5=="fat32" {print $1; exit}')
+    [ -n "$num" ] && partition_device "$disk" "$num"
+}
+
+# Prints "start end" in MiB when the largest free region is at least 20 GiB.
+free_region() {
+    parted -m -s "$1" unit MiB print free 2>/dev/null |
+        awk -F: '$5 ~ /^free/ { s=$2+0; e=$3+0; if (e-s > best) { best=e-s; bs=s; be=e } }
+                 END { if (best >= 20000) printf "%d %d\n", bs, be }'
+}
+
+free_space_gb() {
+    local gb
+    gb=$(parted -m -s "$1" unit MiB print free 2>/dev/null |
+        awk -F: '$5 ~ /^free/ { s=$2+0; e=$3+0; if (e-s > best) best=e-s }
+                 END { printf "%d", best/1024 }')
+    printf '%s' "${gb:-0}"
+}
+
+disk_os() {
+    local disk="$1" esp os=""
+    esp=$(find_esp "$disk")
+    [ -n "$esp" ] && os=$(esp_oses "$esp")
+    if [ -z "$os" ] && lsblk -lnpo FSTYPE "$disk" 2>/dev/null | grep -qx 'ntfs'; then
+        os="Windows"
+    fi
+    printf '%s\n' "$os"
+}
+
 check_network() {
     local host
     for host in deb.debian.org oyunhhs1919-create.github.io; do
@@ -492,17 +565,50 @@ config_disk() {
     [ -n "$disks" ] || { msgbox "$(t disk_none)"; return 0; }
 
     local -a items=()
+    local os
     while read -r name size model; do
-        items+=("$name" "$size  $model")
+        os=$(disk_os "$name")
+        items+=("$name" "$size  $model${os:+  [$os]}")
     done <<< "$disks"
 
     choice=$(pick "$(t disk_select)" "${items[@]}") || return 0
     size=$(lsblk -dpno SIZE "$choice")
-    msgbox "$(t disk_confirm "$choice" "$size" "$(lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT "$choice" | head -14)")" || return 0
+    os=$(disk_os "$choice")
+
+    mode=$(pick "$(t disk_mode "$choice")" \
+        "erase"     "$(t disk_mode_erase)" \
+        "alongside" "$(t disk_mode_alongside)") || return 0
+
+    if [ "$mode" = "alongside" ]; then
+        local esp region gb
+        esp=$(find_esp "$choice")
+        region=$(free_region "$choice")
+        gb=$(free_space_gb "$choice")
+        if [ -z "$esp" ] && [ "$UEFI" = 1 ]; then
+            msgbox "$(t disk_alongside_noesp "$choice")"
+            return 0
+        fi
+        if [ -z "$region" ]; then
+            msgbox "$(t disk_alongside_nospace "$choice" "$gb")"
+            return 0
+        fi
+        msgbox "$(t disk_alongside_ok "$choice" "${esp:-$(t disk_os_none)}" "$gb" "${os:-$(t disk_os_none)}")" || return 0
+        DISK="$choice"
+        INSTALL_MODE="alongside"
+        DUAL_BOOT=1
+        EXISTING_ROOT=0
+        return 0
+    fi
+
+    msgbox "$(t disk_confirm "$choice" "$size" "$(lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT "$choice" | head -14)
+
+$(t disk_detected "${os:-$(t disk_os_none)}")")" || return 0
     word=$(inputbox "$(t disk_erase "$choice")" "") || return 0
     [ "$word" = "ERASE" ] || { msgbox "$(t disk_untouched)"; return 0; }
 
     DISK="$choice"
+    INSTALL_MODE="erase"
+    DUAL_BOOT=0
     EXISTING_ROOT=0
 }
 
@@ -617,21 +723,7 @@ desktop_packages() {
 
 # --------------------------------------------------------------------- install
 
-step_partition() {
-    ESP=$(partition_device "$DISK" 1)
-    ROOTP=$(partition_device "$DISK" 2)
-
-    umount -R "$TARGET" >>"$LOG" 2>&1 || true
-    wipefs -a "$DISK" >>"$LOG" 2>&1 || true
-    parted -s "$DISK" mklabel gpt >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot write partition table"
-    parted -s "$DISK" mkpart ESP fat32 1MiB 513MiB >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot create ESP"
-    parted -s "$DISK" set 1 esp on >>"$LOG" 2>&1 || true
-    parted -s "$DISK" mkpart root 513MiB 100% >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot create root"
-    partprobe "$DISK" >>"$LOG" 2>&1 || true
-    udevadm settle >>"$LOG" 2>&1 || true
-
-    run_step "$(t lbl_esp "$ESP")" mkfs.fat -F32 -n PENGUIX_ESP "$ESP"
-
+format_root() {
     if [ "$FILESYSTEM" = "btrfs" ]; then
         run_step "$(t lbl_root "$ROOTP" btrfs)" mkfs.btrfs -f -L PENGUIX "$ROOTP"
         mkdir -p "$TARGET"
@@ -645,9 +737,54 @@ step_partition() {
         run_step "$(t lbl_root "$ROOTP" ext4)" mkfs.ext4 -F -L PENGUIX "$ROOTP"
         run_step "$(t lbl_mount "$TARGET")" mount "$ROOTP" "$TARGET"
     fi
+}
 
+partition_erase() {
+    ESP=$(partition_device "$DISK" 1)
+    ROOTP=$(partition_device "$DISK" 2)
+
+    wipefs -a "$DISK" >>"$LOG" 2>&1 || true
+    parted -s "$DISK" mklabel gpt >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot write partition table"
+    parted -s "$DISK" mkpart ESP fat32 1MiB 513MiB >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot create ESP"
+    parted -s "$DISK" set 1 esp on >>"$LOG" 2>&1 || true
+    parted -s "$DISK" mkpart root 513MiB 100% >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot create root"
+    partprobe "$DISK" >>"$LOG" 2>&1 || true
+    udevadm settle >>"$LOG" 2>&1 || true
+
+    run_step "$(t lbl_esp "$ESP")" mkfs.fat -F32 -n PENGUIX_ESP "$ESP"
+    format_root
+}
+
+partition_alongside() {
+    local region start end num
+    ESP=$(find_esp "$DISK")
+    [ -n "$ESP" ] || [ "$UEFI" = 0 ] || die "$(t disk_alongside_noesp "$DISK")" "no EFI system partition on $DISK"
+    region=$(free_region "$DISK")
+    [ -n "$region" ] || die "$(t disk_alongside_nospace "$DISK" "$(free_space_gb "$DISK")")" "no free region of 20 GiB or more on $DISK"
+
+    start=${region% *}
+    end=${region#* }
+    parted -s "$DISK" mkpart penguix ext4 "${start}MiB" "${end}MiB" >>"$LOG" 2>&1 ||
+        die "$(t lbl_partition "$DISK")" "cannot create the root partition"
+    partprobe "$DISK" >>"$LOG" 2>&1 || true
+    udevadm settle >>"$LOG" 2>&1 || true
+
+    num=$(parted -m -s "$DISK" print 2>/dev/null | awk -F: 'NF>5 { n=$1 } END { print n }')
+    ROOTP=$(partition_device "$DISK" "$num")
+    format_root
+}
+
+step_partition() {
+    umount -R "$TARGET" >>"$LOG" 2>&1 || true
+    if [ "$INSTALL_MODE" = "alongside" ]; then
+        partition_alongside
+    else
+        partition_erase
+    fi
     mkdir -p "$TARGET/boot/efi"
-    run_step "$(t lbl_mount /boot/efi)" mount "$ESP" "$TARGET/boot/efi"
+    if [ -n "$ESP" ]; then
+        run_step "$(t lbl_mount /boot/efi)" mount "$ESP" "$TARGET/boot/efi"
+    fi
     check_space
 }
 
@@ -722,7 +859,7 @@ step_base_packages() {
     local pkgs="linux-image-amd64 initramfs-tools grub-efi-amd64 grub2-common
         sudo locales tzdata console-setup keyboard-configuration
         nano curl ca-certificates gnupg net-tools iproute2
-        network-manager firmware-linux-free"
+        network-manager firmware-linux-free os-prober efibootmgr"
 
     [ "$FILESYSTEM" = "btrfs" ] && pkgs="$pkgs btrfs-progs snapper zram-tools"
 
@@ -869,9 +1006,11 @@ XKBOPTIONS=""
 BACKSPACE="guess"
 EOF
 
-    cat > "$TARGET/etc/default/grub" <<'EOF'
+    local grub_timeout=5
+    [ "$DUAL_BOOT" = 1 ] && grub_timeout=10
+    cat > "$TARGET/etc/default/grub" <<EOF
 GRUB_DEFAULT=0
-GRUB_TIMEOUT=5
+GRUB_TIMEOUT=$grub_timeout
 GRUB_DISTRIBUTOR="Penguix"
 GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
 GRUB_CMDLINE_LINUX=""
@@ -918,6 +1057,9 @@ step_bootloader() {
             --bootloader-id=Penguix --recheck
     else
         run_step "$(t lbl_grub BIOS)" in_target grub-install "$DISK"
+    fi
+    if [ "$DUAL_BOOT" = 1 ]; then
+        run_step "$(t lbl_dual)" in_target os-prober
     fi
     run_step "$(t lbl_grubcfg)" in_target update-grub
     if [ -x "$TARGET/usr/sbin/plymouth-set-default-theme" ]; then
@@ -983,6 +1125,7 @@ summary() {
     [ "$swap" = "none" ] && swap="$(t disabled)"
     cat <<EOF
 Disk          : $(disk_state)
+Install mode  : $([ "$INSTALL_MODE" = "alongside" ] && t mode_alongside || t mode_erase)
 Boot mode     : $([ "$UEFI" = 1 ] && echo UEFI || echo BIOS)
 Hostname      : $HOSTNAME_P
 Root password : $([ -n "$ROOT_PASSWORD" ] && echo "$(t set)" || echo "$(t not_configured)")
