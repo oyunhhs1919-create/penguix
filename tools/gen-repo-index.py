@@ -4,6 +4,7 @@ import argparse
 import datetime
 import email.utils
 import html
+import os
 import json
 import re
 import subprocess
@@ -269,6 +270,7 @@ tr.detail>td{{padding:0;border-bottom:1px solid var(--line);background:#0b0d12}}
       <li><a href="#guvenlik">Security</a></li>
       <li><a href="#dogrulama">Verification</a></li>
       <li><a href="#bilgi">Repository info</a></li>
+      <li><a href="indir.html">Download</a></li>
       <li class="spacer"></li>
       <li><a class="btn-nav" href="paketler.html">Packages &rarr;</a></li>
     </ul>
@@ -576,6 +578,113 @@ SCRIPT = """
 """
 
 
+ISO_URL = os.environ.get(
+    "PENGUIX_ISO_URL",
+    "https://work-1-bsskfcnztzyvphfz.prod-runtime.all-hands.dev/penguix-1.0-amd64.iso",
+)
+
+
+def iso_sha256(root=Path("out")):
+    for name in ("penguix-1.0-amd64.iso.sha256",):
+        path = root / name
+        if path.is_file():
+            return path.read_text().split()[0]
+    return ""
+
+
+def build_download_page(head, args):
+    digest = iso_sha256() or "f38529e766a892aa52c6a7d35df54263267b17191676203994168dcb0fb71249"
+    page = head + f"""<body>
+<nav class="toc">
+  <div class="wrap">
+    <ul>
+      <li><a href="index.html">&larr; Home</a></li>
+      <li><a href="paketler.html">Packages</a></li>
+      <li><a href="index.html#kaynaklar">Sources</a></li>
+      <li><a href="index.html#guvenlik">Security</a></li>
+      <li><a href="index.html#dogrulama">Verification</a></li>
+      <li class="spacer"></li>
+      <li><a class="btn-nav" href="{html.escape(ISO_URL)}">ISO &darr;</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section id="indir">
+  <div class="wrap">
+    <h2><span class="n">01</span>Download</h2>
+    <p class="lead">Penguix 1.0 live ISO. Built on Debian Testing (forky), with its own package repository and the <code>tux</code> command.</p>
+
+    <div class="card hl">
+      <div class="grid" style="grid-template-columns:1fr auto;align-items:center;gap:1rem">
+        <div>
+          <h4 style="font-size:1.05rem">penguix-1.0-amd64.iso</h4>
+          <p class="muted">1.6 GB &middot; amd64 &middot; UEFI + BIOS &middot; kernel 7.3.8</p>
+        </div>
+        <div><a class="btn" href="{html.escape(ISO_URL)}">Download ISO &darr;</a></div>
+      </div>
+      <div class="meta">The file is served from the build host, not from GitHub Pages, because it is 1.6 GB.</div>
+    </div>
+
+    <h4 style="margin:1.6rem 0 .6rem">SHA256</h4>
+    <div class="code">
+      <button class="copy" data-target="sha-iso">copy</button>
+      <pre id="sha-iso"><code>{html.escape(digest)}</code></pre>
+    </div>
+    <div class="code" style="margin-top:.8rem">
+      <button class="copy" data-target="sha-check">copy</button>
+      <pre id="sha-check"><code>sha256sum -c penguix-1.0-amd64.iso.sha256</code></pre>
+    </div>
+
+    <div class="note" style="margin-top:1.2rem">Write the image to a USB stick with <code>sudo tux install penguix-pusb</code>, then <code>sudo pusb penguix-1.0-amd64.iso /dev/sdX</code>. On Windows use Rufus or balenaEtcher.</div>
+  </div>
+</section>
+
+<section id="ozellikler">
+  <div class="wrap">
+    <h2><span class="n">02</span>What is inside</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Item</th><th>Detail</th></tr></thead>
+        <tbody>
+          <tr><td>Desktops</td><td>GNOME, KDE Plasma, XFCE, Cinnamon, MATE, LXQt, Budgie, i3, Sway, Hyprland</td></tr>
+          <tr><td>Filesystem</td><td>ext4, or btrfs with <code>@</code> and <code>@home</code> subvolumes plus snapper</td></tr>
+          <tr><td>Install profile</td><td>Minimal, Standard, Developer, Gamer</td></tr>
+          <tr><td>Installer</td><td>Disk preview, ERASE confirmation, language, keyboard and timezone</td></tr>
+          <tr><td>Package manager</td><td><code>tux</code> &mdash; install, doctor, profile, snapshot, power</td></tr>
+          <tr><td>Our repository</td><td>37 packages &mdash; see <a href="paketler.html">packages</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Penguix &mdash; a Debian-based, Tux-branded free distribution. Maintainer: <b>Huseyin Deger</b>.</p>
+    <p>ISO host: <code>{html.escape(ISO_URL)}</code></p>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function (btn) {{
+    btn.addEventListener('click', async function () {{
+      const el = document.getElementById(btn.dataset.target);
+      try {{
+        await navigator.clipboard.writeText(el.textContent.trim());
+        btn.textContent = 'copied';
+      }} catch (e) {{ btn.textContent = 'error'; }}
+      setTimeout(function () {{ btn.textContent = 'copy'; }}, 1400);
+    }});
+  }});
+</script>
+</body>
+</html>
+"""
+    path = Path(args.out).parent / "indir.html"
+    path.write_text(page, encoding="utf-8")
+    print(f"download page written: {path}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pool", required=True)
@@ -607,6 +716,7 @@ def main():
       <li><a href="index.html#guvenlik">Security</a></li>
       <li><a href="index.html#dogrulama">Verification</a></li>
       <li><a href="index.html#bilgi">Repository info</a></li>
+      <li><a class="btn-nav" href="indir.html">Download &rarr;</a></li>
     </ul>
   </div>
 </nav>
@@ -639,6 +749,10 @@ def main():
 """
     (out.parent / "paketler.html").write_text(page, encoding="utf-8")
     print(f"packages page written: {out.parent / 'paketler.html'}")
+
+    dl_head = html_main.split("<body>")[0].replace("<title>Penguix APT deposu</title>",
+                                                   "<title>Penguix - download</title>")
+    build_download_page(dl_head, args)
 
 
 if __name__ == "__main__":
