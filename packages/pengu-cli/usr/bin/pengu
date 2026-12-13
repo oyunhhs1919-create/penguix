@@ -1,8 +1,8 @@
 #!/bin/bash
-# pengu - Penguix helper
+# tux - Penguix paket ve sistem yardimcisi
 set -uo pipefail
 
-VERSION="1.0"
+VERSION="1.1"
 CONF_DIR="/etc/penguix"
 
 if [ -t 1 ]; then
@@ -24,48 +24,113 @@ need_root() {
 
 usage() {
   cat <<'EOF'
-pengu - Penguix helper
+tux - Penguix paket ve sistem yardimcisi
 
-  pengu install <paket...>     paket kur
-  pengu remove  <paket...>     paket kaldir
-  pengu search  <kelime>       paket ara
-  pengu update                 sistemi guncelle (apt + flatpak)
-  pengu info                   fastfetch calistir
-  pengu driver                 GPU / firmware surucu yoneticisi
-  pengu gaming-setup           oyun paketlerini kur
-  pengu profile <ad>           sched-ext profili: powersave|balanced|gaming|show
-  pengu rollback <altkomut>    snapper: list|create|restore <id>
-  pengu kernel <altkomut>      lts|edge|list
-  pengu flatpak-setup          Flathub deposunu ekle
-  pengu clean                  apt onbellegini temizle
+PAKET
+  tux install <paket...>     paket kur            (apt install)
+  tux remove  <paket...>     paket kaldir         (apt remove)
+  tux purge   <paket...>     ayarlariyla kaldir   (apt purge)
+  tux search  <kelime>       paket ara
+  tux show    <paket>        paket bilgisi
+  tux list [kurulu|guncellenebilir]
+  tux files   <paket>        paketin dosyalari
+  tux clean                  onbellegi temizle
 
-Ornek:  sudo pengu install steam
+SISTEM
+  tux update                 depolari yenile + sistemi yukselt
+  tux refresh                sadece depo listelerini yenile
+  tux upgrade                sistem yukseltmesi
+  tux info                   fastfetch calistir
+
+PENGUIX
+  tux driver                 GPU / firmware surucu yoneticisi
+  tux gaming-setup           oyun paketlerini kur
+  tux profile <ad>           sched-ext: powersave|balanced|gaming|show
+  tux rollback <altkomut>    snapper: list|create|restore <id>
+  tux kernel <altkomut>      lts|edge|list
+  tux flatpak-setup          Flathub deposunu ekle
+
+ORNEKLER
+  sudo tux install fastfetch
+  sudo tux install steam mangohud
+  tux search video editor
+  sudo tux update
 EOF
 }
 
+apt_do() {
+  local action="$1"; shift
+  [ $# -gt 0 ] || { err "paket adi gerekli"; exit 1; }
+  need_root "$action" "$@"
+  info "$action: $*"
+  if ! DEBIAN_FRONTEND=readline apt-get "$action" "$@"; then
+    err "islem tamamlanmadi"
+    say ""
+    say "Paket adini kontrol et:  tux search <kelime>"
+    exit 1
+  fi
+}
+
 cmd_install() {
-  [ $# -gt 0 ] || { err "kurulacak paket yok"; exit 1; }
-  need_root install "$@"
-  info "kuruluyor: $*"
-  apt-get update -qq && apt-get install -y --no-install-recommends "$@"
-  ok "bitti"
+  [ $# -gt 0 ] || { err "kurulacak paket yok. ornek: sudo tux install fastfetch"; exit 1; }
+  apt_do install --install-recommends "$@"
+  case " $* " in *" -s "*|*" --simulate "*|*" --dry-run "*) return 0 ;; esac
+  ok "kuruldu"
 }
 
 cmd_remove() {
   [ $# -gt 0 ] || { err "kaldirilacak paket yok"; exit 1; }
-  need_root remove "$@"
-  apt-get remove -y "$@"
+  apt_do remove "$@"
+  ok "kaldirildi"
+}
+
+cmd_purge() {
+  [ $# -gt 0 ] || { err "kaldirilacak paket yok"; exit 1; }
+  apt_do purge "$@"
+  ok "kaldirildi (ayarlariyla)"
 }
 
 cmd_search() {
   [ $# -gt 0 ] || { err "aranacak kelime yok"; exit 1; }
-  apt-cache search --names-only "$*"
+  apt-cache search "$*" | head -40
+}
+
+cmd_show() {
+  [ $# -gt 0 ] || { err "paket adi gerekli"; exit 1; }
+  apt-cache show "$1" 2>/dev/null | head -25 || { err "paket bulunamadi: $1"; exit 1; }
+}
+
+cmd_list() {
+  case "${1:-kurulu}" in
+    kurulu|installed)        dpkg-query -W -f '${Package}\t${Version}\n' | sort ;;
+    guncellenebilir|upgradable) apt list --upgradable 2>/dev/null | tail -n +2 ;;
+    *) err "kullanim: tux list [kurulu|guncellenebilir]"; exit 1 ;;
+  esac
+}
+
+cmd_files() {
+  [ $# -gt 0 ] || { err "paket adi gerekli"; exit 1; }
+  dpkg -L "$1" 2>/dev/null | head -60 || { err "paket kurulu degil: $1"; exit 1; }
+}
+
+cmd_refresh() {
+  need_root refresh
+  info "depo listeleri yenileniyor"
+  apt-get update || exit 1
+  ok "liste guncel"
+}
+
+cmd_upgrade() {
+  need_root upgrade
+  info "sistem yukseltiliyor"
+  apt-get full-upgrade || exit 1
+  ok "sistem guncel"
 }
 
 cmd_update() {
   need_root update
-  info "apt guncelleniyor"
-  apt-get update && apt-get full-upgrade -y
+  apt-get update || exit 1
+  apt-get full-upgrade || exit 1
   if command -v flatpak >/dev/null 2>&1; then
     info "flatpak guncelleniyor"
     flatpak update -y || true
@@ -77,14 +142,12 @@ cmd_info() {
   if command -v fastfetch >/dev/null 2>&1; then
     fastfetch
   else
-    err "fastfetch kurulu degil: sudo pengu install fastfetch"
+    err "fastfetch kurulu degil: sudo tux install fastfetch"
   fi
 }
 
 gpu_list() {
-  if command -v lspci >/dev/null 2>&1; then
-    lspci | grep -Ei 'vga|3d|display' || true
-  fi
+  command -v lspci >/dev/null 2>&1 && lspci | grep -Ei 'vga|3d|display' || true
 }
 
 cmd_driver() {
@@ -146,7 +209,7 @@ cmd_rollback() {
     create)  snapper -c root create --description "${2:-manual}" ;;
     restore) [ -n "${2:-}" ] || { err "snapshot id gerekli"; exit 1; }
              snapper -c root undochange "${2}..0" ;;
-    *) err "kullanim: pengu rollback list|create|restore <id>"; exit 1 ;;
+    *) err "kullanim: tux rollback list|create|restore <id>"; exit 1 ;;
   esac
 }
 
@@ -156,7 +219,7 @@ cmd_kernel() {
     list)  apt-cache search '^linux-image-penguix' ;;
     lts)   apt-get install -y linux-image-penguix-lts ;;
     edge)  apt-get install -y linux-image-penguix-edge ;;
-    *) err "kullanim: pengu kernel lts|edge|list"; exit 1 ;;
+    *) err "kullanim: tux kernel lts|edge|list"; exit 1 ;;
   esac
 }
 
@@ -179,19 +242,25 @@ main() {
   [ $# -gt 0 ] && shift
   case "$sub" in
     ""|-h|--help|help) usage ;;
-    install|i)   cmd_install "$@" ;;
-    remove|rm)   cmd_remove "$@" ;;
-    search|s)    cmd_search "$@" ;;
-    update|up)   cmd_update ;;
-    info)        cmd_info ;;
-    driver)      cmd_driver ;;
-    gaming-setup) cmd_gaming ;;
-    profile)     cmd_profile "$@" ;;
-    rollback)    cmd_rollback "$@" ;;
-    kernel)      cmd_kernel "$@" ;;
-    flatpak-setup) cmd_flatpak_setup ;;
-    clean)       cmd_clean ;;
-    version)     say "pengu $VERSION" ;;
+    install|i)        cmd_install "$@" ;;
+    remove|rm)        cmd_remove "$@" ;;
+    purge)            cmd_purge "$@" ;;
+    search|s)         cmd_search "$@" ;;
+    show)             cmd_show "$@" ;;
+    list|ls)          cmd_list "$@" ;;
+    files)            cmd_files "$@" ;;
+    refresh)          cmd_refresh ;;
+    update|up)        cmd_update ;;
+    upgrade)          cmd_upgrade ;;
+    info)             cmd_info ;;
+    driver)           cmd_driver ;;
+    gaming-setup)     cmd_gaming ;;
+    profile)          cmd_profile "$@" ;;
+    rollback)         cmd_rollback "$@" ;;
+    kernel)           cmd_kernel "$@" ;;
+    flatpak-setup)    cmd_flatpak_setup ;;
+    clean)            cmd_clean ;;
+    version)          say "tux $VERSION (pengu-cli)" ;;
     *) err "bilinmeyen komut: $sub"; usage; exit 1 ;;
   esac
 }

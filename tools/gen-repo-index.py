@@ -102,20 +102,12 @@ def build_html(args):
   <pre id="{cid}"><code>{html.escape(text)}</code></pre>
 </div>"""
 
-    key_step = code_block(
-        "c-key",
-        f"curl -fsSLO {repo}/penguix-archive-keyring.asc\n"
-        "sudo install -m 644 penguix-archive-keyring.asc \\\n"
-        "  /usr/share/keyrings/penguix-archive-keyring.gpg",
-    )
-    src_step = code_block(
-        "c-src",
-        f'echo "deb [signed-by=/usr/share/keyrings/penguix-archive-keyring.gpg] \\\n'
-        f'{repo} ./" | sudo tee /etc/apt/sources.list.d/penguix.list',
-    )
-    upd_step = code_block(
-        "c-upd",
-        "sudo apt update\nsudo apt install pengu-cli penguix-base-files",
+    use_main = code_block(
+        "c-use",
+        "sudo tux install fastfetch\n"
+        "sudo tux install steam mangohud\n"
+        "tux search video editor\n"
+        "sudo tux update",
     )
     verify_step = code_block(
         "c-verify",
@@ -124,7 +116,7 @@ def build_html(args):
     )
     pin_step = code_block(
         "c-pin",
-        "# Debian paketlerinin onune gecmesini istemiyorsaniz pin ekleyin\n"
+        "# Penguix paketleri Debian'in onune gecmesin\n"
         "sudo tee /etc/apt/preferences.d/penguix.pref >/dev/null <<'EOF'\n"
         "Package: *\n"
         "Pin: origin oyunhhs1919-create.github.io\n"
@@ -140,7 +132,7 @@ def build_html(args):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penguix APT Deposu</title>
-<meta name="description" content="Penguix paket deposu: imzalı, HTTPS üzerinden yayınlanan Debian tabanlı depo.">
+<meta name="description" content="Penguix paket deposu: imzali, HTTPS uzerinden yayinlanan Debian tabanli depo.">
 <style>
 :root{{--bg:#0f1116;--panel:#161922;--panel2:#1c202b;--line:#262b38;--fg:#e9ebf0;--muted:#9aa3b2;--accent:#fac81e;--ok:#4ade80}}
 *{{box-sizing:border-box}}
@@ -168,14 +160,12 @@ h2 .n{{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:.5rem}
 h3{{font-size:1rem;margin:1.75rem 0 .6rem}}
 p.lead{{color:var(--muted);margin:.25rem 0 1.25rem}}
 .grid{{display:grid;gap:1rem}}
-@media(min-width:52rem){{.grid.two{{grid-template-columns:1fr 1fr}}}}
+@media(min-width:52rem){{.grid.two{{grid-template-columns:1fr 1fr}}.grid.three{{grid-template-columns:repeat(3,1fr)}}}}
 .card{{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem}}
 .card h4{{margin:0 0 .4rem;font-size:.95rem}}
 .card p{{margin:0;color:var(--muted);font-size:.9rem}}
-.step{{display:flex;gap:1rem;margin:1.4rem 0}}
-.step .num{{flex:0 0 2rem;height:2rem;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;color:var(--accent)}}
-.step .body{{flex:1;min-width:0}}
-.step h4{{margin:.25rem 0 .5rem;font-size:.95rem}}
+.card .meta{{margin-top:.6rem;font-size:.78rem;color:var(--muted)}}
+.card.hl{{border-color:rgba(250,200,30,.35);background:linear-gradient(180deg,rgba(250,200,30,.06),transparent 60%)}}
 .code{{position:relative}}
 .code pre{{margin:0;background:#0b0d12;border:1px solid var(--line);border-radius:12px;padding:1rem 3.6rem 1rem 1rem;overflow:auto;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}}
 .code code{{color:#dfe3ea}}
@@ -193,7 +183,7 @@ td code{{background:var(--panel2);padding:.1rem .4rem;border-radius:6px;font-siz
 .note{{border-left:3px solid var(--accent);background:rgba(250,200,30,.07);padding:.85rem 1rem;border-radius:0 10px 10px 0;font-size:.9rem}}
 ul.checks{{list-style:none;padding:0;margin:.5rem 0 0}}
 ul.checks li{{padding:.35rem 0 .35rem 1.7rem;position:relative;color:var(--muted);font-size:.92rem}}
-ul.checks li::before{{content:"✓";position:absolute;left:0;color:var(--ok)}}
+ul.checks li::before{{content:"\2713";position:absolute;left:0;color:var(--ok)}}
 footer{{padding:2.5rem 0 3.5rem;color:var(--muted);font-size:.88rem}}
 footer .links{{display:flex;gap:1.25rem;flex-wrap:wrap;margin-bottom:.75rem}}
 kbd{{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:.05rem .35rem;font-size:.85em}}
@@ -207,16 +197,16 @@ kbd{{background:var(--panel2);border:1px solid var(--line);border-radius:5px;pad
       {logo}
       <div>
         <h1>Penguix APT Deposu</h1>
-        <p class="tag">Debian tabanlı Penguix dağıtımının imzalı paket deposu. HTTPS üzerinden yayınlanır, her paket GPG ile doğrulanır.</p>
+        <p class="tag">Penguix'in imzali paket deposu. Kurulumda hazir gelir; <code>tux install</code> komutu Debian ve Penguix kaynaklarini birlikte kullanir.</p>
       </div>
     </div>
     <div class="badges">
-      <span class="badge ok">● yayında</span>
+      <span class="badge ok">&#9679; yayinda</span>
       <span class="badge">suite <b>{html.escape(release.get('Suite','-'))}</b></span>
-      <span class="badge">component <b>{html.escape(release.get('Components','-'))}</b></span>
+      <span class="badge">bilesen <b>{html.escape(release.get('Components','-'))}</b></span>
       <span class="badge">mimari <b>{html.escape(release.get('Architectures','-'))}</b></span>
-      <span class="badge">paket <b>{len(packages)}</b></span>
-      <span class="badge">güncelleme <b>{html.escape(updated or '-')}</b></span>
+      <span class="badge">penguix paketi <b>{len(packages)}</b></span>
+      <span class="badge">guncelleme <b>{html.escape(updated or '-')}</b></span>
     </div>
   </div>
 </header>
@@ -224,59 +214,60 @@ kbd{{background:var(--panel2);border:1px solid var(--line);border-radius:5px;pad
 <nav class="toc">
   <div class="wrap">
     <ul>
-      <li><a href="#kurulum">Kurulum</a></li>
+      <li><a href="#kullanim">Kullanim</a></li>
       <li><a href="#paketler">Paketler</a></li>
-      <li><a href="#guvenlik">Güvenlik</a></li>
-      <li><a href="#dogrulama">Doğrulama</a></li>
+      <li><a href="#kaynaklar">Kaynaklar</a></li>
+      <li><a href="#guvenlik">Guvenlik</a></li>
+      <li><a href="#dogrulama">Dogrulama</a></li>
       <li><a href="#bilgi">Depo bilgisi</a></li>
     </ul>
   </div>
 </nav>
 
-<section id="kurulum">
+<section id="kullanim">
   <div class="wrap">
-    <h2><span class="n">01</span>Kurulum</h2>
-    <p class="lead">Üç adım. Komutlar Debian/Ubuntu/Penguix üzerinde çalışır, <kbd>root</kbd> yetkisi gerekir.</p>
+    <h2><span class="n">01</span>Kullanim</h2>
+    <p class="lead">Penguix'te bu depo ve imza anahtari kurulumla birlikte gelir. Elle depo eklemeniz gerekmez.</p>
 
-    <div class="step">
-      <div class="num">1</div>
-      <div class="body">
-        <h4>İmza anahtarını kur</h4>
-        {key_step}
-        <p class="muted" style="font-size:.85rem">Anahtar <code>/usr/share/keyrings/</code> altına, yalnız bu depo için kullanılacak şekilde kurulur. Sistem geneli anahtar halkasına dokunulmaz.</p>
+    {use_main}
+
+    <div class="grid two" style="margin-top:1.5rem">
+      <div class="card hl">
+        <h4>Kurulum yok, hazir</h4>
+        <p>Anahtar <code>/usr/share/keyrings/penguix-archive-keyring.gpg</code> icinde, kaynak <code>/etc/apt/sources.list.d/penguix.list</code> icinde onyuklu gelir.</p>
+      </div>
+      <div class="card">
+        <h4>Debian paketleri de gelir</h4>
+        <p><code>tux install fastfetch</code> yazdiginizda fastfetch Debian deposundan, Penguix'e ozel paketler bu depodan alinir. Ikisi tek komutta birlesir.</p>
       </div>
     </div>
 
-    <div class="step">
-      <div class="num">2</div>
-      <div class="body">
-        <h4>Depoyu kaynak listesine ekle</h4>
-        {src_step}
-        <p class="muted" style="font-size:.85rem"><code>signed-by</code> alanı, depo imzasının yalnız bu anahtarla doğrulanmasını zorunlu kılar.</p>
-      </div>
-    </div>
-
-    <div class="step">
-      <div class="num">3</div>
-      <div class="body">
-        <h4>Güncelle ve kur</h4>
-        {upd_step}
-      </div>
-    </div>
-
-    <div class="note">
-      <strong>Penguix kurulu sistemlerde</strong> bu ayarlar hazır gelir: <code>penguix-archive-keyring</code> paketi anahtarı, <code>penguix.list</code> dosyası da depoyu tanımlar. Elle bir şey yapmanız gerekmez.
+    <h3>Komutlar</h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Komut</th><th>Is</th></tr></thead>
+        <tbody>
+          <tr><td><code>sudo tux install &lt;paket&gt;</code></td><td>Paket kur (Debian + Penguix)</td></tr>
+          <tr><td><code>sudo tux remove &lt;paket&gt;</code></td><td>Paket kaldir</td></tr>
+          <tr><td><code>sudo tux purge &lt;paket&gt;</code></td><td>Ayarlariyla kaldir</td></tr>
+          <tr><td><code>tux search &lt;kelime&gt;</code></td><td>Depolarda ara</td></tr>
+          <tr><td><code>tux show &lt;paket&gt;</code></td><td>Paket bilgisi</td></tr>
+          <tr><td><code>tux list</code></td><td>Kurulu paketler</td></tr>
+          <tr><td><code>sudo tux update</code></td><td>Depolari yenile, sistemi yukselt</td></tr>
+          <tr><td><code>tux info</code></td><td>fastfetch calistir</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
 
 <section id="paketler">
   <div class="wrap">
-    <h2><span class="n">02</span>Paketler</h2>
-    <p class="lead">{len(packages)} paket yayında. Sürümler her yayında <code>Packages</code> dosyasından üretilir.</p>
+    <h2><span class="n">02</span>Penguix paketleri</h2>
+    <p class="lead">{len(packages)} paket bu depoda. Liste her yayinda <code>Packages</code> dosyasindan uretilir.</p>
     <div class="scroll">
       <table>
-        <thead><tr><th>Paket</th><th>Sürüm</th><th>Mimari</th><th>Açıklama</th><th class="num">.deb</th></tr></thead>
+        <thead><tr><th>Paket</th><th>Surum</th><th>Mimari</th><th>Aciklama</th><th class="num">.deb</th></tr></thead>
         <tbody>
 {rows}
         </tbody>
@@ -285,36 +276,65 @@ kbd{{background:var(--panel2);border:1px solid var(--line);border-radius:5px;pad
   </div>
 </section>
 
+<section id="kaynaklar">
+  <div class="wrap">
+    <h2><span class="n">03</span>Paket kaynaklari</h2>
+    <p class="lead">Penguix uc kaynaktan beslenir. Bu sayfa yalniz ucuncusunu barindirir.</p>
+
+    <div class="grid three">
+      <div class="card">
+        <h4>Debian forky</h4>
+        <p>Yaklasik 64.000 paket. <code>deb.debian.org</code> uzerinden dogrudan, imzali olarak cekilir.</p>
+        <div class="meta">main &middot; contrib &middot; non-free-firmware</div>
+      </div>
+      <div class="card hl">
+        <h4>Penguix deposu</h4>
+        <p>Dagitima ozel {len(packages)} paket: kimlik, masaustu ayarlari, <code>tux</code> komutu, guncelleme araclari.</p>
+        <div class="meta">bu sayfa &middot; GPG imzali</div>
+      </div>
+      <div class="card">
+        <h4>Flathub</h4>
+        <p>Masaustu uygulamalari icin Flatpak kaynagi. <code>tux flatpak-setup</code> ile eklenir.</p>
+        <div class="meta">istege bagli</div>
+      </div>
+    </div>
+
+    <div class="note" style="margin-top:1.5rem">
+      <strong>Neden tum Debian paketleri burada yok?</strong> Debian arsivinin tamami ikili paketlerde 2 TB'i asar ve surekli buyur. Aynasi hem gereksiz hem yavas olur. Debian deposu zaten imzali ve hizli; Penguix onu oldugu gibi kullanir. Bu depo yalniz Debian'da bulunmayan paketleri tasir.
+    </div>
+  </div>
+</section>
+
 <section id="guvenlik">
   <div class="wrap">
-    <h2><span class="n">03</span>Güvenlik</h2>
-    <p class="lead">Depo iki katmanla korunur: taşıma katmanında HTTPS, paket katmanında GPG imzası.</p>
+    <h2><span class="n">04</span>Guvenlik</h2>
+    <p class="lead">Iki katman: tasima katmaninda HTTPS, paket katmaninda GPG imzasi.</p>
 
-    <h3>İmza anahtarı parmak izi</h3>
+    <h3>Imza anahtari parmak izi</h3>
     <div class="fpr">{html.escape(grouped)}</div>
-    <p class="muted" style="font-size:.85rem;margin-top:.6rem">Anahtar sahibi: <code>{html.escape(uid or 'Penguix Archive')}</code>. Parmak izini bu sayfadaki değerle karşılaştırın; eşleşmiyorsa kurulum yapmayın.</p>
+    <p class="muted" style="font-size:.85rem;margin-top:.6rem">Anahtar sahibi: <code>{html.escape(uid or 'Penguix Archive')}</code>. Imza denetimi her <code>apt update</code> sirasinda otomatik yapilir; ayrica bir sey yapmaniz gerekmez.</p>
 
     <div class="grid two" style="margin-top:1.5rem">
       <div class="card">
         <h4>Neden <code>signed-by</code>?</h4>
-        <p>Anahtarı yalnız bu depoya bağlar. Depo ele geçirilse bile başka bir kaynağın paketlerini imzalayamaz.</p>
+        <p>Anahtari yalniz bu depoya baglar. Depo ele gecirilse bile baska bir kaynagin paketlerini imzalayamaz.</p>
       </div>
       <div class="card">
         <h4>Neden <code>trusted=yes</code> yok?</h4>
-        <p><code>trusted=yes</code> imza denetimini tamamen kapatır. Bu depoda hiçbir zaman kullanılmaz.</p>
+        <p><code>trusted=yes</code> imza denetimini tamamen kapatir. Bu depoda hicbir zaman kullanilmaz.</p>
       </div>
       <div class="card">
-        <h4>Anahtar halkası kirlenmez</h4>
-        <p>Anahtar <code>/usr/share/keyrings/penguix-archive-keyring.gpg</code> içinde tek başına durur; <code>apt-key</code> gibi kullanımdan kalkmış yöntemler kullanılmaz.</p>
+        <h4>Anahtar halkasi kirlenmez</h4>
+        <p>Anahtar tek basina durur; <code>apt-key</code> gibi kullanimdan kalkmis yontemler kullanilmaz.</p>
       </div>
       <div class="card">
-        <h4>İndirme bütünlüğü</h4>
-        <p>APT, <code>Packages</code> dosyasının SHA-256 özetini <code>InRelease</code> içindeki imzalı listeden doğrular. Bozuk veya değiştirilmiş paket kurulmaz.</p>
+        <h4>Indirme butunlugu</h4>
+        <p>APT, <code>Packages</code> dosyasinin SHA-256 ozetini imzali <code>InRelease</code> icinden dogrular. Bozuk veya degistirilmis paket kurulmaz.</p>
       </div>
     </div>
 
     <div class="warn" style="margin-top:1.5rem">
-      <strong>Dikkat:</strong> Depoda <code>base-files</code> gibi Debian ile aynı ada sahip paketler var. Üretim makinelerinde depoyu düşük öncelikle sabitlemek için aşağıdaki pin dosyasını kullanın.
+      <strong>Dikkat:</strong> Depoda <code>base-files</code> gibi Debian ile ayni ada sahip paketler var. Penguix disi bir sisteme eklerseniz depoyu dusuk oncelikle sabitleyin.
     </div>
     {pin_step}
   </div>
@@ -322,39 +342,36 @@ kbd{{background:var(--panel2);border:1px solid var(--line);border-radius:5px;pad
 
 <section id="dogrulama">
   <div class="wrap">
-    <h2><span class="n">04</span>Elle doğrulama</h2>
-    <p class="lead">APT'ye güvenmeden, imzayı kendiniz kontrol edebilirsiniz.</p>
+    <h2><span class="n">05</span>Elle dogrulama</h2>
+    <p class="lead">APT'ye guvenmeden imzayi kendiniz kontrol edebilirsiniz.</p>
     {verify_step}
     <ul class="checks">
-      <li>Çıktıda <code>Good signature from "Penguix Archive"</code> satırı görünmeli.</li>
-      <li>Parmak izi yukarıdaki değerle aynı olmalı: <code>{html.escape(fpr or '-')}</code></li>
-      <li><code>WARNING: This key is not certified</code> uyarısı normaldir; anahtar web-of-trust içinde değil.</li>
+      <li>Ciktida <code>Good signature from "Penguix Archive"</code> satiri gorunmeli.</li>
+      <li>Parmak izi yukaridaki degerle ayni olmali: <code>{html.escape(fpr or '-')}</code></li>
+      <li><code>WARNING: This key is not certified</code> uyarisi normaldir; anahtar web-of-trust icinde degil.</li>
     </ul>
-
-    <h3>Tek tek paket doğrulama</h3>
-    {code_block("c-deb", "apt-get download pengu-cli\nsha256sum pengu-cli_*.deb\napt-cache show pengu-cli | grep -E '^(Version|Filename|SHA256)'")}
   </div>
 </section>
 
 <section id="bilgi">
   <div class="wrap">
-    <h2><span class="n">05</span>Depo bilgisi</h2>
+    <h2><span class="n">06</span>Depo bilgisi</h2>
     <div class="scroll">
       <table>
         <tbody>
           <tr><th>Adres</th><td><code>{html.escape(repo)}</code></td></tr>
-          <tr><th>Tür</th><td>flat (düz) depo — component yolu yok</td></tr>
+          <tr><th>Tur</th><td>flat (duz) depo &mdash; component yolu yok</td></tr>
           <tr><th>Suite</th><td><code>{html.escape(release.get('Suite','-'))}</code></td></tr>
           <tr><th>Codename</th><td><code>{html.escape(release.get('Codename','-'))}</code></td></tr>
-          <tr><th>Bileşenler</th><td><code>{html.escape(release.get('Components','-'))}</code></td></tr>
+          <tr><th>Bilesenler</th><td><code>{html.escape(release.get('Components','-'))}</code></td></tr>
           <tr><th>Mimariler</th><td><code>{html.escape(release.get('Architectures','-'))}</code></td></tr>
           <tr><th>Origin / Label</th><td><code>{html.escape(release.get('Origin','-'))}</code> / <code>{html.escape(release.get('Label','-'))}</code></td></tr>
           <tr><th>Son imza</th><td>{html.escape(updated or '-')}</td></tr>
-          <tr><th>Dosyalar</th><td><a href="Packages">Packages</a> · <a href="Packages.gz">Packages.gz</a> · <a href="Release">Release</a> · <a href="InRelease">InRelease</a> · <a href="Release.gpg">Release.gpg</a> · <a href="penguix-archive-keyring.asc">anahtar</a></td></tr>
+          <tr><th>Dosyalar</th><td><a href="Packages">Packages</a> &middot; <a href="Packages.gz">Packages.gz</a> &middot; <a href="Release">Release</a> &middot; <a href="InRelease">InRelease</a> &middot; <a href="Release.gpg">Release.gpg</a> &middot; <a href="penguix-archive-keyring.asc">anahtar</a></td></tr>
         </tbody>
       </table>
     </div>
-    <p class="muted" style="font-size:.85rem;margin-top:1rem">Her yayında <code>Packages</code> yeniden üretilir ve <code>InRelease</code> yeniden imzalanır. Eski sürümler arşivlenmez; sabit sürüm gerekiyorsa paket sürümünü <code>pkg=1.0</code> biçiminde belirtin.</p>
+    <p class="muted" style="font-size:.85rem;margin-top:1rem">Her yayinda <code>Packages</code> yeniden uretilir ve <code>InRelease</code> yeniden imzalanir. Sabit surum gerekiyorsa <code>paket=1.1</code> biciminde belirtin.</p>
   </div>
 </section>
 
@@ -362,11 +379,11 @@ kbd{{background:var(--panel2);border:1px solid var(--line);border-radius:5px;pad
   <div class="wrap">
     <div class="links">
       <a href="https://github.com/oyunhhs1919-create/penguix">GitHub deposu</a>
-      <a href="https://github.com/oyunhhs1919-create/penguix/blob/main/docs/REPO.md">Depo dokümanı</a>
+      <a href="https://github.com/oyunhhs1919-create/penguix/blob/main/docs/REPO.md">Depo dokumani</a>
       <a href="https://github.com/oyunhhs1919-create/penguix/issues">Sorun bildir</a>
     </div>
-    <p>Penguix — Debian tabanlı, Tux logolu özgür dağıtım. Kod MIT lisanslıdır; Tux logosu Larry Ewing'e aittir.</p>
-    <p>Bu sayfa <code>tools/gen-repo-index.py</code> tarafından otomatik üretilir.</p>
+    <p>Penguix &mdash; Debian tabanli, Tux logolu ozgur dagitim. Kod MIT lisanslidir; Tux logosu Larry Ewing'e aittir.</p>
+    <p>Bu sayfa <code>tools/gen-repo-index.py</code> tarafindan otomatik uretilir.</p>
   </div>
 </footer>
 
@@ -377,7 +394,7 @@ document.querySelectorAll('.copy').forEach(function (btn) {{
     if (!pre) return;
     navigator.clipboard.writeText(pre.innerText).then(function () {{
       var old = btn.textContent;
-      btn.textContent = 'kopyalandı';
+      btn.textContent = 'kopyalandi';
       setTimeout(function () {{ btn.textContent = old; }}, 1400);
     }});
   }});
@@ -391,12 +408,12 @@ document.querySelectorAll('.copy').forEach(function (btn) {{
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pool", required=True, help="depo dizini (InRelease, Packages, pool/)")
-    ap.add_argument("--out", required=True, help="üretilecek index.html")
+    ap.add_argument("--out", required=True, help="uretilecek index.html")
     ap.add_argument("--repo-url", required=True)
-    ap.add_argument("--logo", default="", help="satır içi gömülecek SVG dosyası")
+    ap.add_argument("--logo", default="", help="satir ici gomulecek SVG dosyasi")
     args = ap.parse_args()
     Path(args.out).write_text(build_html(args), encoding="utf-8")
-    print(f"index yazıldı: {args.out}")
+    print(f"index yazildi: {args.out}")
 
 
 if __name__ == "__main__":
