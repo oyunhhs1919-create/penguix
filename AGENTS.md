@@ -39,7 +39,7 @@ ve `tools/lint.sh` çalıştır.
   `config/includes.binary/` ile ISO kokune kopyalanir (eski `--debian-installer-preseedfile`
   mutlak yol uretiyordu, kurulumda "Debian conf on yapilandirma dosyasi alinamadi" hatasi).
 - Kimlik: 0995-penguix-identity hook'u /etc/hostname=penguix, /etc/issue, /etc/motd,
-  /etc/os-release, /etc/lsb-release yazar. Motd hem `tux` hem `pengu` komutunu gosterir.
+  /etc/os-release, /etc/lsb-release yazar. Motd `tux` komutunu gosterir.
 - Plymouth: `plymouth` + `plymouth-themes` paket listesinde; 0996 hook tema secip initramfs kurar.
   Tema: siyah zemin, kosan Tux, sari ilerleme cubugu (`penguix.script`).
 - `penguix-base-files` artik `/etc/plymouth/plymouthd.conf` tasimaz (plymouth paketiyle cakisiyordu).

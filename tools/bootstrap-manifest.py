@@ -184,7 +184,7 @@ ANIM = [
 CORE = [
     {"name": "pengu-cli", "group": "system", "generated": False,
      "summary": "The tux command: packages, updates, doctor, profiles and snapshots",
-     "description": "One command for daily work. tux wraps apt with short names, suggestions for typos, a health check, software profiles and btrfs snapshots. pengu is an alias.",
+     "description": "One command for daily work. tux wraps apt with short names, suggestions for typos, a health check, software profiles and btrfs snapshots.",
      "depends": ["apt", "bash"],
      "commands": [
          {"title": "Install a package", "cmd": "sudo tux install firefox-esr", "note": "Searches the Debian and Penguix repositories together."},

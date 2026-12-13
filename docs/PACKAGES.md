@@ -6,7 +6,7 @@
 |---|---|
 | `penguix-base-files` | os-release, issue, motd, fastfetch config, Tux ASCII, plymouth, GRUB ve SDDM temalari, duvar kagitlari |
 | `penguix-desktop-settings` | dconf/GTK varsayilanlari, sysctl (BBR, fq_codel), zram, earlyoom, SDDM/LightDM ayarlari, kabuk aliaslari |
-| `pengu-cli` | `pengu` ve `tux` komutlari, sched-ext servisi, bash completion |
+| `pengu-cli` | `tux` komutu, sched-ext servisi, bash completion |
 | `penguix-welcome` | Ilk acilis yardimcisi (GTK4 + whiptail) |
 | `penguix-update` | Guncelleme/bakim TUI'si |
 | `penguix-archive-keyring` | Depo GPG anahtari |

@@ -55,14 +55,14 @@ Btrfs seçtiysen `penguix-base-btrfs` görevini de seç.
 
 ```bash
 sudo penguix-update      # güncelleme TUI
-sudo pengu driver        # GPU sürücüsü
-sudo pengu gaming-setup  # Steam, Lutris, MangoHud
-sudo pengu profile gaming
-pengu rollback list      # Btrfs snapshot listesi
+sudo tux driver        # GPU sürücüsü
+sudo tux gaming-setup  # Steam, Lutris, MangoHud
+sudo tux profile gaming
+tux rollback list      # Btrfs snapshot listesi
 ```
 
 ## Sorun giderme
 
-- **Wi-Fi yok**: `sudo pengu install firmware-iwlwifi`
-- **NVIDIA siyah ekran**: GRUB'da `nomodeset` ile aç, sonra `sudo pengu driver`
+- **Wi-Fi yok**: `sudo tux install firmware-iwlwifi`
+- **NVIDIA siyah ekran**: GRUB'da `nomodeset` ile aç, sonra `sudo tux driver`
 - **Snapshot'a dön**: GRUB menüsünde "Penguix snapshots" girdisi

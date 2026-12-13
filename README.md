@@ -33,7 +33,7 @@ make test        # QEMU smoke test
 ```
 branding/     Tux ASCII, fastfetch, plymouth, grub, sddm, gdm, duvar kağıtları
 installer/    d-i preseed, tasksel görevleri, ISO grub menüsü
-packages/     kendi .deb paketlerimiz (base-files, keyring, pengu, welcome, update)
+packages/     kendi .deb paketlerimiz (base-files, keyring, tux, welcome, update)
 kernel/       edge çekirdek config + yamalar
 repo/         imzalı APT deposu (GitHub Pages üzerinde yayınlanır)
 tools/        build, test, asset üretim scriptleri

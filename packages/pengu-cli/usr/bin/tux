@@ -1,1 +1,555 @@
-pengu
+#!/bin/bash
+# tux - Penguix package and system helper
+set -uo pipefail
+
+VERSION="1.3"
+CONF_DIR="/etc/penguix"
+PROFILE_DIR="/usr/share/penguix/profiles"
+PROFILE_FILE="/etc/penguix/profile"
+
+if [ -t 1 ]; then
+  R=$'\e[0m'; B=$'\e[1m'; Y=$'\e[33m'; G=$'\e[32m'; RD=$'\e[31m'; C=$'\e[36m'
+else
+  R=""; B=""; Y=""; G=""; RD=""; C=""
+fi
+
+say()  { printf '%s\n' "$*"; }
+info() { printf '%s==>%s %s\n' "$C" "$R" "$*"; }
+ok()   { printf '%s ok %s %s\n' "$G" "$R" "$*"; }
+err()  { printf '%s!!%s %s\n' "$RD" "$R" "$*" >&2; }
+
+need_root() {
+  if [ "$(id -u)" -ne 0 ]; then
+    exec sudo -- "$0" "$@"
+  fi
+}
+
+# Common names people type -> real package names
+declare -A ALIAS=(
+  [python]=python3
+  [python2]=python2.7
+  [pip]=python3-pip
+  [pip3]=python3-pip
+  [node]=nodejs
+  [yarn]=yarnpkg
+  [java]=default-jdk
+  [jdk]=default-jdk
+  [jre]=default-jre
+  [docker]=docker.io
+  [vscode]=code
+  [chrome]=chromium
+  [google-chrome]=chromium
+  [firefox]=firefox-esr
+  [telegram]=telegram-desktop
+  [steam]=steam-installer
+  [postgres]=postgresql
+  [postgresql-server]=postgresql
+  [mysql]=mariadb-server
+  [mariadb]=mariadb-server
+  [ssh]=openssh-server
+  [sshd]=openssh-server
+  [apache]=apache2
+  [golang]=golang
+  [rust]=rustc
+  [dotnet]=dotnet-sdk-8.0
+  [obs]=obs-studio
+  [neofetch]=fastfetch
+  [qemu]=qemu-system-x86
+  [vbox]=virtualbox
+  [7z]=p7zip-full
+  [kde]=kde-plasma-desktop
+  [plasma]=kde-plasma-desktop
+  [xfce]=xfce4
+  [cosmic]=cosmic-session
+  [mate]=mate-desktop-environment
+)
+
+usage() {
+  cat <<'EOF'
+tux - Penguix package and system helper
+
+PACKAGES
+  tux install <pkg...>       install (searches Penguix + Debian)
+  tux remove  <pkg...>       remove
+  tux purge   <pkg...>       remove with config files
+  tux search  <word>         search repositories
+  tux show    <pkg>          package details
+  tux list [installed|upgradable]
+  tux files   <pkg>          files owned by package
+  tux clean                  clean cache
+
+SYSTEM
+  tux update                 refresh repos + full upgrade
+  tux refresh                refresh repo lists only
+  tux upgrade                full system upgrade
+  tux info                   run fastfetch
+
+PENGUIX
+  tux doctor                 system health check
+  tux driver                 GPU / firmware driver manager
+  tux gaming-setup           install gaming packages
+  tux profile <name>         minimal|standard|developer|gamer|show
+  tux power <name>           sched-ext: powersave|balanced|gaming|show
+  tux snapshot <cmd>         list|create [desc]|delete <id>|restore <id>
+  tux rollback <cmd>         snapper: list|create|restore <id>
+  tux kernel <cmd>           lts|edge|list
+  tux flatpak-setup          add the Flathub repository
+
+EXAMPLES
+  sudo tux install fastfetch
+  sudo tux install steam mangohud
+  tux search video editor
+  sudo tux update
+EOF
+}
+
+pkg_available() {
+  local c
+  c=$(apt-cache policy "$1" 2>/dev/null | awk '/Candidate:/{print $2; exit}')
+  [ -n "$c" ] && [ "$c" != "(none)" ]
+}
+
+pkg_installed() {
+  dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'
+}
+
+# Print a replacement name for a wrong/old package name, empty if none
+suggest_for() {
+  local p="$1"
+  if [ -n "${ALIAS[$p]:-}" ] && pkg_available "${ALIAS[$p]}"; then
+    printf '%s\n' "${ALIAS[$p]}"
+    return 0
+  fi
+  apt-cache search --names-only "^${p}" 2>/dev/null | awk '{print $1}' | head -4
+}
+
+# Resolve a missing package: suggest a real one and optionally substitute it
+resolve_missing() {
+  local p="$1" s ans
+  s=$(suggest_for "$p" | head -1)
+  err "package '$p' was not found in the Penguix or Debian repositories"
+  if [ -z "$s" ]; then
+    say "    try: tux search $p"
+    return 1
+  fi
+  say "    did you mean: $s"
+  say "    run: sudo tux install $s"
+  if [ -t 0 ] && [ -t 1 ]; then
+    printf '    install %s instead? [Y/n] ' "$s"
+    read -r ans
+    case "${ans:-y}" in
+      y|Y|yes|"") printf '%s\n' "$s"; return 0 ;;
+    esac
+  fi
+  return 1
+}
+
+apt_do() {
+  local action="$1"; shift
+  [ $# -gt 0 ] || { err "package name required"; exit 1; }
+  need_root "$action" "$@"
+  info "$action: $*"
+  if ! DEBIAN_FRONTEND=readline apt-get "$action" "$@"; then
+    err "operation failed"
+    say ""
+    say "Check the package name:  tux search <word>"
+    exit 1
+  fi
+}
+
+cmd_install() {
+  local -a want=() missing=()
+  local a s
+  [ $# -gt 0 ] || { err "no package given. example: sudo tux install fastfetch"; exit 1; }
+  for a in "$@"; do
+    case "$a" in
+      -*) want+=("$a") ;;
+      *)  if pkg_available "$a"; then want+=("$a"); else missing+=("$a"); fi ;;
+    esac
+  done
+  if [ ${#missing[@]} -gt 0 ]; then
+    for a in "${missing[@]}"; do
+      s=$(resolve_missing "$a") || { say ""; exit 1; }
+      want+=("$s")
+    done
+  fi
+  apt_do install --install-recommends "${want[@]}"
+  case " $* " in *" -s "*|*" --simulate "*|*" --dry-run "*) return 0 ;; esac
+  ok "installed: ${want[*]}"
+}
+
+cmd_remove() {
+  local -a gone=()
+  local a
+  [ $# -gt 0 ] || { err "no package given"; exit 1; }
+  for a in "$@"; do
+    if pkg_installed "$a"; then gone+=("$a"); else err "not installed: $a"; fi
+  done
+  [ ${#gone[@]} -gt 0 ] || exit 1
+  apt_do remove "${gone[@]}"
+  ok "removed: ${gone[*]}"
+}
+
+cmd_purge() {
+  local -a gone=()
+  local a
+  [ $# -gt 0 ] || { err "no package given"; exit 1; }
+  for a in "$@"; do
+    if pkg_installed "$a"; then gone+=("$a"); else err "not installed: $a"; fi
+  done
+  [ ${#gone[@]} -gt 0 ] || exit 1
+  apt_do purge "${gone[@]}"
+  ok "purged: ${gone[*]}"
+}
+
+cmd_search() {
+  [ $# -gt 0 ] || { err "search word required"; exit 1; }
+  apt-cache search "$*" | head -40
+}
+
+cmd_show() {
+  local p="${1:-}" s
+  [ -n "$p" ] || { err "package name required"; exit 1; }
+  if ! pkg_available "$p"; then
+    s=$(suggest_for "$p" | head -1)
+    err "package not found: $p"
+    [ -n "$s" ] && say "    did you mean: $s"
+    exit 1
+  fi
+  apt-cache show "$p" | head -25
+}
+
+cmd_list() {
+  case "${1:-installed}" in
+    installed|kurulu)            dpkg-query -W -f '${Package}\t${Version}\n' | sort ;;
+    upgradable|guncellenebilir)  apt list --upgradable 2>/dev/null | tail -n +2 ;;
+    *) err "usage: tux list [installed|upgradable]"; exit 1 ;;
+  esac
+}
+
+cmd_files() {
+  [ $# -gt 0 ] || { err "package name required"; exit 1; }
+  dpkg -L "$1" 2>/dev/null | head -60 || { err "package is not installed: $1"; exit 1; }
+}
+
+cmd_refresh() {
+  need_root refresh
+  info "refreshing repository lists"
+  apt-get update || exit 1
+  ok "lists are up to date"
+}
+
+cmd_upgrade() {
+  need_root upgrade
+  info "upgrading system"
+  apt-get full-upgrade || exit 1
+  ok "system is up to date"
+}
+
+cmd_update() {
+  need_root update
+  apt-get update || exit 1
+  apt-get full-upgrade || exit 1
+  if command -v flatpak >/dev/null 2>&1; then
+    info "updating flatpaks"
+    flatpak update -y || true
+  fi
+  ok "system is up to date"
+}
+
+cmd_info() {
+  if command -v fastfetch >/dev/null 2>&1; then
+    fastfetch
+  else
+    err "fastfetch is not installed: sudo tux install fastfetch"
+  fi
+}
+
+gpu_list() {
+  command -v lspci >/dev/null 2>&1 && lspci | grep -Ei 'vga|3d|display' || true
+}
+
+cmd_driver() {
+  need_root driver
+  say "${B}Detected GPU:${R}"
+  gpu_list | sed 's/^/  /'
+  say ""
+  say " 1) NVIDIA (proprietary) driver"
+  say " 2) NVIDIA (open kernel module)"
+  say " 3) AMD / Intel Mesa + firmware"
+  say " 4) Update BIOS/firmware with fwupd"
+  say " 0) exit"
+  printf "choice: "
+  read -r choice
+  case "$choice" in
+    1) apt-get install -y nvidia-driver firmware-misc-nonfree ;;
+    2) apt-get install -y nvidia-open-kernel-dkms firmware-misc-nonfree ;;
+    3) apt-get install -y mesa-vulkan-drivers firmware-amd-graphics firmware-misc-nonfree ;;
+    4) apt-get install -y fwupd && fwupdmgr refresh && fwupdmgr get-updates || true ;;
+    0) exit 0 ;;
+    *) err "invalid choice"; exit 1 ;;
+  esac
+  ok "driver step finished"
+}
+
+cmd_gaming() {
+  need_root gaming-setup
+  info "installing gaming packages"
+  apt-get install -y --no-install-recommends \
+    steam-installer lutris mangohud gamemode gamescope \
+    wine winetricks vulkan-tools mesa-vulkan-drivers \
+    libgl1-mesa-dri
+  ok "gaming-setup finished. For Proton: Steam > Compatibility > Proton"
+}
+
+profile_packages() {
+  local f="$PROFILE_DIR/$1.list"
+  [ -f "$f" ] || return 1
+  grep -vE '^\s*(#|$)' "$f" | tr '\n' ' '
+}
+
+cmd_profile() {
+  local p="${1:-show}"
+  case "$p" in
+    powersave|balanced|gaming) cmd_power "$@" ;;
+    show)
+      local cur
+      cur=$(cat "$PROFILE_FILE" 2>/dev/null || echo "not set")
+      say "system profile: $cur"
+      say ""
+      say "available: minimal  standard  developer  gamer"
+      return 0 ;;
+    minimal|standard|developer|gamer) ;;
+    *) err "unknown profile: $p (minimal|standard|developer|gamer|show)"; exit 1 ;;
+  esac
+
+  need_root profile "$p"
+  local pkgs
+  pkgs=$(profile_packages "$p") || { err "profile file missing: $PROFILE_DIR/$p.list"; exit 1; }
+  [ -n "$pkgs" ] || { err "profile $p has no packages"; exit 1; }
+
+  if [ "$p" = "gamer" ]; then
+    dpkg --add-architecture i386 >/dev/null 2>&1 || true
+    apt-get update -qq >/dev/null 2>&1 || true
+  fi
+
+  info "applying profile: $p"
+  # shellcheck disable=SC2086
+  apt-get install -y --install-recommends $pkgs || { err "profile install failed"; exit 1; }
+  mkdir -p "$CONF_DIR"
+  printf '%s\n' "$p" > "$PROFILE_FILE"
+  ok "profile set to $p"
+}
+
+cmd_power() {
+  need_root power "$@"
+  local p="${1:-show}"
+  case "$p" in
+    powersave) echo 'SCX_ARGS="--powersave"' > "$CONF_DIR/sched.conf" ;;
+    balanced)  echo 'SCX_ARGS="--autopilot"'  > "$CONF_DIR/sched.conf" ;;
+    gaming)    echo 'SCX_ARGS="--performance"' > "$CONF_DIR/sched.conf" ;;
+    show)
+      say "active power profile: $(cat "$CONF_DIR/sched.conf" 2>/dev/null || echo 'not set')"
+      systemctl status penguix-sched --no-pager 2>/dev/null | head -5 || true
+      return 0 ;;
+    *) err "unknown power profile: $p (powersave|balanced|gaming)"; exit 1 ;;
+  esac
+  systemctl daemon-reload 2>/dev/null || true
+  systemctl try-restart penguix-sched 2>/dev/null || true
+  ok "power profile: $p"
+}
+
+cmd_rollback() {
+  need_root rollback "$@"
+  command -v snapper >/dev/null 2>&1 || { err "snapper is not installed"; exit 1; }
+  case "${1:-list}" in
+    list)    snapper -c root list ;;
+    create)  snapper -c root create --description "${2:-manual}" ;;
+    restore) [ -n "${2:-}" ] || { err "snapshot id required"; exit 1; }
+             snapper -c root undochange "${2}..0" ;;
+    *) err "usage: tux rollback list|create|restore <id>"; exit 1 ;;
+  esac
+}
+
+cmd_kernel() {
+  need_root kernel "$@"
+  case "${1:-list}" in
+    list)  apt-cache search '^linux-image-penguix' ;;
+    lts)   apt-get install -y linux-image-penguix-lts ;;
+    edge)  apt-get install -y linux-image-penguix-edge ;;
+    *) err "usage: tux kernel lts|edge|list"; exit 1 ;;
+  esac
+}
+
+cmd_flatpak_setup() {
+  need_root flatpak-setup
+  command -v flatpak >/dev/null 2>&1 || apt-get install -y flatpak
+  flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+  ok "Flathub repository added"
+}
+
+cmd_doctor() {
+  local okc=0 warnc=0 failc=0
+  local c_ok="[ ok ]" c_warn="[warn]" c_fail="[fail]"
+  if [ -t 1 ]; then
+    c_ok="${G}[ ok ]${R}"; c_warn="${Y}[warn]${R}"; c_fail="${RD}[fail]${R}"
+  fi
+  chk_ok()   { printf '%s %s\n' "$c_ok" "$*"; okc=$((okc+1)); }
+  chk_warn() { printf '%s %s\n' "$c_warn" "$*"; warnc=$((warnc+1)); }
+  chk_fail() { printf '%s %s\n' "$c_fail" "$*"; failc=$((failc+1)); }
+
+  info "system"
+  if [ -r /etc/os-release ]; then
+    # shellcheck disable=SC1091
+    . /etc/os-release
+    say "  ${PRETTY_NAME:-Penguix}  ·  kernel $(uname -r)"
+  fi
+
+  info "storage"
+  local use fs
+  use=$(df -P / 2>/dev/null | awk 'NR==2{gsub("%","",$5); print $5}')
+  fs=$(findmnt -no FSTYPE / 2>/dev/null || echo unknown)
+  if [ -z "$use" ]; then
+    chk_fail "cannot read root filesystem usage"
+  elif [ "$use" -ge 90 ]; then
+    chk_fail "root filesystem ${use}% full (${fs})"
+  elif [ "$use" -ge 80 ]; then
+    chk_warn "root filesystem ${use}% full (${fs})"
+  else
+    chk_ok "root filesystem ${use}% used (${fs})"
+  fi
+
+  if [ "$fs" = "btrfs" ]; then
+    local btrfs_errors
+    btrfs_errors=$(btrfs device stats / 2>/dev/null | awk '{s+=$NF} END{print s+0}')
+    [ "${btrfs_errors:-0}" -eq 0 ] && chk_ok "btrfs device stats clean" \
+      || chk_warn "btrfs reports $btrfs_errors device errors"
+  fi
+
+  local failed
+  failed=$(systemctl --failed --no-legend --plain 2>/dev/null | wc -l)
+  if [ "${failed:-0}" -gt 0 ]; then
+    chk_warn "$failed failed systemd unit(s): systemctl --failed"
+  else
+    chk_ok "no failed systemd units"
+  fi
+
+  info "updates"
+  local upg last
+  upg=$(apt-get -s upgrade 2>/dev/null | grep -c '^Inst ')
+  last=$(stat -c %Y /var/lib/apt/periodic/update-success-stamp 2>/dev/null || echo 0)
+  if [ "${upg:-0}" -gt 0 ]; then
+    chk_warn "$upg package update(s) available: sudo tux update"
+  else
+    chk_ok "no pending package updates"
+  fi
+  if [ "${last:-0}" -gt 0 ]; then
+    local days=$(( ( $(date +%s) - last ) / 86400 ))
+    [ "$days" -le 7 ] && chk_ok "package lists refreshed ${days} day(s) ago" \
+      || chk_warn "package lists are ${days} days old: sudo tux refresh"
+  else
+    chk_warn "package lists were never refreshed: sudo tux refresh"
+  fi
+
+  info "repository"
+  local code
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 6 \
+    "https://oyunhhs1919-create.github.io/penguix/InRelease" 2>/dev/null)
+  case "$code" in
+    200) chk_ok "Penguix repository reachable" ;;
+    000|"") chk_warn "Penguix repository not reachable (offline?)" ;;
+    *) chk_warn "Penguix repository returned HTTP $code" ;;
+  esac
+
+  info "hardware"
+  local mem swap
+  mem=$(awk '/MemTotal/{printf "%d", $2/1024}' /proc/meminfo)
+  swap=$(awk '/SwapTotal/{printf "%d", $2/1024}' /proc/meminfo)
+  if [ "${swap:-0}" -gt 0 ]; then
+    chk_ok "memory ${mem} MiB, swap ${swap} MiB"
+  else
+    chk_warn "memory ${mem} MiB, no swap enabled"
+  fi
+
+  if command -v lspci >/dev/null 2>&1; then
+    if lspci | grep -qi 'vga.*nvidia' && ! lsmod | grep -q '^nvidia'; then
+      chk_warn "NVIDIA GPU detected without the proprietary driver: sudo tux driver"
+    else
+      chk_ok "graphics driver loaded"
+    fi
+  fi
+
+  local jerr
+  jerr=$(journalctl -p 3 -b --no-pager -q 2>/dev/null | wc -l)
+  if [ "${jerr:-0}" -gt 20 ]; then
+    chk_warn "$jerr error lines in this boot's journal: journalctl -p 3 -b"
+  else
+    chk_ok "journal errors in this boot: ${jerr:-0}"
+  fi
+
+  say ""
+  say "doctor: $okc ok, $warnc warning(s), $failc failure(s)"
+  [ "$failc" -eq 0 ]
+}
+
+cmd_snapshot() {
+  need_root snapshot "$@"
+  command -v snapper >/dev/null 2>&1 || {
+    err "snapper is not installed (snapshots need a btrfs root)"
+    say "    install with: sudo tux install snapper"
+    exit 1
+  }
+  [ "$(findmnt -no FSTYPE / 2>/dev/null)" = "btrfs" ] || {
+    err "root filesystem is not btrfs; snapshots are unavailable"
+    exit 1
+  }
+  case "${1:-list}" in
+    list)    snapper -c root list ;;
+    create)  snapper -c root create --description "${2:-manual}" --userdata important=yes ;;
+    delete)  [ -n "${2:-}" ] || { err "snapshot id required"; exit 1; }
+             snapper -c root delete "$2" ;;
+    restore) [ -n "${2:-}" ] || { err "snapshot id required"; exit 1; }
+             snapper -c root undochange "$2..0" ;;
+    *) err "usage: tux snapshot list|create [desc]|delete <id>|restore <id>"; exit 1 ;;
+  esac
+}
+
+cmd_clean() {
+  need_root clean
+  apt-get autoremove -y
+  apt-get clean
+  ok "cache cleaned"
+}
+
+main() {
+  local sub="${1:-}"
+  [ $# -gt 0 ] && shift
+  case "$sub" in
+    ""|-h|--help|help) usage ;;
+    install|i)        cmd_install "$@" ;;
+    remove|rm)        cmd_remove "$@" ;;
+    purge)            cmd_purge "$@" ;;
+    search|s)         cmd_search "$@" ;;
+    show)             cmd_show "$@" ;;
+    list|ls)          cmd_list "$@" ;;
+    files)            cmd_files "$@" ;;
+    refresh)          cmd_refresh ;;
+    update|up)        cmd_update ;;
+    upgrade)          cmd_upgrade ;;
+    info)             cmd_info ;;
+    driver)           cmd_driver ;;
+    gaming-setup)     cmd_gaming ;;
+    profile)          cmd_profile "$@" ;;
+    power)            cmd_power "$@" ;;
+    doctor|check)     cmd_doctor ;;
+    snapshot|snap)    cmd_snapshot "$@" ;;
+    rollback)         cmd_rollback "$@" ;;
+    kernel)           cmd_kernel "$@" ;;
+    flatpak-setup)    cmd_flatpak_setup ;;
+    clean)            cmd_clean ;;
+    version)          say "tux $VERSION (pengu-cli)" ;;
+    *) err "unknown command: $sub"; usage; exit 1 ;;
+  esac
+}
+
+main "$@"

@@ -2,7 +2,7 @@
   Welcome to Penguix 1.0
 
   * Update system     : sudo penguix-update
-  * Install packages  : sudo pengu install <paket>
-  * Gaming setup      : sudo pengu gaming-setup
-  * Driver manager    : sudo pengu driver
+  * Install packages  : sudo tux install <paket>
+  * Gaming setup      : sudo tux gaming-setup
+  * Driver manager    : sudo tux driver
 

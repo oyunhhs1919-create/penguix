@@ -75,7 +75,6 @@ cat > /etc/motd <<'MOTD'
 
   * Update system     : sudo penguix-update
   * Install packages  : sudo tux install <package>
-  * Pengu alias       : sudo pengu install <package>
   * Gaming setup      : sudo tux gaming-setup
   * Driver manager    : sudo tux driver
   * System info       : fastfetch

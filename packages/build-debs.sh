@@ -18,7 +18,9 @@ for dir in "$ROOT"/packages/*/; do
 
   chmod -R go-w "$dir"
   find "$dir" -type d -exec chmod g-s {} +
-  dpkg-deb --build --root-owner-group "$dir" "$OUT/${name}_1.0_all.deb"
+  version="$(awk '/^Version:/{print $2; exit}' "$dir/DEBIAN/control")"
+  arch="$(awk '/^Architecture:/{print $2; exit}' "$dir/DEBIAN/control")"
+  dpkg-deb --build --root-owner-group "$dir" "$OUT/${name}_${version:-1.0}_${arch:-all}.deb"
   built=$((built + 1))
 done
 

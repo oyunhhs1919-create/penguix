@@ -12,7 +12,7 @@ Durum isaretleri: `[x]` bitti, `[~]` kismen, `[ ]` baslamadi
 - [x] os-release / lsb-release / issue / motd
 
 ## M1 - Minimal kok dosya sistemi  `[~]`
-- [x] Kendi .deb paketleri (base-files, desktop-settings, pengu, welcome, update)
+- [x] Kendi .deb paketleri (base-files, desktop-settings, tux, welcome, update)
 - [x] `tools/build-rootfs.sh` (mmdebstrap)
 - [ ] Ilk basarili rootfs build (CI'da dogrulanacak)
 
@@ -31,7 +31,7 @@ Durum isaretleri: `[x]` bitti, `[~]` kismen, `[ ]` baslamadi
 ## M3 - Ilk acilis deneyimi  `[~]`
 - [x] `penguix-welcome` (GTK4 + whiptail yedek)
 - [x] `penguix-update` TUI
-- [x] Surucu yoneticisi (`pengu driver`)
+- [x] Surucu yoneticisi (`tux driver`)
 - [x] Flatpak/Flathub hazir
 - [ ] Ilk acilis sihirbazi (dil, saat dilimi, tema)
 
