@@ -46,7 +46,9 @@ cp -r "$ROOT/out/repo/." config/includes.chroot/opt/penguix-repo/
 mkdir -p config/archives
 echo "deb [trusted=yes] file://$ROOT/out/repo ./" > config/archives/penguix.list.chroot
 
-mkdir -p config/includes.chroot/etc/apt/sources.list.d
+mkdir -p config/includes.chroot/etc/apt/sources.list.d config/includes.chroot/usr/share/keyrings
+cp "$ROOT/packages/penguix-archive-keyring/usr/share/keyrings/penguix-archive-keyring.gpg" \
+  config/includes.chroot/usr/share/keyrings/
 cat > config/includes.chroot/etc/apt/sources.list.d/penguix-online.list <<EOF
 deb [signed-by=/usr/share/keyrings/penguix-archive-keyring.gpg] ${REPO_URL:-https://oyunhhs1919-create.github.io/penguix} ./
 EOF
