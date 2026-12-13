@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=Penguix
-Description=Tux walking boot animation
+Description=Tux boot splash with spinner
 ModuleName=script
 
 [script]

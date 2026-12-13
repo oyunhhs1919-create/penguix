@@ -1,29 +1,45 @@
-# Penguix plymouth theme - walking Tux
+# Penguix plymouth theme - static Tux with a rotating dot spinner
 Window.SetBackgroundTopColor(0.039, 0.043, 0.070);
 Window.SetBackgroundBottomColor(0.016, 0.016, 0.031);
 
 screen_width = Window.GetWidth();
 screen_height = Window.GetHeight();
 
-frames = 4;
-images = [];
-for (i = 0; i < frames; i++)
-  images[i] = Image("tux-" + i + ".png");
+PI = 3.14159265;
 
-logo_w = 160;
-logo_h = 160;
-base_x = (screen_width - logo_w) / 2;
-base_y = screen_height * 0.42;
+tux = Image("tux.png");
+tux_w = tux.GetWidth();
+tux_h = tux.GetHeight();
 
-sprite = Sprite(images[0]);
-sprite.SetX(base_x);
-sprite.SetY(base_y);
-sprite.SetZ(10);
+logo = Sprite(tux);
+logo.SetX((screen_width - tux_w) / 2);
+logo.SetY(screen_height * 0.34);
+logo.SetZ(10);
 
-bar_w = screen_width * 0.40;
-bar_h = 8;
+dot = Image("dot.png");
+dot_size = dot.GetWidth();
+
+dots_count = 12;
+spinner_radius = 34;
+spinner_cx = screen_width / 2;
+spinner_cy = screen_height * 0.34 + tux_h + 46;
+
+spinner = [];
+for (i = 0; i < dots_count; i++) {
+  angle = i * 2 * PI / dots_count;
+  x = spinner_cx + Math.Cos(angle) * spinner_radius - dot_size / 2;
+  y = spinner_cy + Math.Sin(angle) * spinner_radius - dot_size / 2;
+  s = Sprite(dot);
+  s.SetX(x);
+  s.SetY(y);
+  s.SetZ(20);
+  spinner[i] = s;
+}
+
+bar_w = screen_width * 0.34;
+bar_h = 6;
 bar_x = (screen_width - bar_w) / 2;
-bar_y = screen_height * 0.70;
+bar_y = screen_height * 0.80;
 
 bar_bg = Rectangle(bar_x, bar_y, bar_x + bar_w, bar_y + bar_h);
 bar_bg.SetColor(0.16, 0.16, 0.22, 0.85);
@@ -33,15 +49,19 @@ bar_fg = Rectangle(bar_x, bar_y, bar_x, bar_y + bar_h);
 bar_fg.SetColor(0.95, 0.72, 0.11, 1.0);
 bar_fg.SetZ(6);
 
-progress = 0;
 phase = 0;
+progress = 0;
 
 fun refresh_callback()
 {
-  phase = phase + 0.12;
-  frame = Math.Int(phase) % frames;
-  sprite.SetImage(images[frame]);
-  sprite.SetY(base_y + Math.Sin(phase) * 5);
+  phase = phase + 0.06;
+
+  head = Math.Int(phase) % dots_count;
+  for (i = 0; i < dots_count; i++) {
+    rel = (i - head + dots_count) % dots_count;
+    spinner[i].SetOpacity(1.0 - (rel * 0.80) / dots_count);
+  }
+
   bar_fg.SetWidth(bar_w * progress);
 }
 

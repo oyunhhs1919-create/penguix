@@ -591,8 +591,17 @@ def iso_sha256(root=Path("out")):
     return ""
 
 
+def iso_size_text(root=Path("out")):
+    path = root / "penguix-1.0-amd64.iso"
+    if path.is_file():
+        mb = path.stat().st_size / 1048576
+        return f"{mb / 1024:.1f} GB" if mb >= 1024 else f"{mb:.0f} MB"
+    return "898 MB"
+
+
 def build_download_page(head, args):
     digest = iso_sha256() or "f38529e766a892aa52c6a7d35df54263267b17191676203994168dcb0fb71249"
+    size = iso_size_text()
     page = head + f"""<body>
 <nav class="toc">
   <div class="wrap">
@@ -616,11 +625,11 @@ def build_download_page(head, args):
       <div class="grid" style="grid-template-columns:1fr auto;align-items:center;gap:1rem">
         <div>
           <h4 style="font-size:1.05rem">penguix-1.0-amd64.iso</h4>
-          <p class="muted">1.6 GB &middot; amd64 &middot; UEFI + BIOS &middot; kernel 7.3.8</p>
+          <p class="muted">{size} &middot; amd64 &middot; UEFI + BIOS &middot; kernel 7.3.8</p>
         </div>
         <div><a class="btn" href="{html.escape(ISO_URL)}">Download ISO &darr;</a></div>
       </div>
-      <div class="meta">The file is served from the build host, not from GitHub Pages, because it is 1.6 GB.</div>
+      <div class="meta">The file is served from the build host, not from GitHub Pages, because it is {size}.</div>
     </div>
 
     <h4 style="margin:1.6rem 0 .6rem">SHA256</h4>

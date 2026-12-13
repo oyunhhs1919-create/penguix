@@ -112,6 +112,28 @@ fi
 HOOK
 chmod 755 config/hooks/normal/0996-penguix-plymouth.hook.chroot
 
+cat > config/hooks/normal/0999-penguix-slim.hook.chroot <<'HOOK'
+#!/bin/sh
+set -e
+# Penguix is a small installer image: keep firmware for common laptops and
+# desktops, drop the rest, then strip docs and unused locales.
+apt-get purge -y \
+  firmware-linux firmware-qcom-dsp firmware-netronome firmware-marvell-prestera \
+  firmware-nvidia-graphics firmware-mediatek firmware-qlogic firmware-cavium \
+  firmware-myricom firmware-netxen firmware-bnx2x firmware-bnx2 firmware-libertas \
+  firmware-cirrus firmware-ipw2x00 firmware-siano firmware-ivtv firmware-intel-misc \
+  firmware-misc-nonfree || true
+apt-mark manual firmware-iwlwifi firmware-realtek firmware-atheros firmware-brcm80211 \
+  firmware-amd-graphics firmware-intel-graphics firmware-sof-signed firmware-intel-sound \
+  firmware-linux-free >/dev/null 2>&1 || true
+apt-get autoremove -y || true
+apt-get clean
+rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/*.deb
+find /usr/share/doc -mindepth 2 -maxdepth 2 ! -name copyright -delete 2>/dev/null || true
+find /usr/share/locale -mindepth 1 -maxdepth 1 ! -name 'en*' ! -name 'tr*' -exec rm -rf {} + 2>/dev/null || true
+HOOK
+chmod 755 config/hooks/normal/0999-penguix-slim.hook.chroot
+
 cat > config/hooks/normal/0997-penguix-installer.hook.chroot <<'HOOK'
 #!/bin/sh
 set -e
@@ -143,11 +165,10 @@ lshw
 pciutils
 usbutils
 plymouth
-plymouth-themes
 fastfetch
-flatpak
 zram-tools
 earlyoom
+console-setup
 EOF
 
 lb build

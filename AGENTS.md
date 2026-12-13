@@ -76,3 +76,18 @@ curl -s -H "Authorization: token $GITHUB_TOKEN" \
 
 `completed success` olmadan canli sayfayi kontrol etme. Takilirsa bos bir push
 ile yeniden tetikle; `.nojekyll` gh-pages kokunde duruyor.
+
+## ISO derleme notlari (2026-12)
+
+- `live-build` gerekli: `sudo apt-get install -y live-build debootstrap squashfs-tools xorriso`.
+- Bu sandbox'ta `/sys` mount edilemiyor (CapEff=0). `/usr/lib/live/build/chroot_sysfs`
+  icine `|| true` eklendi; derleme icin `/sys` gerekmiyor, `/proc` ve `/dev/pts` yeterli.
+- Derleme ~20-30 dk surer: `sudo bash tools/build-iso.sh > /tmp/iso-build.log 2>&1 &`
+- Kurulum hatasi teshisi: `/var/log/penguix-install.log` ve `/tmp/penguix-apt.log`
+  (hedef sistem icinde degil, canli ortamda).
+
+## Kurulum dili
+
+`penguix-install` iki dilli: `PENGUIX_LANG=en|tr`. Menude "Language" satiri var.
+Secim `LOCALE`, `KEYMAP`, motd ve dil paketlerini (task-turkish-desktop /
+task-english, firefox-esr-l10n-tr, libreoffice-l10n-tr) birlikte ayarlar.

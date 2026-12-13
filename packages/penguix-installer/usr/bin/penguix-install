@@ -1,11 +1,13 @@
 #!/bin/bash
-# penguix-install - guided installer for Penguix (archinstall-style menu)
+# penguix-install - guided installer for Penguix
 set -uo pipefail
 
 APP="Penguix Installer"
-VERSION="1.0"
+VERSION="1.1"
 TARGET="${PENGUIX_TARGET:-/mnt}"
-LOG=/var/log/penguix-install.log
+LOG="${PENGUIX_LOG:-/var/log/penguix-install.log}"
+if ! : 2>/dev/null >>"$LOG"; then LOG=/tmp/penguix-install.log; fi
+APTLOG=/tmp/penguix-apt.log
 MIRROR="${MIRROR:-http://deb.debian.org/debian}"
 SUITE="${SUITE:-forky}"
 REPO_URL="${REPO_URL:-https://oyunhhs1919-create.github.io/penguix}"
@@ -23,51 +25,298 @@ PROFILE="xfce"
 TIMEZONE="Europe/Istanbul"
 KEYMAP="tr"
 LOCALE="en_US.UTF-8"
+LANG_CODE="${PENGUIX_LANG:-en}"
 SWAP_SIZE="2G"
 FILESYSTEM="ext4"
-SYS_PROFILE="standard"
+SYS_PROFILE="minimal"
 UEFI=0
 
-: > "$LOG"
+: 2>/dev/null > "$LOG" || true
 
 say() { printf '%s\n' "$*" | tee -a "$LOG"; }
 
-die() {
-    say "ERROR: $*"
-    if [ "$AUTO" = 1 ]; then
-        printf 'Installation failed: %s\n' "$*" >&2
+# ------------------------------------------------------------------ languages
+
+_en() {
+    local key="$1"; shift
+    case "$key" in
+    title)            printf 'Penguix Installer' ;;
+    welcome)          printf 'Penguix %s\n\nThis is the guided installer.\n\nSet up the system step by step, then start the\ninstallation with the Install entry.\n\nAll data on the chosen disk is erased.' "$VERSION" ;;
+    menu_title)       printf 'Penguix %s  -  guided installation\n\nSelect an option and press Enter.' "$VERSION" ;;
+    menu_abort)       printf 'Abort' ;;
+    m_language)       printf 'Language                %s' "$1" ;;
+    m_disk)           printf 'Disk configuration      %s' "$1" ;;
+    m_filesystem)     printf 'Filesystem              %s' "$1" ;;
+    m_desktop)        printf 'Desktop environment     %s' "$1" ;;
+    m_profile)        printf 'Software profile        %s' "$1" ;;
+    m_user)           printf 'User account            %s' "$1" ;;
+    m_root)           printf 'Root password           %s' "$1" ;;
+    m_hostname)       printf 'Hostname                %s' "$1" ;;
+    m_swap)           printf 'Swap                    %s' "$1" ;;
+    m_timezone)       printf 'Timezone                %s' "$1" ;;
+    m_keyboard)       printf 'Keyboard layout         %s' "$1" ;;
+    m_locale)         printf 'Locale                  %s' "$1" ;;
+    m_install)        printf '>> Install' ;;
+    not_configured)   printf 'not configured' ;;
+    set)              printf 'set' ;;
+    disabled)         printf 'disabled' ;;
+    abort_q)          printf 'Abort the installation?' ;;
+    aborted)          printf 'Installation aborted by the user.' ;;
+    lang_prompt)      printf 'Language / Dil\n\nThe installer and the installed system use this language.' ;;
+    lang_en)          printf 'English (100%% English system)' ;;
+    lang_tr)          printf 'Turkce (100%% Turkce sistem)' ;;
+    disk_prompt)      printf 'Disk configuration\n\nAutomatic erases a whole disk. Manual uses a root filesystem that is already mounted at %s.' "$1" ;;
+    disk_auto)        printf 'Automatic: erase a disk and use the whole disk' ;;
+    disk_manual)      printf 'Manual: use the mounted root at %s' "$1" ;;
+    disk_manual_msg)  printf 'Manual mode.\n\nThe installer will use %s as the root filesystem.\nMake sure it is mounted before you start the installation.' "$1" ;;
+    disk_none)        printf 'No disk found.' ;;
+    disk_select)      printf 'Select the disk to install Penguix on.\n\nAll data on this disk will be erased.' ;;
+    disk_confirm)     printf 'Disk:  %s\nSize:  %s\n\nCurrent contents:\n\n%s' "$1" "$2" "$3" ;;
+    disk_erase)       printf 'Everything on %s will be erased.\n\nType ERASE to confirm:' "$1" ;;
+    disk_untouched)   printf 'Disk was not changed.' ;;
+    fs_prompt)        printf 'Root filesystem' ;;
+    fs_ext4)          printf 'ext4 (safe, simple, recommended)' ;;
+    fs_btrfs)         printf 'btrfs (snapshots, compression)' ;;
+    desk_prompt)      printf 'Desktop environment\n\nXFCE is the lightest. GNOME and KDE Plasma need more memory.' ;;
+    desk_xfce)        printf 'XFCE (light, recommended)' ;;
+    desk_gnome)       printf 'GNOME' ;;
+    desk_kde)         printf 'KDE Plasma' ;;
+    prof_prompt)      printf 'Software profile\n\nExtra packages installed after the desktop.' ;;
+    prof_minimal)     printf 'Minimal: base tools only' ;;
+    prof_standard)    printf 'Standard: browser, media player, office' ;;
+    prof_developer)   printf 'Developer: git, python, gcc, docker' ;;
+    prof_gamer)       printf 'Gamer: steam, lutris, mangohud, wine' ;;
+    swap_prompt)      printf 'Swap' ;;
+    swap_2g)          printf '2 GiB swap file (recommended)' ;;
+    swap_4g)          printf '4 GiB swap file' ;;
+    swap_none)        printf 'No swap' ;;
+    tz_prompt)        printf 'Time zone' ;;
+    kb_prompt)        printf 'Keyboard layout' ;;
+    loc_prompt)       printf 'System locale' ;;
+    user_prompt)      printf 'Username for the first account:' ;;
+    user_pass)        printf 'Password for %s:' "$1" ;;
+    root_pass)        printf 'New password for root:' ;;
+    repeat)           printf 'Repeat the password:' ;;
+    mismatch)         printf 'Passwords do not match.' ;;
+    host_prompt)      printf 'Computer name (hostname):' ;;
+    confirm)          printf 'Configuration\n\n%s\n\nStart the installation now?' "$1" ;;
+    no_user)          printf 'No user account configured.\n\nSet the user account first.' ;;
+    no_root)          printf 'No root password configured.\n\nSet the root password first.' ;;
+    no_disk)          printf 'No disk configured.\n\nRun the disk configuration first.' ;;
+    net_missing)      printf 'No network connection was detected.\n\nThe installer downloads packages from the internet.' ;;
+    net_open)         printf 'Open the network setup tool (nmtui) now?' ;;
+    net_retry)        printf 'Connect a cable or Wi-Fi and choose Yes to try again.' ;;
+    net_required)     printf 'Network is required.' ;;
+    net_bad)          printf 'The installed system cannot reach the package server.\n\nDNS inside the new system does not work.' ;;
+    no_space)         printf 'Not enough free space' ;;
+    no_space_detail)  printf 'The root filesystem has only %s MB free.\n\nPenguix needs about 7 GB for the system and the desktop.\nUse a larger disk or a smaller desktop.' "$1" ;;
+    err_title)        printf 'Installation failed' ;;
+    err_body)         printf 'Step: %s\n\n%s\n\nLog: %s' "$1" "$2" "$3" ;;
+    err_retry)        printf 'The installer tried every fallback for this step.\n\nLast lines of the log:\n\n%s' "$1" ;;
+    ok_title)         printf 'Installation complete' ;;
+    ok_msg)           printf 'Penguix is installed.\n\nRemove the installation media and press OK to reboot.' ;;
+    working)          printf 'Working: %s\n\nThis can take a few minutes.' "$1" ;;
+    prog_fmt)         printf '%s' '%s%%  %s/%s MB  %s/%s packages  left %s' ;;
+    prog_done)        printf 'Finishing up...' ;;
+    lbl_partition)    printf 'Partitioning %s' "$1" ;;
+    lbl_esp)          printf 'Formatting %s (EFI)' "$1" ;;
+    lbl_root)         printf 'Formatting %s (%s)' "$1" "$2" ;;
+    lbl_mount)        printf 'Mounting %s' "$1" ;;
+    lbl_subvol)       printf 'Creating btrfs subvolumes @ and @home' ;;
+    lbl_subvol_mount) printf 'Mounting subvolume %s' "$1" ;;
+    lbl_deboot)       printf 'Downloading the base system' ;;
+    lbl_aptupdate)    printf 'Updating package lists' ;;
+    lbl_base)         printf 'Installing kernel and bootloader' ;;
+    lbl_penguix)      printf 'Installing Penguix packages' ;;
+    lbl_desktop)      printf 'Installing desktop: %s' "$1" ;;
+    lbl_software)     printf 'Installing software profile: %s' "$1" ;;
+    lbl_langpacks)    printf 'Installing language packs: %s' "$1" ;;
+    lbl_locale)       printf 'Generating locale' ;;
+    lbl_rootpw)       printf 'Setting the root password' ;;
+    lbl_user)         printf 'Creating user %s' "$1" ;;
+    lbl_userpw)       printf 'Setting the user password' ;;
+    lbl_swap)         printf 'Creating the swap file' ;;
+    lbl_zram)         printf 'Enabling zram swap' ;;
+    lbl_snapper)      printf 'Configuring snapper' ;;
+    lbl_grub)         printf 'Installing GRUB (%s)' "$1" ;;
+    lbl_grubcfg)      printf 'Updating the GRUB configuration' ;;
+    lbl_theme)        printf 'Setting the boot theme' ;;
+    lbl_initramfs)    printf 'Rebuilding the initramfs' ;;
+    lbl_cleanup)      printf 'Cleaning up' ;;
+    retry_hint)       printf 'Retrying with a smaller package set...' ;;
+    m_unit)           printf 'min' ;;
+    s_unit)           printf 's' ;;
+    *)                printf '%s' "$key" ;;
+    esac
+}
+
+_tr() {
+    local key="$1"; shift
+    case "$key" in
+    title)            printf 'Penguix Kurulum' ;;
+    welcome)          printf 'Penguix %s\n\nBu rehberli kurulumdur.\n\nSistemi adim adim ayarla, sonra Kur\nsecenegi ile kurulumu baslat.\n\nSecilen diskteki tum veriler silinir.' "$VERSION" ;;
+    menu_title)       printf 'Penguix %s  -  rehberli kurulum\n\nBir secenek sec ve Enter tusuna bas.' "$VERSION" ;;
+    menu_abort)       printf 'Vazgec' ;;
+    m_language)       printf 'Dil                     %s' "$1" ;;
+    m_disk)           printf 'Disk ayari              %s' "$1" ;;
+    m_filesystem)     printf 'Dosya sistemi           %s' "$1" ;;
+    m_desktop)        printf 'Masaustu ortami         %s' "$1" ;;
+    m_profile)        printf 'Yazilim profili         %s' "$1" ;;
+    m_user)           printf 'Kullanici hesabi        %s' "$1" ;;
+    m_root)           printf 'Root parolasi           %s' "$1" ;;
+    m_hostname)       printf 'Bilgisayar adi          %s' "$1" ;;
+    m_swap)           printf 'Takas alani             %s' "$1" ;;
+    m_timezone)       printf 'Saat dilimi             %s' "$1" ;;
+    m_keyboard)       printf 'Klavye duzeni           %s' "$1" ;;
+    m_locale)         printf 'Dil ayari               %s' "$1" ;;
+    m_install)        printf '>> Kur' ;;
+    not_configured)   printf 'ayarlanmadi' ;;
+    set)              printf 'ayarlandi' ;;
+    disabled)         printf 'kapali' ;;
+    abort_q)          printf 'Kurulumdan vazgecilsin mi?' ;;
+    aborted)          printf 'Kurulum kullanici tarafindan durduruldu.' ;;
+    lang_prompt)      printf 'Dil / Language\n\nKurulum ve kurulan sistem bu dili kullanir.' ;;
+    lang_en)          printf 'English (tamamen Ingilizce sistem)' ;;
+    lang_tr)          printf 'Turkce (tamamen Turkce sistem)' ;;
+    disk_prompt)      printf 'Disk ayari\n\nOtomatik tum diski siler. Elle secenegi %s altinda bagli olan kok dosya sistemini kullanir.' "$1" ;;
+    disk_auto)        printf 'Otomatik: bir diski sil ve tamamini kullan' ;;
+    disk_manual)      printf 'Elle: %s altinda bagli kok dosya sistemini kullan' "$1" ;;
+    disk_manual_msg)  printf 'Elle mod.\n\nKurulum %s dizinini kok dosya sistemi olarak kullanacak.\nKuruluma baslamadan once bagli oldugundan emin ol.' "$1" ;;
+    disk_none)        printf 'Disk bulunamadi.' ;;
+    disk_select)      printf 'Penguix kurulacak diski sec.\n\nBu diskteki tum veriler silinecek.' ;;
+    disk_confirm)     printf 'Disk:  %s\nBoyut: %s\n\nSu anki icerik:\n\n%s' "$1" "$2" "$3" ;;
+    disk_erase)       printf '%s uzerindeki her sey silinecek.\n\nOnaylamak icin ERASE yaz:' "$1" ;;
+    disk_untouched)   printf 'Diskte degisiklik yapilmadi.' ;;
+    fs_prompt)        printf 'Kok dosya sistemi' ;;
+    fs_ext4)          printf 'ext4 (guvenli, basit, onerilen)' ;;
+    fs_btrfs)         printf 'btrfs (anlik goruntu, sikistirma)' ;;
+    desk_prompt)      printf 'Masaustu ortami\n\nXFCE en hafifi. GNOME ve KDE Plasma daha fazla bellek ister.' ;;
+    desk_xfce)        printf 'XFCE (hafif, onerilen)' ;;
+    desk_gnome)       printf 'GNOME' ;;
+    desk_kde)         printf 'KDE Plasma' ;;
+    prof_prompt)      printf 'Yazilim profili\n\nMasaustunden sonra kurulacak ek paketler.' ;;
+    prof_minimal)     printf 'Minimal: sadece temel araclar' ;;
+    prof_standard)    printf 'Standart: tarayici, medya oynatici, ofis' ;;
+    prof_developer)   printf 'Gelistirici: git, python, gcc, docker' ;;
+    prof_gamer)       printf 'Oyuncu: steam, lutris, mangohud, wine' ;;
+    swap_prompt)      printf 'Takas alani' ;;
+    swap_2g)          printf '2 GiB takas dosyasi (onerilen)' ;;
+    swap_4g)          printf '4 GiB takas dosyasi' ;;
+    swap_none)        printf 'Takas yok' ;;
+    tz_prompt)        printf 'Saat dilimi' ;;
+    kb_prompt)        printf 'Klavye duzeni' ;;
+    loc_prompt)       printf 'Sistem dil ayari' ;;
+    user_prompt)      printf 'Ilk hesabin kullanici adi:' ;;
+    user_pass)        printf '%s icin parola:' "$1" ;;
+    root_pass)        printf 'Root icin yeni parola:' ;;
+    repeat)           printf 'Parolayi tekrarla:' ;;
+    mismatch)         printf 'Parolalar ayni degil.' ;;
+    host_prompt)      printf 'Bilgisayar adi (hostname):' ;;
+    confirm)          printf 'Ayarlar\n\n%s\n\nKurulum simdi baslasin mi?' "$1" ;;
+    no_user)          printf 'Kullanici hesabi ayarlanmadi.\n\nOnce kullanici hesabini ayarla.' ;;
+    no_root)          printf 'Root parolasi ayarlanmadi.\n\nOnce root parolasini ayarla.' ;;
+    no_disk)          printf 'Disk ayarlanmadi.\n\nOnce disk ayarini yap.' ;;
+    net_missing)      printf 'Ag baglantisi bulunamadi.\n\nKurulum paketleri internetten indirir.' ;;
+    net_open)         printf 'Ag ayar aracini (nmtui) simdi acalim mi?' ;;
+    net_retry)        printf 'Kablo ya da Wi-Fi bagla ve tekrar denemek icin Evet sec.' ;;
+    net_required)     printf 'Ag baglantisi gerekli.' ;;
+    net_bad)          printf 'Kurulan sistem paket sunucusuna ulasamiyor.\n\nYeni sistemde DNS calismiyor.' ;;
+    no_space)         printf 'Yeterli bos alan yok' ;;
+    no_space_detail)  printf 'Kok dosya sisteminde sadece %s MB bos alan var.\n\nPenguix sistem ve masaustu icin yaklasik 7 GB ister.\nDaha buyuk bir disk ya da daha kucuk bir masaustu sec.' "$1" ;;
+    err_title)        printf 'Kurulum basarisiz' ;;
+    err_body)         printf 'Adim: %s\n\n%s\n\nKayit: %s' "$1" "$2" "$3" ;;
+    err_retry)        printf 'Kurulum bu adim icin tum yedekleri denedi.\n\nKaydin son satirlari:\n\n%s' "$1" ;;
+    ok_title)         printf 'Kurulum tamamlandi' ;;
+    ok_msg)           printf 'Penguix kuruldu.\n\nKurulum ortamini cikar ve yeniden baslatmak icin Tamam tusuna bas.' ;;
+    working)          printf 'Calisiyor: %s\n\nBu birkac dakika surebilir.' "$1" ;;
+    prog_fmt)         printf '%s' '%s%%  %s/%s MB  %s/%s paket  kalan %s' ;;
+    prog_done)        printf 'Son islemler...' ;;
+    lbl_partition)    printf '%s bolumlendiriliyor' "$1" ;;
+    lbl_esp)          printf '%s bicimlendiriliyor (EFI)' "$1" ;;
+    lbl_root)         printf '%s bicimlendiriliyor (%s)' "$1" "$2" ;;
+    lbl_mount)        printf '%s baglaniyor' "$1" ;;
+    lbl_subvol)       printf 'btrfs @ ve @home alt birimleri olusturuluyor' ;;
+    lbl_subvol_mount) printf '%s alt birimi baglaniyor' "$1" ;;
+    lbl_deboot)       printf 'Temel sistem indiriliyor' ;;
+    lbl_aptupdate)    printf 'Paket listeleri guncelleniyor' ;;
+    lbl_base)         printf 'Cekirdek ve onyukleyici kuruluyor' ;;
+    lbl_penguix)      printf 'Penguix paketleri kuruluyor' ;;
+    lbl_desktop)      printf 'Masaustu kuruluyor: %s' "$1" ;;
+    lbl_software)     printf 'Yazilim profili kuruluyor: %s' "$1" ;;
+    lbl_langpacks)    printf 'Dil paketleri kuruluyor: %s' "$1" ;;
+    lbl_locale)       printf 'Dil ayari olusturuluyor' ;;
+    lbl_rootpw)       printf 'Root parolasi ayarlaniyor' ;;
+    lbl_user)         printf '%s kullanicisi olusturuluyor' "$1" ;;
+    lbl_userpw)       printf 'Kullanici parolasi ayarlaniyor' ;;
+    lbl_swap)         printf 'Takas dosyasi olusturuluyor' ;;
+    lbl_zram)         printf 'zram takas aciliyor' ;;
+    lbl_snapper)      printf 'snapper ayarlaniyor' ;;
+    lbl_grub)         printf 'GRUB kuruluyor (%s)' "$1" ;;
+    lbl_grubcfg)      printf 'GRUB ayarlari guncelleniyor' ;;
+    lbl_theme)        printf 'Acilis temasi ayarlaniyor' ;;
+    lbl_initramfs)    printf 'initramfs yeniden olusturuluyor' ;;
+    lbl_cleanup)      printf 'Temizlik yapiliyor' ;;
+    retry_hint)       printf 'Daha kucuk paket kumesiyle tekrar deneniyor...' ;;
+    m_unit)           printf 'dk' ;;
+    s_unit)           printf 'sn' ;;
+    *)                printf '%s' "$key" ;;
+    esac
+}
+
+t() {
+    local key="$1"; shift
+    if [ "$LANG_CODE" = "tr" ]; then _tr "$key" "$@"; else _en "$key" "$@"; fi
+}
+
+fmt_eta() {
+    local secs="$1"
+    if [ "$secs" -ge 60 ]; then
+        printf '%d %s %d %s' "$((secs / 60))" "$(t m_unit)" "$((secs % 60))" "$(t s_unit)"
     else
-        whiptail --title "$APP" --msgbox "Installation failed.\n\n$*\n\nLog: $LOG" 16 74 || true
+        printf '%d %s' "$secs" "$(t s_unit)"
     fi
+}
+
+# ------------------------------------------------------------------- dialogs
+
+die() {
+    local label="$1" detail="${2:-}"
+    say "ERROR: $label ${detail:+($detail)}"
+    if [ "$AUTO" = 1 ]; then
+        printf 'Installation failed: %s %s\n' "$label" "$detail" >&2
+        exit 1
+    fi
+    whiptail --title "$(t title)" --scrolltext \
+        --msgbox "$(t err_body "$label" "$detail" "$LOG")" 20 76 || true
     exit 1
 }
 
 msgbox() {
     if [ "$AUTO" = 1 ]; then printf '%b\n' "$1" >>"$LOG"; return 0; fi
-    whiptail --title "$APP" --msgbox "$1" 18 74
+    whiptail --title "$(t title)" --msgbox "$1" 18 74
 }
 
 yesno() {
     if [ "$AUTO" = 1 ]; then return 0; fi
-    whiptail --title "$APP" --yesno "$1" 14 74
+    whiptail --title "$(t title)" --yesno "$1" 14 74
 }
 
 infobox() {
     if [ "$AUTO" = 1 ]; then printf '%b\n' "$1" >>"$LOG"; return 0; fi
-    whiptail --title "$APP" --infobox "$1" 9 70
+    whiptail --title "$(t title)" --infobox "$1" 9 70
 }
 
 inputbox() {
     local prompt="$1" default="${2:-}" answer
     if [ "$AUTO" = 1 ]; then printf '%s\n' "$default"; return 0; fi
-    answer=$(whiptail --title "$APP" --inputbox "$prompt" 10 66 "$default" 3>&1 1>&2 2>&3) || return 1
+    answer=$(whiptail --title "$(t title)" --inputbox "$prompt" 10 66 "$default" 3>&1 1>&2 2>&3) || return 1
     printf '%s\n' "$answer"
 }
 
 passwordbox() {
     local prompt="$1" answer
     if [ "$AUTO" = 1 ]; then printf '%s\n' "${PENGUIX_PASSWORD:-penguix}"; return 0; fi
-    answer=$(whiptail --title "$APP" --passwordbox "$prompt" 10 66 3>&1 1>&2 2>&3) || return 1
+    answer=$(whiptail --title "$(t title)" --passwordbox "$prompt" 10 66 3>&1 1>&2 2>&3) || return 1
     printf '%s\n' "$answer"
 }
 
@@ -75,20 +324,103 @@ pick() {
     local prompt="$1"; shift
     local answer
     if [ "$AUTO" = 1 ]; then printf '%s\n' "$1"; return 0; fi
-    answer=$(whiptail --title "$APP" --menu "$prompt" 22 78 12 "$@" 3>&1 1>&2 2>&3) || return 1
+    answer=$(whiptail --title "$(t title)" --menu "$prompt" 22 78 12 "$@" 3>&1 1>&2 2>&3) || return 1
     printf '%s\n' "$answer"
 }
 
+show_textbox() {
+    [ "$AUTO" = 1 ] && return 0
+    whiptail --title "$(t err_title)" --scrolltext --textbox "$1" 24 80 || true
+}
+
+# ------------------------------------------------------------- apt with gauge
+
+apt_total_bytes() {
+    local sum
+    sum=$(in_target apt-get --print-uris -y "$@" 2>/dev/null |
+          awk '$3 ~ /^[0-9]+$/ { s += $3 } END { printf "%d", s + 0 }')
+    printf '%s\n' "${sum:-0}"
+}
+
+apt_total_pkgs() {
+    local n
+    n=$(in_target apt-get -s -y "$@" 2>/dev/null | grep -c '^Inst ')
+    printf '%s\n' "${n:-0}"
+}
+
+# apt_install <label> <package...>
+# Returns 0 on success, 1 on failure. The apt log stays in $APTLOG.
+apt_install() {
+    local label="$1"; shift
+    local total_b total_p pid start status
+
+    total_b=$(apt_total_bytes "$@")
+    total_p=$(apt_total_pkgs "$@")
+    [ "$total_p" -gt 0 ] || total_p=1
+
+    say "== $label :: $*"
+    : > "$APTLOG"
+    in_target apt-get install -y "$@" >>"$APTLOG" 2>&1 &
+    pid=$!
+    start=$(date +%s)
+
+    if [ "$AUTO" = 1 ]; then
+        wait "$pid"; status=$?
+        [ "$status" -eq 0 ] || tail -n 40 "$APTLOG" >>"$LOG"
+        return "$status"
+    fi
+
+    (
+        local got=0 done_p pct last=0 elapsed eta etas
+        while kill -0 "$pid" 2>/dev/null; do
+            got=$(du -sb "$TARGET/var/cache/apt/archives/partial" 2>/dev/null | cut -f1)
+            got=${got:-0}
+            done_p=$(grep -c '^Unpacking ' "$APTLOG" 2>/dev/null)
+            done_p=${done_p:-0}
+            pct=0
+            if [ "$total_b" -gt 0 ]; then
+                pct=$((got * 60 / total_b))
+                [ "$pct" -gt 60 ] && pct=60
+            fi
+            pct=$((pct + done_p * 40 / total_p))
+            [ "$pct" -gt 99 ] && pct=99
+            [ "$pct" -lt "$last" ] && pct=$last
+            last=$pct
+            elapsed=$(( $(date +%s) - start ))
+            if [ "$pct" -gt 3 ]; then
+                eta=$((elapsed * (100 - pct) / pct))
+                etas=$(fmt_eta "$eta")
+            else
+                etas="--"
+            fi
+            printf -v ptxt "$(t prog_fmt)" "$pct" "$((got / 1048576))" "$((total_b / 1048576))" "$done_p" "$total_p" "$etas"
+            printf '%d\n%s\n' "$pct" "$ptxt"
+            sleep 1
+        done
+        printf '100\n%s\n' "$(t prog_done)"
+    ) | whiptail --title "$(t title)" --gauge "$label" 11 78 0
+
+    wait "$pid"; status=$?
+    if [ "$status" -ne 0 ]; then
+        say "--- apt failed for: $* ---"
+        tail -n 30 "$APTLOG" >>"$LOG"
+    fi
+    return "$status"
+}
+
+# run_step <label> <command...>
 run_step() {
     local label="$1"; shift
     say "== $label"
-    infobox "Working: $label\n\nThis can take a few minutes."
+    infobox "$(t working "$label")"
     if ! "$@" >>"$LOG" 2>&1; then
-        say "--- last log lines ---"
-        tail -n 25 "$LOG" >&2
-        die "$label"
+        local tail_txt
+        tail_txt=$(tail -n 6 "$LOG")
+        die "$label" "$tail_txt"
     fi
 }
+
+# ------------------------------------------------------------- configuration
 
 partition_device() {
     case "$1" in
@@ -116,46 +448,59 @@ require_network() {
     local tries=0
     while ! check_network; do
         tries=$((tries + 1))
-        [ "$tries" -gt 3 ] && die "No network connection."
-        if command -v nmtui >/dev/null 2>&1 && yesno "No network connection was detected.\n\nThe installer downloads packages from the internet.\n\nOpen the network setup tool (nmtui) now?"; then
+        [ "$tries" -gt 3 ] && die "$(t net_required)"
+        if command -v nmtui >/dev/null 2>&1 && yesno "$(t net_missing)\n\n$(t net_open)"; then
             nmtui || true
             continue
         fi
-        if ! yesno "No network connection was detected.\n\nConnect a cable or Wi-Fi and choose Yes to try again."; then
-            die "Network is required."
-        fi
+        yesno "$(t net_missing)\n\n$(t net_retry)" || die "$(t net_required)"
         sleep 2
     done
 }
 
-# ---------------------------------------------------------------- configuration
+config_language() {
+    local choice
+    choice=$(pick "$(t lang_prompt)" \
+        "en" "$(t lang_en)" \
+        "tr" "$(t lang_tr)") || return 0
+    LANG_CODE="$choice"
+    if [ "$choice" = "tr" ]; then
+        LOCALE="tr_TR.UTF-8"
+        KEYMAP="tr"
+        TIMEZONE="Europe/Istanbul"
+    else
+        LOCALE="en_US.UTF-8"
+        KEYMAP="us"
+        TIMEZONE="Europe/Istanbul"
+    fi
+}
 
 config_disk() {
     local mode disks choice size word
-    mode=$(pick "Disk configuration\n\nAutomatic erases a whole disk. Manual uses a root filesystem that is already mounted at $TARGET." \
-        "auto"   "Automatic: erase a disk and use the whole disk" \
-        "manual" "Manual: use the mounted root at $TARGET") || return 0
+    mode=$(pick "$(t disk_prompt "$TARGET")" \
+        "auto"   "$(t disk_auto)" \
+        "manual" "$(t disk_manual "$TARGET")") || return 0
 
     if [ "$mode" = "manual" ]; then
         EXISTING_ROOT=1
         DISK=""
-        msgbox "Manual mode.\n\nThe installer will use $TARGET as the root filesystem.\nMake sure it is mounted before you start the installation."
+        msgbox "$(t disk_manual_msg "$TARGET")"
         return 0
     fi
 
     disks=$(list_disks)
-    [ -n "$disks" ] || { msgbox "No disk found."; return 0; }
+    [ -n "$disks" ] || { msgbox "$(t disk_none)"; return 0; }
 
     local -a items=()
     while read -r name size model; do
         items+=("$name" "$size  $model")
     done <<< "$disks"
 
-    choice=$(pick "Select the disk to install Penguix on.\n\nAll data on this disk will be erased." "${items[@]}") || return 0
+    choice=$(pick "$(t disk_select)" "${items[@]}") || return 0
     size=$(lsblk -dpno SIZE "$choice")
-    msgbox "Disk:  $choice\nSize:  $size\n\nCurrent contents:\n\n$(lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT "$choice" | head -14)" || return 0
-    word=$(inputbox "Everything on $choice will be erased.\n\nType ERASE to confirm:" "") || return 0
-    [ "$word" = "ERASE" ] || { msgbox "Disk was not changed."; return 0; }
+    msgbox "$(t disk_confirm "$choice" "$size" "$(lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT "$choice" | head -14)")" || return 0
+    word=$(inputbox "$(t disk_erase "$choice")" "") || return 0
+    [ "$word" = "ERASE" ] || { msgbox "$(t disk_untouched)"; return 0; }
 
     DISK="$choice"
     EXISTING_ROOT=0
@@ -163,49 +508,49 @@ config_disk() {
 
 config_filesystem() {
     local choice
-    choice=$(pick "Root filesystem" \
-        "ext4"  "ext4 (safe, simple, recommended)" \
-        "btrfs" "btrfs (snapshots, compression)") || return 0
+    choice=$(pick "$(t fs_prompt)" \
+        "ext4"  "$(t fs_ext4)" \
+        "btrfs" "$(t fs_btrfs)") || return 0
     FILESYSTEM="$choice"
 }
 
 config_sysprofile() {
     local choice
-    choice=$(pick "Software profile\n\nExtra packages installed after the desktop." \
-        "minimal"   "Minimal: base tools only" \
-        "standard"  "Standard: browser, office, media" \
-        "developer" "Developer: git, python, gcc, docker" \
-        "gamer"     "Gamer: steam, lutris, mangohud, wine") || return 0
+    choice=$(pick "$(t prof_prompt)" \
+        "minimal"   "$(t prof_minimal)" \
+        "standard"  "$(t prof_standard)" \
+        "developer" "$(t prof_developer)" \
+        "gamer"     "$(t prof_gamer)") || return 0
     SYS_PROFILE="$choice"
 }
 
 config_hostname() {
     local answer
-    answer=$(inputbox "Computer name (hostname):" "$HOSTNAME_P") || return 0
+    answer=$(inputbox "$(t host_prompt)" "$HOSTNAME_P") || return 0
     [ -n "$answer" ] || return 0
     HOSTNAME_P="$answer"
 }
 
 config_root_password() {
     local first second
-    first=$(passwordbox "New password for root:") || return 0
+    first=$(passwordbox "$(t root_pass)") || return 0
     [ -n "$first" ] || return 0
     if [ "$AUTO" != 1 ]; then
-        second=$(passwordbox "Repeat the root password:") || return 0
-        [ "$second" = "$first" ] || { msgbox "Passwords do not match."; return 0; }
+        second=$(passwordbox "$(t repeat)") || return 0
+        [ "$second" = "$first" ] || { msgbox "$(t mismatch)"; return 0; }
     fi
     ROOT_PASSWORD="$first"
 }
 
 config_user() {
     local name first second
-    name=$(inputbox "Username for the first account:" "${USERNAME:-penguix}") || return 0
+    name=$(inputbox "$(t user_prompt)" "${USERNAME:-penguix}") || return 0
     [ -n "$name" ] || return 0
-    first=$(passwordbox "Password for $name:") || return 0
+    first=$(passwordbox "$(t user_pass "$name")") || return 0
     [ -n "$first" ] || return 0
     if [ "$AUTO" != 1 ]; then
-        second=$(passwordbox "Repeat the password:") || return 0
-        [ "$second" = "$first" ] || { msgbox "Passwords do not match."; return 0; }
+        second=$(passwordbox "$(t repeat)") || return 0
+        [ "$second" = "$first" ] || { msgbox "$(t mismatch)"; return 0; }
     fi
     USERNAME="$name"
     PASSWORD="$first"
@@ -213,43 +558,36 @@ config_user() {
 
 config_profile() {
     local choice
-    choice=$(pick "Desktop profile\n\nThe desktop environment is installed after the base system." \
-        "gnome"    "GNOME" \
-        "kde"      "KDE Plasma" \
-        "xfce"     "Xfce (recommended)" \
-        "cinnamon" "Cinnamon" \
-        "mate"     "MATE" \
-        "lxqt"     "LXQt" \
-        "cosmic"   "COSMIC" \
-        "hyprland" "Hyprland (Wayland tiling)" \
-        "i3"       "i3 (X11 tiling)" \
-        "none"     "None (console only)") || return 0
+    choice=$(pick "$(t desk_prompt)" \
+        "xfce"  "$(t desk_xfce)" \
+        "gnome" "$(t desk_gnome)" \
+        "kde"   "$(t desk_kde)") || return 0
     PROFILE="$choice"
 }
 
 config_swap() {
     local choice
-    choice=$(pick "Swap" \
-        "2G"   "2 GiB swap file (recommended)" \
-        "4G"   "4 GiB swap file" \
-        "none" "No swap") || return 0
+    choice=$(pick "$(t swap_prompt)" \
+        "2G"   "$(t swap_2g)" \
+        "4G"   "$(t swap_4g)" \
+        "none" "$(t swap_none)") || return 0
     SWAP_SIZE="$choice"
 }
 
 config_timezone() {
     local choice
-    choice=$(pick "Time zone" \
-        "Europe/Istanbul"  "Turkiye" \
-        "Europe/Berlin"    "Germany" \
-        "Europe/London"    "United Kingdom" \
-        "America/New_York" "US Eastern" \
-        "UTC"              "Universal time") || return 0
+    choice=$(pick "$(t tz_prompt)" \
+        "Europe/Istanbul"   "Turkiye" \
+        "Europe/Berlin"     "Germany" \
+        "Europe/London"     "United Kingdom" \
+        "America/New_York"  "US Eastern" \
+        "UTC"               "Universal time") || return 0
     TIMEZONE="$choice"
 }
 
 config_keymap() {
     local choice
-    choice=$(pick "Keyboard layout" \
+    choice=$(pick "$(t kb_prompt)" \
         "tr" "Turkish" \
         "us" "English (US)" \
         "de" "German" \
@@ -260,7 +598,7 @@ config_keymap() {
 
 config_locale() {
     local choice
-    choice=$(pick "System locale" \
+    choice=$(pick "$(t loc_prompt)" \
         "en_US.UTF-8" "English (US)" \
         "tr_TR.UTF-8" "Turkish" \
         "de_DE.UTF-8" "German" \
@@ -268,19 +606,12 @@ config_locale() {
     LOCALE="$choice"
 }
 
-profile_packages() {
+# Package sets per desktop, from richest to smallest fallback.
+desktop_packages() {
     case "$1" in
-        gnome)    echo "task-gnome-desktop gdm3 gnome-terminal" ;;
-        kde)      echo "task-kde-desktop" ;;
-        xfce)     echo "task-xfce-desktop" ;;
-        cinnamon) echo "task-cinnamon-desktop" ;;
-        mate)     echo "task-mate-desktop" ;;
-        lxqt)     echo "task-lxqt-desktop" ;;
-        cosmic)   echo "cosmic-session" ;;
-        hyprland) echo "hyprland kitty waybar wofi xdg-desktop-portal-wlr" ;;
-        i3)       echo "i3 i3status i3lock dmenu lightdm lightdm-gtk-greeter xterm" ;;
-        none)     echo "" ;;
-        *)        echo "task-xfce-desktop" ;;
+        gnome) printf '%s\n' "task-gnome-desktop" "gnome-shell gnome-session gdm3 gnome-terminal xorg" ;;
+        kde)   printf '%s\n' "task-kde-desktop" "kde-plasma-desktop sddm xorg" ;;
+        *)     printf '%s\n' "task-xfce-desktop" "xfce4 xfce4-terminal lightdm lightdm-gtk-greeter xorg" ;;
     esac
 }
 
@@ -292,34 +623,41 @@ step_partition() {
 
     umount -R "$TARGET" >>"$LOG" 2>&1 || true
     wipefs -a "$DISK" >>"$LOG" 2>&1 || true
-    parted -s "$DISK" mklabel gpt >>"$LOG" 2>&1 || die "cannot write partition table"
-    parted -s "$DISK" mkpart ESP fat32 1MiB 513MiB >>"$LOG" 2>&1 || die "cannot create ESP"
+    parted -s "$DISK" mklabel gpt >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot write partition table"
+    parted -s "$DISK" mkpart ESP fat32 1MiB 513MiB >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot create ESP"
     parted -s "$DISK" set 1 esp on >>"$LOG" 2>&1 || true
-    parted -s "$DISK" mkpart root 513MiB 100% >>"$LOG" 2>&1 || die "cannot create root"
+    parted -s "$DISK" mkpart root 513MiB 100% >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot create root"
     partprobe "$DISK" >>"$LOG" 2>&1 || true
     udevadm settle >>"$LOG" 2>&1 || true
 
-    run_step "Formatting $ESP (EFI)" mkfs.fat -F32 -n PENGUIX_ESP "$ESP"
+    run_step "$(t lbl_esp "$ESP")" mkfs.fat -F32 -n PENGUIX_ESP "$ESP"
 
     if [ "$FILESYSTEM" = "btrfs" ]; then
-        run_step "Formatting $ROOTP (btrfs)" mkfs.btrfs -f -L PENGUIX "$ROOTP"
+        run_step "$(t lbl_root "$ROOTP" btrfs)" mkfs.btrfs -f -L PENGUIX "$ROOTP"
         mkdir -p "$TARGET"
-        run_step "Mounting root" mount "$ROOTP" "$TARGET"
-        run_step "Creating subvolumes @ and @home" \
-            btrfs subvolume create "$TARGET/@" "$TARGET/@home"
+        run_step "$(t lbl_mount "$TARGET")" mount "$ROOTP" "$TARGET"
+        run_step "$(t lbl_subvol)" btrfs subvolume create "$TARGET/@" "$TARGET/@home"
         umount "$TARGET" >>"$LOG" 2>&1 || true
-        run_step "Mounting @ subvolume" \
-            mount -o "subvol=@,compress=zstd:1,noatime" "$ROOTP" "$TARGET"
+        run_step "$(t lbl_subvol_mount @)" mount -o "subvol=@,compress=zstd:1,noatime" "$ROOTP" "$TARGET"
         mkdir -p "$TARGET/home"
-        run_step "Mounting @home subvolume" \
-            mount -o "subvol=@home,compress=zstd:1,noatime" "$ROOTP" "$TARGET/home"
+        run_step "$(t lbl_subvol_mount @home)" mount -o "subvol=@home,compress=zstd:1,noatime" "$ROOTP" "$TARGET/home"
     else
-        run_step "Formatting $ROOTP (ext4)" mkfs.ext4 -F -L PENGUIX "$ROOTP"
-        run_step "Mounting root" mount "$ROOTP" "$TARGET"
+        run_step "$(t lbl_root "$ROOTP" ext4)" mkfs.ext4 -F -L PENGUIX "$ROOTP"
+        run_step "$(t lbl_mount "$TARGET")" mount "$ROOTP" "$TARGET"
     fi
 
     mkdir -p "$TARGET/boot/efi"
-    run_step "Mounting EFI partition" mount "$ESP" "$TARGET/boot/efi"
+    run_step "$(t lbl_mount /boot/efi)" mount "$ESP" "$TARGET/boot/efi"
+    check_space
+}
+
+check_space() {
+    local avail
+    avail=$(df -Pm "$TARGET" | awk 'NR==2 { print $4 }')
+    avail=${avail:-0}
+    if [ "$avail" -lt 7000 ]; then
+        die "$(t no_space)" "$(t no_space_detail "$avail")"
+    fi
 }
 
 mount_chroot() {
@@ -329,7 +667,19 @@ mount_chroot() {
     mount -t proc proc "$TARGET/proc" >>"$LOG" 2>&1 || true
     mount -t sysfs sysfs "$TARGET/sys" >>"$LOG" 2>&1 || true
     mount --bind /run "$TARGET/run" >>"$LOG" 2>&1 || true
-    cp /etc/resolv.conf "$TARGET/etc/resolv.conf" >>"$LOG" 2>&1 || true
+    fix_resolv
+}
+
+# systemd-resolved points at 127.0.0.53, which does not exist inside the chroot.
+fix_resolv() {
+    local nameserver
+    nameserver=$(awk '/^nameserver/ { print $2; exit }' /etc/resolv.conf 2>/dev/null)
+    mkdir -p "$TARGET/etc"
+    if [ -z "$nameserver" ] || [ "$nameserver" = "127.0.0.53" ] || [ "$nameserver" = "127.0.0.1" ]; then
+        printf 'nameserver 1.1.1.1\nnameserver 9.9.9.9\n' > "$TARGET/etc/resolv.conf"
+    else
+        cp /etc/resolv.conf "$TARGET/etc/resolv.conf"
+    fi
 }
 
 cleanup_mounts() {
@@ -344,7 +694,7 @@ in_target() {
 }
 
 step_debootstrap() {
-    run_step "Downloading base system (debootstrap)" \
+    run_step "$(t lbl_deboot)" \
         env DEBIAN_FRONTEND=noninteractive debootstrap --arch=amd64 --variant=minbase \
         --include=apt,ca-certificates,gnupg,locales,sudo,systemd-sysv,kmod \
         "$SUITE" "$TARGET" "$MIRROR"
@@ -362,37 +712,45 @@ step_sources() {
     else
         say "warning: Penguix repository key could not be downloaded"
     fi
-    run_step "Updating package lists" in_target apt-get update
+    run_step "$(t lbl_aptupdate)" in_target apt-get update
+    if ! in_target getent hosts deb.debian.org >/dev/null 2>&1; then
+        die "$(t net_bad)" "getent hosts deb.debian.org failed inside the chroot"
+    fi
 }
 
 step_base_packages() {
     local pkgs="linux-image-amd64 initramfs-tools grub-efi-amd64 grub2-common
         sudo locales tzdata console-setup keyboard-configuration
-        nano curl ca-certificates gnupg net-tools iproute2 firmware-linux-free"
+        nano curl ca-certificates gnupg net-tools iproute2
+        network-manager firmware-linux-free"
 
-    if [ "$FILESYSTEM" = "btrfs" ]; then
-        pkgs="$pkgs btrfs-progs snapper zram-tools"
-    fi
+    [ "$FILESYSTEM" = "btrfs" ] && pkgs="$pkgs btrfs-progs snapper zram-tools"
 
-    run_step "Installing kernel and bootloader" \
-        in_target apt-get install -y --no-install-recommends $pkgs
+    apt_install "$(t lbl_base)" $pkgs || die "$(t lbl_base)" "$(tail -n 6 "$APTLOG")"
 
     if [ -f "$TARGET/etc/apt/sources.list.d/penguix.list" ]; then
-        run_step "Installing Penguix packages" \
-            in_target apt-get install -y --no-install-recommends \
-            penguix-base-files penguix-desktop-settings pengu-cli penguix-update \
-            penguix-welcome fastfetch plymouth plymouth-themes
+        apt_install "$(t lbl_penguix)" penguix-base-files penguix-desktop-settings \
+            pengu-cli penguix-update penguix-welcome fastfetch plymouth ||
+            die "$(t lbl_penguix)" "$(tail -n 6 "$APTLOG")"
     else
-        run_step "Installing extra packages" \
-            in_target apt-get install -y --no-install-recommends fastfetch plymouth plymouth-themes
+        apt_install "$(t lbl_penguix)" fastfetch plymouth ||
+            die "$(t lbl_penguix)" "$(tail -n 6 "$APTLOG")"
     fi
 }
 
 step_desktop() {
-    local pkgs
-    pkgs=$(profile_packages "$PROFILE")
-    [ -n "$pkgs" ] || { say "no desktop selected"; return 0; }
-    run_step "Installing desktop profile: $PROFILE" in_target apt-get install -y $pkgs
+    local set pkgset
+    while read -r set; do
+        [ -n "$set" ] || continue
+        if apt_install "$(t lbl_desktop "$PROFILE")" $set; then
+            in_target apt-get clean >>"$LOG" 2>&1 || true
+            return 0
+        fi
+        say "$(t retry_hint)"
+        in_target apt-get -f install -y >>"$APTLOG" 2>&1 || true
+    done <<< "$(desktop_packages "$PROFILE")"
+    show_textbox "$APTLOG"
+    die "$(t lbl_desktop "$PROFILE")" "$(tail -n 8 "$APTLOG")"
 }
 
 step_profile() {
@@ -404,7 +762,7 @@ step_profile() {
     else
         case "$SYS_PROFILE" in
             minimal)   pkgs="curl ca-certificates nano htop" ;;
-            standard)  pkgs="firefox-esr libreoffice-writer libreoffice-calc vlc" ;;
+            standard)  pkgs="firefox-esr libreoffice-writer vlc" ;;
             developer) pkgs="git build-essential python3 python3-pip python3-venv docker.io" ;;
             gamer)     pkgs="steam-installer lutris mangohud gamemode gamescope wine winetricks" ;;
         esac
@@ -416,8 +774,58 @@ step_profile() {
         in_target apt-get update >>"$LOG" 2>&1 || true
     fi
 
-    run_step "Installing software profile: $SYS_PROFILE" \
-        in_target apt-get install -y --install-recommends $pkgs
+    apt_install "$(t lbl_software "$SYS_PROFILE")" $pkgs ||
+        die "$(t lbl_software "$SYS_PROFILE")" "$(tail -n 8 "$APTLOG")"
+    in_target apt-get clean >>"$LOG" 2>&1 || true
+}
+
+installed_in_target() {
+    in_target dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'install ok installed'
+}
+
+step_language_packs() {
+    local pkgs="" name
+    if [ "$LANG_CODE" = "tr" ]; then
+        pkgs="task-turkish-desktop"
+        installed_in_target firefox-esr && pkgs="$pkgs firefox-esr-l10n-tr"
+        installed_in_target libreoffice-core && pkgs="$pkgs libreoffice-l10n-tr hunspell-tr"
+        name="Turkce"
+    else
+        pkgs="task-english"
+        name="English"
+    fi
+    apt_install "$(t lbl_langpacks "$name")" $pkgs ||
+        say "warning: language packs could not be installed"
+}
+
+write_target_motd() {
+    local f="$TARGET/usr/share/penguix/motd"
+    mkdir -p "$(dirname "$f")"
+    if [ "$LANG_CODE" = "tr" ]; then
+        cat > "$f" <<'MOTD'
+
+  Penguix 1.0'a hos geldiniz
+
+  * Sistemi guncelle  : sudo penguix-update
+  * Paket kur         : sudo tux install <paket>
+  * Oyuncu ayarlari   : sudo tux gaming-setup
+  * Surucu yoneticisi : sudo tux driver
+  * Sistem bilgisi    : fastfetch
+
+MOTD
+    else
+        cat > "$f" <<'MOTD'
+
+  Welcome to Penguix 1.0
+
+  * Update system     : sudo penguix-update
+  * Install packages  : sudo tux install <package>
+  * Gaming setup      : sudo tux gaming-setup
+  * Driver manager    : sudo tux driver
+  * System info       : fastfetch
+
+MOTD
+    fi
 }
 
 step_system_config() {
@@ -446,9 +854,9 @@ EOF
         } > "$TARGET/etc/fstab"
     fi
 
-    printf 'LANG=%s\n' "$LOCALE" > "$TARGET/etc/default/locale"
+    printf 'LANG=%s\nLANGUAGE=%s\n' "$LOCALE" "${LOCALE%%_*}" > "$TARGET/etc/default/locale"
     printf '%s UTF-8\n' "$LOCALE" > "$TARGET/etc/locale.gen"
-    run_step "Generating locale" in_target locale-gen
+    run_step "$(t lbl_locale)" in_target locale-gen
 
     ln -sf "/usr/share/zoneinfo/$TIMEZONE" "$TARGET/etc/localtime"
     printf '%s\n' "$TIMEZONE" > "$TARGET/etc/timezone"
@@ -472,27 +880,29 @@ EOF
     [ -d "$TARGET/boot/grub/themes/penguix" ] && \
         echo 'GRUB_THEME="/boot/grub/themes/penguix/theme.txt"' >> "$TARGET/etc/default/grub"
 
-    run_step "Setting root password" \
+    run_step "$(t lbl_rootpw)" \
         bash -c "printf 'root:%s\n' \"$ROOT_PASSWORD\" | chroot $TARGET chpasswd"
 
     for g in audio video plugdev netdev cdrom lp; do
         in_target getent group "$g" >/dev/null 2>&1 && groups="$groups,$g"
     done
-    run_step "Creating user $USERNAME" \
+    run_step "$(t lbl_user "$USERNAME")" \
         in_target useradd -m -s /bin/bash -G "$groups" "$USERNAME"
-    run_step "Setting user password" \
+    run_step "$(t lbl_userpw)" \
         bash -c "printf '%s:%s\n' \"$USERNAME\" \"$PASSWORD\" | chroot $TARGET chpasswd"
 
+    write_target_motd
+
     if [ "$SWAP_SIZE" != "none" ] && [ "$FILESYSTEM" != "btrfs" ]; then
-        run_step "Creating swap file ($SWAP_SIZE)" bash -c \
+        run_step "$(t lbl_swap)" bash -c \
             "fallocate -l $SWAP_SIZE $TARGET/swapfile && chmod 600 $TARGET/swapfile && mkswap $TARGET/swapfile"
     fi
 
     if [ "$FILESYSTEM" = "btrfs" ]; then
         printf 'ALGO=zstd\nPERCENT=25\n' > "$TARGET/etc/default/zramswap"
-        run_step "Enabling zram swap" in_target systemctl enable zramswap.service
-        run_step "Configuring snapper" in_target snapper -c root create-config /
-        run_step "Enabling snapper timers" \
+        run_step "$(t lbl_zram)" in_target systemctl enable zramswap.service
+        run_step "$(t lbl_snapper)" in_target snapper -c root create-config /
+        run_step "$(t lbl_snapper)" \
             in_target systemctl enable snapper-timeline.timer snapper-cleanup.timer
     fi
 }
@@ -503,20 +913,21 @@ step_bootloader() {
         return 0
     fi
     if [ "$UEFI" = 1 ]; then
-        run_step "Installing GRUB (UEFI)" \
+        run_step "$(t lbl_grub UEFI)" \
             in_target grub-install --target=x86_64-efi --efi-directory=/boot/efi \
             --bootloader-id=Penguix --recheck
     else
-        run_step "Installing GRUB (BIOS)" in_target grub-install "$DISK"
+        run_step "$(t lbl_grub BIOS)" in_target grub-install "$DISK"
     fi
-    run_step "Updating GRUB config" in_target update-grub
+    run_step "$(t lbl_grubcfg)" in_target update-grub
     if [ -x "$TARGET/usr/sbin/plymouth-set-default-theme" ]; then
-        run_step "Setting boot theme" in_target plymouth-set-default-theme -R penguix
+        run_step "$(t lbl_theme)" in_target plymouth-set-default-theme -R penguix
     fi
-    run_step "Rebuilding initramfs" in_target update-initramfs -u -k all
+    run_step "$(t lbl_initramfs)" in_target update-initramfs -u -k all
 }
 
 step_finish() {
+    run_step "$(t lbl_cleanup)" in_target apt-get clean
     cleanup_mounts
     if [ "$EXISTING_ROOT" = 0 ]; then
         umount -R "$TARGET/boot/efi" >>"$LOG" 2>&1 || true
@@ -527,14 +938,14 @@ step_finish() {
         printf 'Installation complete.\n'
         return 0
     fi
-    if whiptail --title "$APP" --yesno "Installation complete.\n\nRemove the installation media and reboot now?" 12 66; then
+    if whiptail --title "$(t ok_title)" --yesno "$(t ok_msg)" 12 66; then
         reboot
     fi
 }
 
 do_install() {
     require_network
-    say "disk=$DISK host=$HOSTNAME_P user=$USERNAME profile=$PROFILE swap=$SWAP_SIZE uefi=$UEFI"
+    say "disk=$DISK host=$HOSTNAME_P user=$USERNAME profile=$PROFILE lang=$LANG_CODE uefi=$UEFI"
 
     if [ "$EXISTING_ROOT" = 0 ]; then
         step_partition
@@ -545,6 +956,7 @@ do_install() {
     step_base_packages
     step_desktop
     step_profile
+    step_language_packs
     step_system_config
     step_bootloader
     step_finish
@@ -558,19 +970,24 @@ disk_state() {
     elif [ -n "$DISK" ]; then
         echo "$DISK"
     else
-        echo "not configured"
+        echo "$(t not_configured)"
     fi
+}
+
+lang_name() {
+    if [ "$LANG_CODE" = "tr" ]; then echo "Turkce"; else echo "English"; fi
 }
 
 summary() {
     local swap="$SWAP_SIZE"
-    [ "$swap" = "none" ] && swap="disabled"
+    [ "$swap" = "none" ] && swap="$(t disabled)"
     cat <<EOF
 Disk          : $(disk_state)
 Boot mode     : $([ "$UEFI" = 1 ] && echo UEFI || echo BIOS)
 Hostname      : $HOSTNAME_P
-Root password : $([ -n "$ROOT_PASSWORD" ] && echo set || echo not set)
-User          : ${USERNAME:-not configured}
+Root password : $([ -n "$ROOT_PASSWORD" ] && echo "$(t set)" || echo "$(t not_configured)")
+User          : ${USERNAME:-$(t not_configured)}
+Language      : $(lang_name)
 Desktop       : $PROFILE
 Profile       : $SYS_PROFILE
 Filesystem    : $FILESYSTEM
@@ -584,23 +1001,24 @@ EOF
 menu_main() {
     local choice
     while true; do
-        choice=$(whiptail --title "$APP" --cancel-button "Abort" --default-item "install" \
-            --menu "Penguix $VERSION  ·  guided installation\n\nSelect an option and press Enter." \
+        choice=$(whiptail --title "$(t title)" --cancel-button "$(t menu_abort)" --default-item "install" \
+            --menu "$(t menu_title)" \
             26 80 13 \
-            "disk"     "Disk configuration      $(disk_state)" \
-            "filesystem" "Filesystem            $FILESYSTEM" \
-            "desktop"  "Desktop environment     $PROFILE" \
-            "profile"  "Software profile        $SYS_PROFILE" \
-            "user"     "User account            ${USERNAME:-not configured}" \
-            "root"     "Root password           $([ -n "$ROOT_PASSWORD" ] && echo set || echo not set)" \
-            "hostname" "Hostname                $HOSTNAME_P" \
-            "swap"     "Swap                    $SWAP_SIZE" \
-            "timezone" "Timezone                $TIMEZONE" \
-            "keyboard" "Keyboard layout         $KEYMAP" \
-            "locale"   "Locale                  $LOCALE" \
-            "install"  ">> Install" \
+            "language" "$(t m_language "$(lang_name)")" \
+            "disk"     "$(t m_disk "$(disk_state)")" \
+            "filesystem" "$(t m_filesystem "$FILESYSTEM")" \
+            "desktop"  "$(t m_desktop "$PROFILE")" \
+            "profile"  "$(t m_profile "$SYS_PROFILE")" \
+            "user"     "$(t m_user "${USERNAME:-$(t not_configured)}")" \
+            "root"     "$(t m_root "$([ -n "$ROOT_PASSWORD" ] && echo "$(t set)" || echo "$(t not_configured)")")" \
+            "hostname" "$(t m_hostname "$HOSTNAME_P")" \
+            "swap"     "$(t m_swap "$SWAP_SIZE")" \
+            "timezone" "$(t m_timezone "$TIMEZONE")" \
+            "keyboard" "$(t m_keyboard "$KEYMAP")" \
+            "locale"   "$(t m_locale "$LOCALE")" \
+            "install"  "$(t m_install)" \
             3>&1 1>&2 2>&3) || {
-                if yesno "Abort the installation?"; then
+                if yesno "$(t abort_q)"; then
                     say "aborted by user"
                     exit 0
                 fi
@@ -608,31 +1026,23 @@ menu_main() {
             }
 
         case "$choice" in
+            language)   config_language ;;
             disk)       config_disk ;;
             filesystem) config_filesystem ;;
             desktop)    config_profile ;;
             profile)    config_sysprofile ;;
-            user)     config_user ;;
-            root)     config_root_password ;;
-            hostname) config_hostname ;;
-            swap)     config_swap ;;
-            timezone) config_timezone ;;
-            keyboard) config_keymap ;;
-            locale)   config_locale ;;
+            user)       config_user ;;
+            root)       config_root_password ;;
+            hostname)   config_hostname ;;
+            swap)       config_swap ;;
+            timezone)   config_timezone ;;
+            keyboard)   config_keymap ;;
+            locale)     config_locale ;;
             install)
-                if [ -z "$USERNAME" ] || [ -z "$PASSWORD" ]; then
-                    msgbox "No user account configured.\n\nSet the user account first."
-                    continue
-                fi
-                if [ -z "$ROOT_PASSWORD" ]; then
-                    msgbox "No root password configured.\n\nSet the root password first."
-                    continue
-                fi
-                if [ "$EXISTING_ROOT" = 0 ] && [ -z "$DISK" ]; then
-                    msgbox "No disk configured.\n\nRun the disk configuration first."
-                    continue
-                fi
-                if whiptail --title "$APP" --yesno "Configuration\n\n$(summary)\n\nStart the installation now?" 24 74; then
+                [ -n "$USERNAME" ] || { msgbox "$(t no_user)"; continue; }
+                [ -n "$ROOT_PASSWORD" ] || { msgbox "$(t no_root)"; continue; }
+                [ "$EXISTING_ROOT" = 0 ] && [ -z "$DISK" ] && { msgbox "$(t no_disk)"; continue; }
+                if whiptail --title "$(t title)" --yesno "$(t confirm "$(summary)")" 24 74; then
                     do_install
                     return 0
                 fi
@@ -656,12 +1066,14 @@ main() {
         PROFILE="${PENGUIX_PROFILE:-xfce}"
         SWAP_SIZE="${PENGUIX_SWAP:-2G}"
         FILESYSTEM="${PENGUIX_FS:-ext4}"
-        SYS_PROFILE="${PENGUIX_SYSPROFILE:-standard}"
+        SYS_PROFILE="${PENGUIX_SYSPROFILE:-minimal}"
+        LOCALE="${PENGUIX_LOCALE:-$([ "$LANG_CODE" = tr ] && echo tr_TR.UTF-8 || echo en_US.UTF-8)}"
+        KEYMAP="${PENGUIX_KEYMAP:-$([ "$LANG_CODE" = tr ] && echo tr || echo us)}"
         do_install
         return 0
     fi
 
-    msgbox "Penguix $VERSION\n\nThis is the guided installer. The main menu lets you\nconfigure the system step by step, then start the\ninstallation with the Install entry.\n\nAll data on the chosen disk is erased."
+    msgbox "$(t welcome)"
     menu_main
 }
 
