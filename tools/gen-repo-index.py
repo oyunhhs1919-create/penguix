@@ -109,6 +109,12 @@ def build_html(args):
         "tux search video editor\n"
         "sudo tux update",
     )
+    join_step = code_block(
+        "c-join",
+        "cat penguix-1.0-amd64.iso.part00 penguix-1.0-amd64.iso.part01 \\\n"
+        "  > penguix-1.0-amd64.iso\n"
+        "sha256sum penguix-1.0-amd64.iso",
+    )
     verify_step = code_block(
         "c-verify",
         f"curl -fsSLO {repo}/InRelease\n"
@@ -186,6 +192,8 @@ ul.checks li{{padding:.35rem 0 .35rem 1.7rem;position:relative;color:var(--muted
 ul.checks li::before{{content:"\2713";position:absolute;left:0;color:var(--ok)}}
 footer{{padding:2.5rem 0 3.5rem;color:var(--muted);font-size:.88rem}}
 footer .links{{display:flex;gap:1.25rem;flex-wrap:wrap;margin-bottom:.75rem}}
+.btn{{display:inline-block;background:var(--accent);color:#161922;font-weight:700;padding:.7rem 1.3rem;border-radius:10px}}
+.btn:hover{{text-decoration:none;filter:brightness(1.08)}}
 kbd{{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:.05rem .35rem;font-size:.85em}}
 </style>
 </head>
@@ -214,6 +222,7 @@ kbd{{background:var(--panel2);border:1px solid var(--line);border-radius:5px;pad
 <nav class="toc">
   <div class="wrap">
     <ul>
+      <li><a href="#indir">Indir</a></li>
       <li><a href="#kullanim">Kullanim</a></li>
       <li><a href="#paketler">Paketler</a></li>
       <li><a href="#kaynaklar">Kaynaklar</a></li>
@@ -223,6 +232,35 @@ kbd{{background:var(--panel2);border:1px solid var(--line);border-radius:5px;pad
     </ul>
   </div>
 </nav>
+
+<section id="indir">
+  <div class="wrap">
+    <h2><span class="n">00</span>Indir</h2>
+    <p class="lead">Penguix 1.0 amd64 &mdash; 2,26 GB. GitHub tek dosyada 2 GB siniri koydugu icin ISO iki parca halinde yayinlanir.</p>
+
+    <p><a class="btn" href="https://github.com/oyunhhs1919-create/penguix/releases/tag/v1.0">Penguix 1.0 surum sayfasi &rarr;</a></p>
+
+    <div class="scroll" style="margin-top:1.25rem">
+      <table>
+        <thead><tr><th>Dosya</th><th class="num">Boyut</th><th>Baglanti</th></tr></thead>
+        <tbody>
+          <tr><td><code>penguix-1.0-amd64.iso.part00</code></td><td class="num">1,2 GB</td><td><a href="https://github.com/oyunhhs1919-create/penguix/releases/download/v1.0/penguix-1.0-amd64.iso.part00">indir</a></td></tr>
+          <tr><td><code>penguix-1.0-amd64.iso.part01</code></td><td class="num">1,1 GB</td><td><a href="https://github.com/oyunhhs1919-create/penguix/releases/download/v1.0/penguix-1.0-amd64.iso.part01">indir</a></td></tr>
+          <tr><td><code>INDIRME.txt</code></td><td class="num">1 KB</td><td><a href="https://github.com/oyunhhs1919-create/penguix/releases/download/v1.0/INDIRME.txt">indir</a></td></tr>
+          <tr><td><code>penguix-1.0-amd64.iso.sha256</code></td><td class="num">92 B</td><td><a href="https://github.com/oyunhhs1919-create/penguix/releases/download/v1.0/penguix-1.0-amd64.iso.sha256">indir</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Birlestirme</h3>
+    {join_step}
+
+    <div class="note" style="margin-top:1rem">
+      Beklenen ozet: <code>2aafacace9f669d8107f8a757f2f9665dec049334e039e18a1144443d8c856b4</code><br>
+      Parcalar ayni klasorde olmali; <code>cat</code> sirasi part00 &rarr; part01.
+    </div>
+  </div>
+</section>
 
 <section id="kullanim">
   <div class="wrap">
