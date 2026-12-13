@@ -1,0 +1,60 @@
+# Penguix plymouth theme - walking Tux
+Window.SetBackgroundTopColor(0.039, 0.043, 0.070);
+Window.SetBackgroundBottomColor(0.016, 0.016, 0.031);
+
+screen_width = Window.GetWidth();
+screen_height = Window.GetHeight();
+
+frames = 4;
+images = [];
+for (i = 0; i < frames; i++)
+  images[i] = Image("tux-" + i + ".png");
+
+logo_w = 160;
+logo_h = 160;
+base_x = (screen_width - logo_w) / 2;
+base_y = screen_height * 0.42;
+
+sprite = Sprite(images[0]);
+sprite.SetX(base_x);
+sprite.SetY(base_y);
+sprite.SetZ(10);
+
+bar_w = screen_width * 0.40;
+bar_h = 8;
+bar_x = (screen_width - bar_w) / 2;
+bar_y = screen_height * 0.70;
+
+bar_bg = Rectangle(bar_x, bar_y, bar_x + bar_w, bar_y + bar_h);
+bar_bg.SetColor(0.16, 0.16, 0.22, 0.85);
+bar_bg.SetZ(5);
+
+bar_fg = Rectangle(bar_x, bar_y, bar_x, bar_y + bar_h);
+bar_fg.SetColor(0.95, 0.72, 0.11, 1.0);
+bar_fg.SetZ(6);
+
+progress = 0;
+phase = 0;
+
+fun refresh_callback()
+{
+  phase = phase + 0.12;
+  frame = Math.Int(phase) % frames;
+  sprite.SetImage(images[frame]);
+  sprite.SetY(base_y + Math.Sin(phase) * 5);
+  bar_fg.SetWidth(bar_w * progress);
+}
+
+fun boot_progress_callback(duration, progress_value)
+{
+  progress = progress_value;
+}
+
+fun quit_callback()
+{
+  Plymouth.Quit();
+}
+
+Plymouth.SetRefreshFunction(refresh_callback);
+Plymouth.SetBootProgressFunction(boot_progress_callback);
+Plymouth.SetQuitFunction(quit_callback);

@@ -1,0 +1,6 @@
+Task: penguix-profile-developer
+Section: user
+Description: Developer profile
+ Compiler toolchain, git, neovim, containers and distrobox.
+Packages: build-essential git neovim podman distrobox docker.io python3-pip nodejs npm
+Relevance: 10

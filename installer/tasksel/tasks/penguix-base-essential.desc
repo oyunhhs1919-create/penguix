@@ -1,0 +1,6 @@
+Task: penguix-base-essential
+Section: user
+Description: Penguix essential packages
+ Penguix branding, fastfetch, zram, earlyoom, firewall, AppArmor and Flatpak.
+Packages: penguix-base-files penguix-desktop-settings penguix-welcome penguix-update pengu-cli fastfetch zram-tools earlyoom ufw apparmor apparmor-profiles flatpak bash-completion
+Relevance: 10

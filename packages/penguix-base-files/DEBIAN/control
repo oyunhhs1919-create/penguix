@@ -1,0 +1,11 @@
+Package: penguix-base-files
+Version: 1.0
+Architecture: all
+Maintainer: Penguix <root@penguix.local>
+Section: admin
+Priority: optional
+Depends: base-files
+Replaces: base-files
+Description: Penguix identity, branding and default themes
+ Ships os-release, issue, motd, the fastfetch config, Tux artwork,
+ the plymouth boot theme, the GRUB theme and the SDDM login theme.

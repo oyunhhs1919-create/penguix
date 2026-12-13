@@ -1,0 +1,9 @@
+Package: penguix-archive-keyring
+Version: 1.0
+Architecture: all
+Maintainer: Penguix <root@penguix.local>
+Section: misc
+Priority: optional
+Description: GnuPG archive key for the Penguix package repository
+ Contains the public key used to verify packages from the Penguix
+ APT repository.

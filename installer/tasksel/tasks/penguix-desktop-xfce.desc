@@ -1,0 +1,6 @@
+Task: penguix-desktop-xfce
+Section: user
+Description: Xfce
+ Light and fast Xfce desktop with LightDM.
+Packages: xfce4 xfce4-goodies lightdm lightdm-gtk-greeter
+Relevance: 10

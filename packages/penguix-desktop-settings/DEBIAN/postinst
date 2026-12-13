@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+
+if [ -x /usr/bin/dconf ]; then
+  dconf update || true
+fi
+
+if [ -d /etc/skel/.bashrc.d ] && ! grep -q 'bashrc.d' /etc/skel/.bashrc 2>/dev/null; then
+  printf '\nfor f in ~/.bashrc.d/*.sh; do [ -r "$f" ] && . "$f"; done\n' >> /etc/skel/.bashrc
+fi
+
+exit 0

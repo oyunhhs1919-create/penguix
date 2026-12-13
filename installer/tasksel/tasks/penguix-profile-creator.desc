@@ -1,0 +1,6 @@
+Task: penguix-profile-creator
+Section: user
+Description: Creator profile
+ Krita, GIMP, Inkscape, OBS Studio, Audacity, Blender and FFmpeg.
+Packages: krita gimp inkscape obs-studio audacity blender ffmpeg
+Relevance: 10

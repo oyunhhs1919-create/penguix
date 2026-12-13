@@ -1,0 +1,24 @@
+# Penguix GRUB theme
+title-text: "Penguix 1.0"
+title-font: "Unifont Regular 16"
+title-color: "#f2b01e"
+desktop-image: "background.png"
+desktop-color: "#0a0b12"
+terminal-font: "Unifont Regular 16"
+terminal-box: "terminal_box_c.png"
+
++ boot_menu {
+  left = 22%
+  top = 32%
+  width = 56%
+  height = 52%
+  item_font = "Unifont Regular 16"
+  item_color = "#c8ccd8"
+  selected_item_color = "#f2b01e"
+  item_height = 34
+  item_padding = 6
+  item_spacing = 6
+  icon_width = 0
+  icon_height = 0
+  scrollbar = false
+}

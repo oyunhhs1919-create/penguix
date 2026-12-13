@@ -1,0 +1,99 @@
+#!/bin/bash
+set -uo pipefail
+
+export NEWT_COLORS='
+root=,black
+window=,black
+border=yellow,black
+title=yellow,black
+textbox=white,black
+button=black,yellow
+actbutton=white,red
+listbox=white,black
+actlistbox=black,yellow
+'
+
+TITLE="Penguix Updater"
+
+need_root() {
+  if [ "$(id -u)" -ne 0 ]; then
+    exec sudo -- "$0" "$@"
+  fi
+}
+
+run_step() {
+  local label="$1"; shift
+  local log
+  log=$(mktemp)
+  if "$@" >"$log" 2>&1; then
+    whiptail --title "$TITLE" --msgbox "$label tamamlandi." 10 60
+  else
+    whiptail --title "$TITLE" --scrolltext --textbox "$log" 22 78 \
+      --msgbox "" 0 0 2>/dev/null || \
+      whiptail --title "$TITLE (hata)" --scrolltext --textbox "$log" 22 78
+  fi
+  rm -f "$log"
+}
+
+apt_update() {
+  apt-get update && apt-get full-upgrade -y
+}
+
+flatpak_update() {
+  command -v flatpak >/dev/null 2>&1 || { echo "flatpak kurulu degil"; return 1; }
+  flatpak update -y
+}
+
+kernel_edge() {
+  apt-get install -y linux-image-penguix-edge
+}
+
+kernel_lts() {
+  apt-get install -y linux-image-penguix-lts
+}
+
+cleanup() {
+  apt-get autoremove -y
+  apt-get clean
+  if command -v flatpak >/dev/null 2>&1; then
+    flatpak uninstall --unused -y || true
+  fi
+}
+
+rollback_menu() {
+  if ! command -v snapper >/dev/null 2>&1; then
+    whiptail --title "$TITLE" --msgbox "snapper kurulu degil." 9 50
+    return
+  fi
+  local list id
+  list=$(snapper -c root list --columns number,date,description 2>/dev/null)
+  id=$(whiptail --title "Rollback" --inputbox "Snapshot numarasi:\n\n$list" 22 78 3>&1 1>&2 2>&3) || return
+  [ -n "$id" ] || return
+  snapper -c root undochange "${id}..0"
+  whiptail --title "$TITLE" --msgbox "Snapshot $id geri yuklendi. Yeniden baslatin." 9 60
+}
+
+need_root "$@"
+
+while true; do
+  choice=$(whiptail --title "$TITLE" --menu "Ne yapmak istersiniz?" 20 66 10 \
+    "1" "Sistemi guncelle (apt)" \
+    "2" "Flatpak uygulamalarini guncelle" \
+    "3" "Surucu yoneticisi" \
+    "4" "LTS cekirdek kur" \
+    "5" "Edge cekirdek kur (mainline)" \
+    "6" "Sistem temizligi" \
+    "7" "Snapshot geri yukle (rollback)" \
+    "0" "Cikis" 3>&1 1>&2 2>&3) || exit 0
+
+  case "$choice" in
+    1) run_step "Sistem guncelleme" apt_update ;;
+    2) run_step "Flatpak guncelleme" flatpak_update ;;
+    3) command -v pengu >/dev/null 2>&1 && pengu driver || whiptail --title "$TITLE" --msgbox "pengu kurulu degil." 9 50 ;;
+    4) run_step "LTS cekirdek kurulumu" kernel_lts ;;
+    5) run_step "Edge cekirdek kurulumu" kernel_edge ;;
+    6) run_step "Temizlik" cleanup ;;
+    7) rollback_menu ;;
+    0) exit 0 ;;
+  esac
+done

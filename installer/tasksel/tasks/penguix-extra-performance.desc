@@ -1,0 +1,6 @@
+Task: penguix-extra-performance
+Section: user
+Description: Extra performance tuning
+ ananicy-cpp process priority daemon and sched-ext tools.
+Packages: ananicy-cpp scx-scheds
+Relevance: 10

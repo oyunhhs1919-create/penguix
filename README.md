@@ -1,0 +1,59 @@
+# Penguix
+
+Debian Testing snapshot tabanlı, metin (d-i) kurulumlu, çok masaüstlü Linux dağıtımı.
+
+> Durum: **iskelet + doğrulanmış parçalar**. Aşağıdaki "Doğrulama" bölümüne bak.
+
+## Kararlar (kilitli)
+
+| Konu | Karar |
+|---|---|
+| Taban | Debian Testing **snapshot** (Kali modeli), tarih `SNAPSHOT_DATE` ile sabit |
+| Kurulumcu | Debian Installer (d-i) + `tasksel` |
+| Kurulum dili | İngilizce arayüz, **Türkçe dil desteği** kurulur |
+| Varsayılan çekirdek | `linux-image-penguix-lts` (Debian LTS) |
+| İkinci çekirdek | `linux-image-penguix-edge` (mainline, bizim derleme — v1.2) |
+| fastfetch | Varsayılan `--logo linux` (Tux), anahtarlar **sarı** |
+| neofetch | **Kurulmaz** |
+| Logo | Standart Linux pengueni (Tux) |
+| ARM64 | v1.3 |
+
+## Hızlı başlangıç
+
+```bash
+make deps        # derleme bağımlılıklarını kur (sudo)
+make assets      # logo/duvar kağıdı/grub görsellerini üret
+make rootfs      # minimal Penguix kök dosya sistemini üret (mmdebstrap)
+make iso         # kurulabilir ISO üret (live-build)
+make test        # QEMU smoke test
+```
+
+## Dizin yapısı
+
+```
+branding/     Tux ASCII, fastfetch, plymouth, grub, sddm, gdm, duvar kağıtları
+installer/    d-i preseed, tasksel görevleri, ISO grub menüsü
+packages/     kendi .deb paketlerimiz (base-files, keyring, pengu, welcome, update)
+kernel/       edge çekirdek config + yamalar
+repo/         kendi APT deposu (aptly/reprepro)
+tools/        build, test, asset üretim scriptleri
+iso/          live-build yapılandırması
+ci/           GitHub Actions
+docs/         mimari ve paket dokümantasyonu
+```
+
+## Doğrulama
+
+Bu depoda gerçekten çalıştırılıp doğrulananlar:
+
+- `fastfetch --logo linux` → Tux logosu ✔
+- `display.color.keys = "yellow"` → sarı anahtarlar (`ESC[33m`) ✔
+- fastfetch özel logo dosyasında ANSI renk desteği ✔
+- `mmdebstrap` ile minimal kök dosya sistemi ✔ (bkz. `make rootfs`)
+
+Henüz doğrulanmamış (CI'da test edilecek): ISO üretimi, d-i markalama, plymouth animasyonu.
+
+## Lisans
+
+Kod: MIT. Tux logosu: Larry Ewing (izinli, ticari kullanım serbest).
+Debian markası kullanılmaz; "Debian tabanlı" ifadesi kullanılır.

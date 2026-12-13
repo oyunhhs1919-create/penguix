@@ -1,0 +1,199 @@
+#!/bin/bash
+# pengu - Penguix helper
+set -uo pipefail
+
+VERSION="1.0"
+CONF_DIR="/etc/penguix"
+
+if [ -t 1 ]; then
+  R=$'\e[0m'; B=$'\e[1m'; Y=$'\e[33m'; G=$'\e[32m'; RD=$'\e[31m'; C=$'\e[36m'
+else
+  R=""; B=""; Y=""; G=""; RD=""; C=""
+fi
+
+say()  { printf '%s\n' "$*"; }
+info() { printf '%s==>%s %s\n' "$C" "$R" "$*"; }
+ok()   { printf '%s ok %s %s\n' "$G" "$R" "$*"; }
+err()  { printf '%s!!%s %s\n' "$RD" "$R" "$*" >&2; }
+
+need_root() {
+  if [ "$(id -u)" -ne 0 ]; then
+    exec sudo -- "$0" "$@"
+  fi
+}
+
+usage() {
+  cat <<'EOF'
+pengu - Penguix helper
+
+  pengu install <paket...>     paket kur
+  pengu remove  <paket...>     paket kaldir
+  pengu search  <kelime>       paket ara
+  pengu update                 sistemi guncelle (apt + flatpak)
+  pengu info                   fastfetch calistir
+  pengu driver                 GPU / firmware surucu yoneticisi
+  pengu gaming-setup           oyun paketlerini kur
+  pengu profile <ad>           sched-ext profili: powersave|balanced|gaming|show
+  pengu rollback <altkomut>    snapper: list|create|restore <id>
+  pengu kernel <altkomut>      lts|edge|list
+  pengu flatpak-setup          Flathub deposunu ekle
+  pengu clean                  apt onbellegini temizle
+
+Ornek:  sudo pengu install steam
+EOF
+}
+
+cmd_install() {
+  [ $# -gt 0 ] || { err "kurulacak paket yok"; exit 1; }
+  need_root install "$@"
+  info "kuruluyor: $*"
+  apt-get update -qq && apt-get install -y --no-install-recommends "$@"
+  ok "bitti"
+}
+
+cmd_remove() {
+  [ $# -gt 0 ] || { err "kaldirilacak paket yok"; exit 1; }
+  need_root remove "$@"
+  apt-get remove -y "$@"
+}
+
+cmd_search() {
+  [ $# -gt 0 ] || { err "aranacak kelime yok"; exit 1; }
+  apt-cache search --names-only "$*"
+}
+
+cmd_update() {
+  need_root update
+  info "apt guncelleniyor"
+  apt-get update && apt-get full-upgrade -y
+  if command -v flatpak >/dev/null 2>&1; then
+    info "flatpak guncelleniyor"
+    flatpak update -y || true
+  fi
+  ok "sistem guncel"
+}
+
+cmd_info() {
+  if command -v fastfetch >/dev/null 2>&1; then
+    fastfetch
+  else
+    err "fastfetch kurulu degil: sudo pengu install fastfetch"
+  fi
+}
+
+gpu_list() {
+  if command -v lspci >/dev/null 2>&1; then
+    lspci | grep -Ei 'vga|3d|display' || true
+  fi
+}
+
+cmd_driver() {
+  need_root driver
+  say "${B}Algilanan GPU:${R}"
+  gpu_list | sed 's/^/  /'
+  say ""
+  say " 1) NVIDIA (proprietary) surucu"
+  say " 2) NVIDIA (open kernel module)"
+  say " 3) AMD / Intel Mesa + firmware"
+  say " 4) fwupd ile BIOS/firmware guncelle"
+  say " 0) cikis"
+  printf "secim: "
+  read -r choice
+  case "$choice" in
+    1) apt-get install -y nvidia-driver firmware-misc-nonfree ;;
+    2) apt-get install -y nvidia-open-kernel-dkms firmware-misc-nonfree ;;
+    3) apt-get install -y mesa-vulkan-drivers firmware-amd-graphics firmware-misc-nonfree ;;
+    4) apt-get install -y fwupd && fwupdmgr refresh && fwupdmgr get-updates || true ;;
+    0) exit 0 ;;
+    *) err "gecersiz secim"; exit 1 ;;
+  esac
+  ok "surucu islemi tamam"
+}
+
+cmd_gaming() {
+  need_root gaming-setup
+  info "oyun paketleri kuruluyor"
+  apt-get install -y --no-install-recommends \
+    steam-installer lutris mangohud gamemode gamescope \
+    wine winetricks vulkan-tools mesa-vulkan-drivers \
+    libgl1-mesa-dri
+  ok "gaming-setup bitti. Proton icin Steam > Compatibility > Proton sec."
+}
+
+cmd_profile() {
+  need_root profile "$@"
+  local p="${1:-show}"
+  case "$p" in
+    powersave) echo 'SCX_ARGS="--powersave"' > "$CONF_DIR/sched.conf" ;;
+    balanced)  echo 'SCX_ARGS="--autopilot"'  > "$CONF_DIR/sched.conf" ;;
+    gaming)    echo 'SCX_ARGS="--performance"' > "$CONF_DIR/sched.conf" ;;
+    show)
+      say "aktif profil: $(cat "$CONF_DIR/sched.conf" 2>/dev/null || echo 'ayarlanmamis')"
+      systemctl status penguix-sched --no-pager 2>/dev/null | head -5 || true
+      return 0 ;;
+    *) err "bilinmeyen profil: $p (powersave|balanced|gaming)"; exit 1 ;;
+  esac
+  systemctl daemon-reload 2>/dev/null || true
+  systemctl try-restart penguix-sched 2>/dev/null || true
+  ok "profil: $p"
+}
+
+cmd_rollback() {
+  need_root rollback "$@"
+  command -v snapper >/dev/null 2>&1 || { err "snapper kurulu degil"; exit 1; }
+  case "${1:-list}" in
+    list)    snapper -c root list ;;
+    create)  snapper -c root create --description "${2:-manual}" ;;
+    restore) [ -n "${2:-}" ] || { err "snapshot id gerekli"; exit 1; }
+             snapper -c root undochange "${2}..0" ;;
+    *) err "kullanim: pengu rollback list|create|restore <id>"; exit 1 ;;
+  esac
+}
+
+cmd_kernel() {
+  need_root kernel "$@"
+  case "${1:-list}" in
+    list)  apt-cache search '^linux-image-penguix' ;;
+    lts)   apt-get install -y linux-image-penguix-lts ;;
+    edge)  apt-get install -y linux-image-penguix-edge ;;
+    *) err "kullanim: pengu kernel lts|edge|list"; exit 1 ;;
+  esac
+}
+
+cmd_flatpak_setup() {
+  need_root flatpak-setup
+  command -v flatpak >/dev/null 2>&1 || apt-get install -y flatpak
+  flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+  ok "Flathub eklendi"
+}
+
+cmd_clean() {
+  need_root clean
+  apt-get autoremove -y
+  apt-get clean
+  ok "temizlendi"
+}
+
+main() {
+  local sub="${1:-}"
+  [ $# -gt 0 ] && shift
+  case "$sub" in
+    ""|-h|--help|help) usage ;;
+    install|i)   cmd_install "$@" ;;
+    remove|rm)   cmd_remove "$@" ;;
+    search|s)    cmd_search "$@" ;;
+    update|up)   cmd_update ;;
+    info)        cmd_info ;;
+    driver)      cmd_driver ;;
+    gaming-setup) cmd_gaming ;;
+    profile)     cmd_profile "$@" ;;
+    rollback)    cmd_rollback "$@" ;;
+    kernel)      cmd_kernel "$@" ;;
+    flatpak-setup) cmd_flatpak_setup ;;
+    clean)       cmd_clean ;;
+    version)     say "pengu $VERSION" ;;
+    *) err "bilinmeyen komut: $sub"; usage; exit 1 ;;
+  esac
+}
+
+main "$@"

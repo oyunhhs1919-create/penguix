@@ -1,0 +1,6 @@
+Task: penguix-desktop-hyprland
+Section: user
+Description: Hyprland (Wayland tiling)
+ Wayland tiling compositor with waybar, wofi and foot.
+Packages: hyprland xwayland waybar wofi foot grim slurp
+Relevance: 10

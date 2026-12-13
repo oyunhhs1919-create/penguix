@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+if [ -f /usr/share/keyrings/penguix-archive-keyring.gpg ]; then
+  chmod 644 /usr/share/keyrings/penguix-archive-keyring.gpg
+fi
+exit 0

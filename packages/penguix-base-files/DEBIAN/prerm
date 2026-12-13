@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+DIVERT=/usr/bin/dpkg-divert
+
+for f in /etc/os-release /etc/lsb-release /etc/issue /etc/issue.net /etc/motd; do
+  rm -f "$f"
+  $DIVERT --package penguix-base-files --remove --rename \
+          --divert "$f.penguix-orig" "$f" >/dev/null 2>&1 || true
+done
+
+exit 0

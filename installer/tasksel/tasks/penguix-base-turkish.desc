@@ -1,0 +1,6 @@
+Task: penguix-base-turkish
+Section: user
+Description: Turkish language support
+ Turkish locale, fonts, spell check and translations.
+Packages: task-turkish-desktop fonts-noto-core libreoffice-l10n-tr hunspell-tr mythes-tr hyphen-tr
+Relevance: 10

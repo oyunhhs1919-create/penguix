@@ -1,0 +1,6 @@
+Task: penguix-profile-potato
+Section: user
+Description: Potato PC profile (low-end hardware)
+ For 2 GB RAM and old CPUs: LXQt or Xfce, zram, earlyoom, no heavy services.
+Packages: xfce4 xfce4-terminal lightdm lightdm-gtk-greeter zram-tools earlyoom
+Relevance: 10

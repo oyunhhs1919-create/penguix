@@ -1,0 +1,14 @@
+[Unit]
+Description=Penguix sched-ext scheduler (scx_lavd)
+After=multi-user.target
+ConditionPathExists=/usr/bin/scx_lavd
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/penguix/sched.conf
+ExecStart=/usr/bin/scx_lavd $SCX_ARGS
+Restart=on-failure
+Nice=-20
+
+[Install]
+WantedBy=multi-user.target

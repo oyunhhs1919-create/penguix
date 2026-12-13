@@ -1,0 +1,6 @@
+Task: penguix-desktop-sway
+Section: user
+Description: Sway (Wayland i3-like)
+ Sway window manager with waybar and foot.
+Packages: sway swaybg swayidle swaylock waybar foot
+Relevance: 10

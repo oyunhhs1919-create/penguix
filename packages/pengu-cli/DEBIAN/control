@@ -1,0 +1,11 @@
+Package: pengu-cli
+Version: 1.0
+Architecture: all
+Maintainer: Penguix <root@penguix.local>
+Section: admin
+Priority: optional
+Depends: apt, fastfetch
+Recommends: flatpak, btrfs-progs, snapper
+Description: Penguix command line helper
+ The pengu command wraps apt, flatpak, driver setup, gaming setup,
+ sched-ext profiles and Btrfs snapshots behind short subcommands.

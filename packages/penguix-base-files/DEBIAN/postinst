@@ -1,0 +1,24 @@
+#!/bin/sh
+set -e
+DIVERT=/usr/bin/dpkg-divert
+
+divert_in() {
+  $DIVERT --package penguix-base-files --add --rename \
+          --divert "$1.penguix-orig" "$1" >/dev/null 2>&1 || true
+}
+
+for f in /etc/os-release /etc/lsb-release /etc/issue /etc/issue.net /etc/motd; do
+  divert_in "$f"
+done
+
+ln -sf /usr/lib/os-release /etc/os-release
+ln -sf /usr/share/penguix/lsb-release /etc/lsb-release
+ln -sf /usr/share/penguix/issue /etc/issue
+ln -sf /usr/share/penguix/issue /etc/issue.net
+ln -sf /usr/share/penguix/motd /etc/motd
+
+if [ -x /usr/sbin/update-initramfs ]; then
+  update-initramfs -u >/dev/null 2>&1 || true
+fi
+
+exit 0

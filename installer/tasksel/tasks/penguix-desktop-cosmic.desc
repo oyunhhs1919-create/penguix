@@ -1,0 +1,6 @@
+Task: penguix-desktop-cosmic
+Section: user
+Description: COSMIC (experimental)
+ System76 COSMIC desktop. New and still stabilising.
+Packages: cosmic-session
+Relevance: 10

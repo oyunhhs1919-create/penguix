@@ -1,0 +1,6 @@
+Task: penguix-desktop-lxqt
+Section: user
+Description: LXQt
+ Lightweight Qt desktop.
+Packages: lxqt sddm
+Relevance: 10

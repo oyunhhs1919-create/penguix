@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Penguix
+Description=Tux walking boot animation
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/penguix
+ScriptFile=/usr/share/plymouth/themes/penguix/penguix.script

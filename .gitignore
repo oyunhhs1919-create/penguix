@@ -1,0 +1,13 @@
+build/
+out/
+*.iso
+*.img
+*.squashfs
+*.deb
+*.dsc
+*.tar.*
+!packages/**/*.tar.*
+cache/
+.tmp/
+*.log
+repo/keys/

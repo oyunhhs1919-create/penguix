@@ -1,0 +1,2 @@
+# Penguix earlyoom defaults
+EARLYOOM_ARGS="-r 60 -m 5 -s 5 --avoid '(^|/)(init|systemd|Xorg|wayland|gnome-shell|plasmashell)$'"

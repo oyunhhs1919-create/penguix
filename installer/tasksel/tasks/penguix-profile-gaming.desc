@@ -1,0 +1,6 @@
+Task: penguix-profile-gaming
+Section: user
+Description: Gaming profile
+ Steam, Lutris, MangoHud, gamemode, gamescope, Wine and Vulkan drivers.
+Packages: steam-installer lutris mangohud gamemode gamescope wine winetricks vulkan-tools mesa-vulkan-drivers
+Relevance: 10

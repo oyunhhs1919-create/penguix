@@ -1,0 +1,6 @@
+Task: penguix-desktop-i3
+Section: user
+Description: i3 (X11 tiling)
+ i3 tiling window manager with i3status, dmenu and xterm.
+Packages: i3 i3status i3lock dmenu xterm
+Relevance: 10

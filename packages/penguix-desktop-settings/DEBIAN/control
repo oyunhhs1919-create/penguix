@@ -1,0 +1,13 @@
+Package: penguix-desktop-settings
+Version: 1.0
+Architecture: all
+Maintainer: Penguix <root@penguix.local>
+Section: admin
+Priority: optional
+Depends: penguix-base-files
+Recommends: papirus-icon-theme, zram-tools, earlyoom
+Replaces: zram-tools, earlyoom
+Description: Penguix desktop defaults, sysctl tuning and shell setup
+ Dark theme defaults for GNOME/GTK, wallpaper, BBR and fq_codel
+ sysctl settings, zram and earlyoom defaults, SDDM/LightDM config
+ and shell aliases for new users.
