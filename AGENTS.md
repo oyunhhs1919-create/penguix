@@ -45,3 +45,19 @@ ve `tools/lint.sh` çalıştır.
 - `penguix-base-files` artik `/etc/plymouth/plymouthd.conf` tasimaz (plymouth paketiyle cakisiyordu).
 - GRUB temasi: `branding/grub/background.png` Tux + "Penguix 1.0"; tema sagda menu, altta ilerleme cubugu.
 - Site: `index.html` = Kaynaklar/Guvenlik/Dogrulama/Depo bilgisi; paket listesi ayri `paketler.html`.
+
+## ISO indirme sunucusu
+
+ISO'yu tarayicidan indirilebilir yapmak icin:
+
+```bash
+mkdir -p /workspace/downloads
+ln -f out/penguix-1.0-amd64.iso /workspace/downloads/   # veya ln -sf
+cp out/penguix-1.0-amd64.iso.sha256 /workspace/downloads/
+cp downloads/index.html /workspace/downloads/index.html
+setsid nohup python3 tools/serve-downloads.py /workspace/downloads 12000 \
+  > /tmp/dl-server.log 2>&1 < /dev/null &
+```
+
+Adres: https://work-1-bsskfcnztzyvphfz.prod-runtime.all-hands.dev/
+(tools/serve-downloads.py Range destekler; 1.6 GB dosya duraklatilip devam ettirilebilir.)

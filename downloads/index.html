@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penguix 1.0 — ISO indir</title>
+<style>
+  :root{--bg:#0f1116;--panel:#171a21;--line:#262b36;--text:#e8ecf3;--muted:#9aa4b2;--accent:#f5c211;--accent2:#1f6feb}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#1b2030,var(--bg));color:var(--text);
+       font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6}
+  .wrap{max-width:820px;margin:0 auto;padding:56px 24px 72px}
+  .brand{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+  .brand img{width:74px;height:74px}
+  h1{font-size:2rem;margin:0;letter-spacing:-.5px}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);margin:0 0 32px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:20px}
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .file{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1rem}
+  .meta{color:var(--muted);font-size:.85rem;margin-top:4px}
+  a.btn{display:inline-flex;align-items:center;gap:10px;background:var(--accent);color:#151515;font-weight:700;
+        text-decoration:none;padding:14px 26px;border-radius:10px;font-size:1rem;transition:transform .08s}
+  a.btn:hover{transform:translateY(-1px)}
+  a.btn.secondary{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:600}
+  .sha{display:flex;gap:10px;align-items:flex-start;background:#11141b;border:1px solid var(--line);
+       border-radius:10px;padding:12px 14px;margin-top:14px}
+  .sha code{font-size:.78rem;word-break:break-all;color:#cfd6e4}
+  .sha button{background:#1d2230;color:var(--text);border:1px solid var(--line);border-radius:8px;
+              padding:6px 10px;cursor:pointer;font-size:.78rem;white-space:nowrap}
+  .sha button:hover{border-color:var(--accent)}
+  ol{padding-left:20px;margin:0}
+  ol li{margin-bottom:10px}
+  code.inline{background:#11141b;border:1px solid var(--line);border-radius:6px;padding:2px 6px;
+              font-family:ui-monospace,Menlo,monospace;font-size:.85rem}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  td:first-child{color:var(--muted);width:34%;white-space:nowrap;padding-right:16px}
+  td:last-child{text-align:left}
+  a{color:var(--accent)}
+  tr:last-child td{border-bottom:0}
+  footer{color:var(--muted);font-size:.82rem;text-align:center;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <img src="logo.svg" alt="Penguix">
+    <div>
+      <h1>Penguix <span>1.0</span></h1>
+      <p class="sub">Debian Testing (forky) tabanlı, kendi depomuz ve <code class="inline">tux</code> komutuyla gelen dağıtım.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="file">penguix-1.0-amd64.iso</div>
+        <div class="meta">1.6 GB · AMD64 · UEFI + BIOS · Çekirdek 7.3.8</div>
+      </div>
+      <a class="btn" href="penguix-1.0-amd64.iso" download>ISO indir</a>
+    </div>
+    <div class="sha">
+      <code id="sha">f38529e766a892aa52c6a7d35df54263267b17191676203994168dcb0fb71249</code>
+      <button id="copy" type="button">Kopyala</button>
+    </div>
+    <div class="meta">İndirdikten sonra doğrula: <code class="inline">sha256sum -c penguix-1.0-amd64.iso.sha256</code></div>
+  </div>
+
+  <div class="card">
+    <table>
+      <tr><td>Masaüstü seçenekleri</td><td>GNOME, KDE Plasma, XFCE, Cinnamon, MATE, LXQt, Budgie, i3, Sway, Hyprland</td></tr>
+      <tr><td>Dosya sistemi</td><td>ext4 veya btrfs (@ / @home + snapper)</td></tr>
+      <tr><td>Kurulum profilleri</td><td>Minimal, Standart, Geliştirici, Oyuncu</td></tr>
+      <tr><td>Paket yöneticisi</td><td><code class="inline">tux</code> (install, doctor, profile, snapshot)</td></tr>
+      <tr><td>Depo</td><td><a href="https://oyunhhs1919-create.github.io/penguix/paketler.html">37 paket · paketler.html</a></td></tr>
+      <tr><td>Doğrulama dosyası</td><td><a href="penguix-1.0-amd64.iso.sha256">penguix-1.0-amd64.iso.sha256</a></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.05rem;margin:0 0 12px">USB'ye yazma</h2>
+    <ol>
+      <li>Linux'ta: <code class="inline">sudo tux install penguix-pusb &amp;&amp; sudo pusb penguix-1.0-amd64.iso /dev/sdX</code></li>
+      <li>Windows'ta: Rufus veya balenaEtcher ile yaz.</li>
+      <li>USB'den aç, menüden <b>Install Penguix</b> seç.</li>
+    </ol>
+  </div>
+
+  <footer>Penguix 1.0 · <a href="https://github.com/oyunhhs1919-create/penguix">kaynak kod</a></footer>
+</div>
+<script>
+  const btn = document.getElementById('copy');
+  btn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById('sha').textContent.trim());
+      btn.textContent = 'Kopyalandı';
+      setTimeout(() => btn.textContent = 'Kopyala', 1500);
+    } catch (e) { btn.textContent = 'Kopyalanamadı'; }
+  });
+</script>
+</body>
+</html>
