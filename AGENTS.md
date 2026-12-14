@@ -140,3 +140,9 @@ sabit deger yok. Indirme dugmesi nav'da `a.btn-nav` (sari kapsul) ve hero'da
   (systemd 203/EXEC). `packages/build-debs.sh` usr/bin ve usr/sbin icin
   `chmod 755` zorluyor; ayrica `installer-launch` wrapper + TERM/LANG varsayilanlari
   eklendi.
+- Kurulumci v1.6: masaustu seciminde 10 profil var (xfce, gnome, kde, cinnamon,
+  mate, lxqt, budgie, cosmic, hyprland, i3); her biri task-* meta paketiyle
+  kurulur, olmazsa acik paket listesine duser. QEMU'da menude dogrulandi.
+- ISO `installer/iso/boot/syslinux_common/live.cfg.in` sirasi: 1) live (default)
+  2) fail-safe 3) "Install Penguix (guided)" (penguix.installer=1). Kurulum
+  ekranini test ederken menude iki kez asagi inip Enter'a bas.
