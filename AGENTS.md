@@ -123,3 +123,20 @@ sabit deger yok. Indirme dugmesi nav'da `a.btn-nav` (sari kapsul) ve hero'da
 - `live-build` yeniden kurulursa `/usr/lib/live/build/chroot_sysfs` icindeki sysfs mount
   satirina tekrar `|| true` ekle, yoksa derleme "permission denied" ile duser.
 - ISO derlemesi xorriso, debootstrap, squashfs-tools ve rsvg-convert ister.
+
+
+## 2026-12 Plymouth 26 cokusu (feedback)
+
+- forky'nin plymouth 26 script eklentisinde `script_lib_sprite_refresh` SEGV:
+  `Window.SetBackgroundTopColor/BottomColor`, `Image.Scale`, buyuk tam ekran
+  PNG'ler ve hatta minimal sprite scriptleri `ply_boot_splash_show` sirasinda
+  cokuyor (bochs/VGA erken framebuffer). `details` (metin) teması calisiyor.
+- Karar: varsayilan tema **`details`** (0996 hook). `penguix` script temasi pakette
+  duruyor; DRM'li sistemlerde `plymouth-set-default-theme -R penguix` ile acilabilir.
+- Tema varliklari artik PNG tabanli ve animasyonsuz Scale/SetImage kullanmiyor
+  (background.png RGBA 1920x1080, bar-track.png, bar-00..20.png, tux, wordmark, dot).
+  Eski `bar-bg.png`/`bar-fill.png` kaldirildi.
+- Kurulumciyi bloke eden hucre: `penguix-install` pakete mode 600 giriyordu
+  (systemd 203/EXEC). `packages/build-debs.sh` usr/bin ve usr/sbin icin
+  `chmod 755` zorluyor; ayrica `installer-launch` wrapper + TERM/LANG varsayilanlari
+  eklendi.

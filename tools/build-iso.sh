@@ -106,8 +106,14 @@ chmod 755 config/hooks/normal/0995-penguix-identity.hook.chroot
 cat > config/hooks/normal/0996-penguix-plymouth.hook.chroot <<'HOOK'
 #!/bin/sh
 set -e
+# Default to the "details" text theme: the script-based penguix theme uses the
+# new plymouth 26 script plugin, which segfaults on early-boot VGA/bochs
+# framebuffers (Window colors, Image.Scale and even plain sprites crash in
+# script_lib_sprite_refresh). details is reliable everywhere; penguix stays
+# installed and can be enabled on working DRM systems:
+#   plymouth-set-default-theme -R penguix
 if command -v plymouth-set-default-theme >/dev/null 2>&1; then
-  plymouth-set-default-theme -R penguix || plymouth-set-default-theme penguix || true
+  plymouth-set-default-theme -R details || plymouth-set-default-theme details || true
 fi
 HOOK
 chmod 755 config/hooks/normal/0996-penguix-plymouth.hook.chroot

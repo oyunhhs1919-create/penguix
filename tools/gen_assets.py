@@ -150,6 +150,22 @@ def grub_background(width=1920, height=1080):
     return img.convert("RGB")
 
 
+def boot_background(width=1600, height=900):
+    img = Image.new("RGB", (width, height), BG_BOT)
+    d = ImageDraw.Draw(img)
+    for y in range(height):
+        t = y / (height - 1)
+        c = tuple(int(BG_TOP[i] + (BG_BOT[i] - BG_TOP[i]) * t) for i in range(3))
+        d.line([(0, y), (width, y)], fill=c)
+    glow = Image.new("L", (width, height), 0)
+    ImageDraw.Draw(glow).ellipse(
+        [width * 0.25, -height * 0.35, width * 0.75, height * 0.75], fill=70
+    )
+    glow = glow.filter(ImageFilter.GaussianBlur(120))
+    img = Image.composite(Image.new("RGB", (width, height), (28, 30, 44)), img, glow)
+    return img
+
+
 def wordmark():
     """Transparent 'Penguix' text for the boot screen."""
     f = _font(54)
@@ -171,7 +187,21 @@ def dot():
 
 
 def bar(width=640, height=8, color=(250, 200, 30, 255)):
-    return Image.new("RGBA", (width, height), color)
+    img = Image.new("RGBA", (width, height), color + (255,))
+    return img
+
+
+def bar_states(steps=21, width=620, height=8):
+    """Pre-rendered progress-bar fills (no runtime scaling)."""
+    fill = (250, 200, 30, 255)
+    out = []
+    for i in range(steps):
+        img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+        w = int(width * i / (steps - 1))
+        if w > 0:
+            ImageDraw.Draw(img).rectangle([0, 0, w, height], fill=fill)
+        out.append(img)
+    return out
 
 
 def splash_svg(path, width=640, height=480):
@@ -214,8 +244,12 @@ def main():
     draw_tux(200).save(os.path.join(ply_dir, "tux.png"))
     wordmark().save(os.path.join(ply_dir, "wordmark.png"))
     dot().save(os.path.join(ply_dir, "dot.png"))
-    bar(color=(34, 37, 46, 255)).save(os.path.join(ply_dir, "bar-bg.png"))
-    bar().save(os.path.join(ply_dir, "bar-fill.png"))
+    boot_background(width=1920, height=1080).convert("RGBA").save(
+        os.path.join(ply_dir, "background.png")
+    )
+    bar(color=(35, 38, 48)).save(os.path.join(ply_dir, "bar-track.png"))
+    for i, img in enumerate(bar_states()):
+        img.save(os.path.join(ply_dir, "bar-%02d.png" % i))
 
     logo = draw_tux(512)
     logo.save(os.path.join(ROOT, "branding", "penguix-logo.png"))
