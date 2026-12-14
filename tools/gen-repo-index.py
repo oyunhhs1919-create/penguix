@@ -588,6 +588,10 @@ SCRIPT = """
 
 ISO_URL = os.environ.get(
     "PENGUIX_ISO_URL",
+    "https://github.com/oyunhhs1919-create/penguix/releases/latest/download/penguix-1.0-amd64.iso",
+)
+ISO_MIRROR = os.environ.get(
+    "PENGUIX_ISO_MIRROR",
     "https://work-1-bsskfcnztzyvphfz.prod-runtime.all-hands.dev/penguix-1.0-amd64.iso",
 )
 
@@ -639,7 +643,7 @@ def build_download_page(head, args):
         </div>
         <div><a class="btn big" href="{html.escape(ISO_URL)}">Download ISO &darr;</a></div>
       </div>
-      <div class="meta">The file is served from the build host, not from GitHub Pages, because it is {size}.</div>
+      <div class="meta">Served as a GitHub Release asset, because GitHub Pages caps a file at 100&nbsp;MB. Mirror: <a href="{html.escape(ISO_MIRROR)}">build host</a>.</div>
     </div>
 
     <h4 style="margin:1.6rem 0 .6rem">SHA256</h4>
@@ -663,7 +667,7 @@ def build_download_page(head, args):
       <table>
         <thead><tr><th>Item</th><th>Detail</th></tr></thead>
         <tbody>
-          <tr><td>Desktops</td><td>XFCE, GNOME, KDE Plasma &mdash; one of the three, installed during setup</td></tr>
+          <tr><td>Desktops</td><td>XFCE, GNOME, KDE Plasma, Cinnamon, MATE, LXQt, Budgie, COSMIC, Hyprland, i3 &mdash; pick one during setup</td></tr>
           <tr><td>Dual boot</td><td>Install alongside Windows or another Linux; the EFI partition is reused, never formatted, and GRUB lists the other systems</td></tr>
           <tr><td>Filesystem</td><td>ext4, or btrfs with <code>@</code> and <code>@home</code> subvolumes plus snapper</td></tr>
           <tr><td>Install profile</td><td>Minimal, Standard, Developer, Gamer</td></tr>

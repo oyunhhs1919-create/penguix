@@ -146,3 +146,10 @@ sabit deger yok. Indirme dugmesi nav'da `a.btn-nav` (sari kapsul) ve hero'da
 - ISO `installer/iso/boot/syslinux_common/live.cfg.in` sirasi: 1) live (default)
   2) fail-safe 3) "Install Penguix (guided)" (penguix.installer=1). Kurulum
   ekranini test ederken menude iki kez asagi inip Enter'a bas.
+- ISO GitHub Pages'e KONULAMAZ: Pages tek dosyada 100 MB, site toplaminda 1 GB
+  siniri koyar (ISO ~940 MB). Cozum: ISO'yu GitHub **Release** asset'i olarak
+  yayinla (2 GB/asset) ve indir.html'i `releases/latest/download/...` adresine
+  yonlendir. `tools/gen-repo-index.py` ISO_URL varsayilani bu release adresidir;
+  PENGUIX_ISO_URL / PENGUIX_ISO_MIRROR ile ezilebilir.
+- `.github/workflows/publish-iso.yml`: workflow_dispatch ile ISO'yu indirir,
+  Release'e yukler ve gh-pages'i release linkiyle yeniden yayinlar.

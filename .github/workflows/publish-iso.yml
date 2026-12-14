@@ -1,0 +1,74 @@
+name: publish-iso
+
+# GitHub Pages cannot host the ~940 MB ISO (100 MB per-file / 1 GB site limit).
+# This workflow downloads the ISO, publishes it as a GitHub Release asset
+# (2 GB per asset), then republishes gh-pages with the download page pointing
+# at https://github.com/<owner>/<repo>/releases/latest/download/penguix-1.0-amd64.iso
+
+on:
+  workflow_dispatch:
+    inputs:
+      iso_url:
+        description: "ISO download URL"
+        required: false
+        default: "https://work-1-bsskfcnztzyvphfz.prod-runtime.all-hands.dev/penguix-1.0-amd64.iso"
+      tag:
+        description: "Release tag to create/update"
+        required: false
+        default: "iso-latest"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-iso
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download ISO
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          curl -fL --retry 3 --retry-delay 5 -o out/penguix-1.0-amd64.iso "${{ inputs.iso_url }}"
+          curl -fL --retry 3 --retry-delay 5 -o out/penguix-1.0-amd64.iso.sha256 "${{ inputs.iso_url }}.sha256" || true
+          if [ ! -s out/penguix-1.0-amd64.iso.sha256 ]; then
+            (cd out && sha256sum penguix-1.0-amd64.iso > penguix-1.0-amd64.iso.sha256)
+          fi
+          ls -l out/penguix-1.0-amd64.iso out/penguix-1.0-amd64.iso.sha256
+          test "$(stat -c%s out/penguix-1.0-amd64.iso)" -gt 100000000
+
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.tag }}"
+          ASSETS="out/penguix-1.0-amd64.iso out/penguix-1.0-amd64.iso.sha256"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" $ASSETS --clobber
+          else
+            gh release create "$TAG" $ASSETS \
+              --title "Penguix 1.0 ISO" \
+              --notes "Penguix 1.0 amd64 live ISO (Debian Testing forky, kernel 7.3.8)." \
+              --latest
+          fi
+
+      - name: Republish gh-pages with release link
+        env:
+          PENGUIX_ISO_URL: "https://github.com/${{ github.repository }}/releases/latest/download/penguix-1.0-amd64.iso"
+          PENGUIX_ISO_MIRROR: "${{ inputs.iso_url }}"
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends dpkg-dev apt-utils gnupg
+          mkdir -p repo/keys/gnupg
+          chmod 700 repo/keys/gnupg
+          printf '%s' "${{ secrets.PENGUIX_GPG_KEY }}" | gpg --homedir repo/keys/gnupg --batch --import
+          ./packages/build-debs.sh
+          ./repo/setup-repo.sh
+          REMOTE="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" ./tools/publish-repo.sh
