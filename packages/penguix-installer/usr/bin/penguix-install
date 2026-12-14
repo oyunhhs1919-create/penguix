@@ -3,7 +3,7 @@
 set -uo pipefail
 
 APP="Penguix Installer"
-VERSION="1.5"
+VERSION="1.6"
 TARGET="${PENGUIX_TARGET:-/mnt}"
 LOG="${PENGUIX_LOG:-/var/log/penguix-install.log}"
 if ! : 2>/dev/null >>"$LOG"; then LOG=/tmp/penguix-install.log; fi
@@ -112,6 +112,13 @@ _en() {
     desk_xfce)        printf 'XFCE (light, recommended)' ;;
     desk_gnome)       printf 'GNOME' ;;
     desk_kde)         printf 'KDE Plasma' ;;
+    desk_cinnamon)    printf 'Cinnamon' ;;
+    desk_mate)        printf 'MATE' ;;
+    desk_lxqt)        printf 'LXQt' ;;
+    desk_budgie)      printf 'Budgie' ;;
+    desk_cosmic)      printf 'COSMIC (System76)' ;;
+    desk_hyprland)    printf 'Hyprland (Wayland tiling)' ;;
+    desk_i3)          printf 'i3 (X11 tiling)' ;;
     prof_prompt)      printf 'Software profile\n\nExtra packages installed after the desktop.' ;;
     prof_minimal)     printf 'Minimal: base tools only' ;;
     prof_standard)    printf 'Standard: browser, media player, office' ;;
@@ -253,6 +260,13 @@ _tr() {
     desk_xfce)        printf 'XFCE (hafif, onerilen)' ;;
     desk_gnome)       printf 'GNOME' ;;
     desk_kde)         printf 'KDE Plasma' ;;
+    desk_cinnamon)    printf 'Cinnamon' ;;
+    desk_mate)        printf 'MATE' ;;
+    desk_lxqt)        printf 'LXQt' ;;
+    desk_budgie)      printf 'Budgie' ;;
+    desk_cosmic)      printf 'COSMIC (System76)' ;;
+    desk_hyprland)    printf 'Hyprland (Wayland dongulu)' ;;
+    desk_i3)          printf 'i3 (X11 dongulu)' ;;
     prof_prompt)      printf 'Yazilim profili\n\nMasaustunden sonra kurulacak ek paketler.' ;;
     prof_minimal)     printf 'Minimal: sadece temel araclar' ;;
     prof_standard)    printf 'Standart: tarayici, medya oynatici, ofis' ;;
@@ -713,9 +727,16 @@ config_user() {
 config_profile() {
     local choice
     choice=$(pick "$(t desk_prompt)" \
-        "xfce"  "$(t desk_xfce)" \
-        "gnome" "$(t desk_gnome)" \
-        "kde"   "$(t desk_kde)") || return 0
+        "xfce"     "$(t desk_xfce)" \
+        "gnome"    "$(t desk_gnome)" \
+        "kde"      "$(t desk_kde)" \
+        "cinnamon" "$(t desk_cinnamon)" \
+        "mate"     "$(t desk_mate)" \
+        "lxqt"     "$(t desk_lxqt)" \
+        "budgie"   "$(t desk_budgie)" \
+        "cosmic"   "$(t desk_cosmic)" \
+        "hyprland" "$(t desk_hyprland)" \
+        "i3"       "$(t desk_i3)") || return 0
     PROFILE="$choice"
 }
 
@@ -763,9 +784,26 @@ config_locale() {
 # Package sets per desktop, from richest to smallest fallback.
 desktop_packages() {
     case "$1" in
-        gnome) printf '%s\n' "task-gnome-desktop" "gnome-shell gnome-session gdm3 gnome-terminal xorg" ;;
-        kde)   printf '%s\n' "task-kde-desktop" "kde-plasma-desktop sddm xorg" ;;
-        *)     printf '%s\n' "task-xfce-desktop" "xfce4 xfce4-terminal lightdm lightdm-gtk-greeter xorg" ;;
+        gnome)
+            printf '%s\n' "task-gnome-desktop" "gnome-shell gnome-session gdm3 gnome-terminal xorg" ;;
+        kde)
+            printf '%s\n' "task-kde-desktop" "kde-plasma-desktop sddm xorg" ;;
+        cinnamon)
+            printf '%s\n' "task-cinnamon-desktop" "cinnamon lightdm lightdm-gtk-greeter xorg" ;;
+        mate)
+            printf '%s\n' "task-mate-desktop" "mate-desktop-environment lightdm xorg" ;;
+        lxqt)
+            printf '%s\n' "task-lxqt-desktop" "lxqt sddm xorg" ;;
+        budgie)
+            printf '%s\n' "task-budgie-desktop" "budgie-desktop lightdm xorg" ;;
+        cosmic)
+            printf '%s\n' "cosmic-session cosmic-comp xorg-xwayland" "task-gnome-desktop" ;;
+        hyprland)
+            printf '%s\n' "hyprland kitty waybar xorg-xwayland" "sway foot waybar xorg-xwayland" ;;
+        i3)
+            printf '%s\n' "i3 i3status dmenu xterm lightdm lightdm-gtk-greeter xorg" "task-xfce-desktop" ;;
+        *)
+            printf '%s\n' "task-xfce-desktop" "xfce4 xfce4-terminal lightdm lightdm-gtk-greeter xorg" ;;
     esac
 }
 

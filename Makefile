@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 SNAPSHOT ?= 20251201T000000Z
 SUITE ?= forky
-PY := /usr/bin/python3
+PY ?= python3
 
 .PHONY: help deps assets debs repo rootfs iso test lint clean distclean
 
