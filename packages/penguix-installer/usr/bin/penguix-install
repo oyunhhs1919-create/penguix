@@ -3,7 +3,7 @@
 set -uo pipefail
 
 APP="Penguix Installer"
-VERSION="1.6"
+VERSION="1.7"
 TARGET="${PENGUIX_TARGET:-/mnt}"
 LOG="${PENGUIX_LOG:-/var/log/penguix-install.log}"
 if ! : 2>/dev/null >>"$LOG"; then LOG=/tmp/penguix-install.log; fi
@@ -36,7 +36,13 @@ UEFI=0
 
 : 2>/dev/null > "$LOG" || true
 
-say() { printf '%s\n' "$*" | tee -a "$LOG"; }
+say() {
+    if [ "${UI_ACTIVE:-0}" = 1 ]; then
+        printf '%s\n' "$*" >>"$LOG"
+    else
+        printf '%s\n' "$*" | tee -a "$LOG"
+    fi
+}
 
 # ------------------------------------------------------------------ languages
 
@@ -156,6 +162,26 @@ _en() {
     working)          printf 'Working: %s\n\nThis can take a few minutes.' "$1" ;;
     prog_fmt)         printf '%s' '%s%%   %s / %s MB   %s MB left   %s / %s packages   ETA %s' ;;
     prog_done)        printf 'Finishing up...' ;;
+    ui_running)       printf 'working...' ;;
+    ui_mb)            printf '%s' '%s / %s MB   %s MB/s   %s MB left' ;;
+    ui_pk)            printf '%s' '%s / %s packages   ETA %s' ;;
+    ui_retry)         printf 'retry' ;;
+    err_menu)         printf 'Step: %s\n\n%s\n\nLog: %s\n\nWhat do you want to do?' "$1" "$2" "$3" ;;
+    err_viewlog)      printf 'Show the full log' ;;
+    err_shell)        printf 'Open a shell (advanced)' ;;
+    err_exit)         printf 'Exit the installer' ;;
+    disk_kind_empty)  printf 'empty' ;;
+    disk_kind_windows) printf 'Windows - protected' ;;
+    disk_kind_linux)  printf 'Linux' ;;
+    disk_kind_unalloc) printf 'unallocated space' ;;
+    disk_kind_data)   printf 'data - protected' ;;
+    disk_select2)     printf 'Select the disk for Penguix.\n\nDisks with Windows are protected and cannot be selected.' ;;
+    disk_mode2)       printf 'Disk %s (%s)\n\nHow should Penguix be installed?' "$1" "$2" ;;
+    disk_auto2)       printf 'Automatic: empty disk = erase it; other disk = use free space' ;;
+    disk_manual2)     printf 'Manual: use a root filesystem that is already mounted' ;;
+    disk_windows_blocked) printf 'Disk %s has Windows on it.\n\nThis disk is protected and will not be changed.\nChoose an empty disk instead.' "$1" ;;
+    disk_protected)   printf 'Disk %s has data but no free space for Penguix.\n\nChoose an empty disk.' "$1" ;;
+    dual_detected)    printf 'Other systems found: %s\n\nGRUB will add them to the boot menu. Their disks are not modified.' "$1" ;;
     lbl_partition)    printf 'Partitioning %s' "$1" ;;
     lbl_esp)          printf 'Formatting %s (EFI)' "$1" ;;
     lbl_root)         printf 'Formatting %s (%s)' "$1" "$2" ;;
@@ -304,6 +330,26 @@ _tr() {
     working)          printf 'Calisiyor: %s\n\nBu birkac dakika surebilir.' "$1" ;;
     prog_fmt)         printf '%s' '%s%%   %s / %s MB   %s MB kaldi   %s / %s paket   kalan sure %s' ;;
     prog_done)        printf 'Son islemler...' ;;
+    ui_running)       printf 'islem suruyor...' ;;
+    ui_mb)            printf '%s' '%s / %s MB   %s MB/sn   %s MB kaldi' ;;
+    ui_pk)            printf '%s' '%s / %s paket   kalan sure %s' ;;
+    ui_retry)         printf 'yeniden' ;;
+    err_menu)         printf 'Adim: %s\n\n%s\n\nKayit: %s\n\nNe yapmak istiyorsun?' "$1" "$2" "$3" ;;
+    err_viewlog)      printf 'Tum kaydi goster' ;;
+    err_shell)        printf 'Kabuk ac (gelismis)' ;;
+    err_exit)         printf 'Kurulumcudan cik' ;;
+    disk_kind_empty)  printf 'bos' ;;
+    disk_kind_windows) printf 'Windows - korumali' ;;
+    disk_kind_linux)  printf 'Linux' ;;
+    disk_kind_unalloc) printf 'ayrilmamis alan' ;;
+    disk_kind_data)   printf 'veri - korumali' ;;
+    disk_select2)     printf 'Penguix kurulacak diski sec.\n\nWindows kurulu diskler korumalidir, secilemez.' ;;
+    disk_mode2)       printf 'Disk %s (%s)\n\nPenguix nasil kurulsun?' "$1" "$2" ;;
+    disk_auto2)       printf 'Otomatik: bos disk = sil; diger disk = bos alana kur' ;;
+    disk_manual2)     printf 'Elle: zaten bagli olan kok dosya sistemini kullan' ;;
+    disk_windows_blocked) printf '%s diskinde Windows var.\n\nBu disk korumalidir ve degistirilmez.\nBos bir disk sec.' "$1" ;;
+    disk_protected)   printf '%s diskinde veri var ama Penguix icin bos alan yok.\n\nBos bir disk sec.' "$1" ;;
+    dual_detected)    printf 'Baska sistemler bulundu: %s\n\nGRUB bunlari acilis menusune ekler. O diskler degistirilmez.' "$1" ;;
     lbl_partition)    printf '%s bolumlendiriliyor' "$1" ;;
     lbl_esp)          printf '%s bicimlendiriliyor (EFI)' "$1" ;;
     lbl_root)         printf '%s bicimlendiriliyor (%s)' "$1" "$2" ;;
@@ -353,14 +399,25 @@ fmt_eta() {
 # ------------------------------------------------------------------- dialogs
 
 die() {
-    local label="$1" detail="${2:-}"
+    local label="$1" detail="${2:-}" choice
     say "ERROR: $label ${detail:+($detail)}"
     if [ "$AUTO" = 1 ]; then
         printf 'Installation failed: %s %s\n' "$label" "$detail" >&2
         exit 1
     fi
-    whiptail --title "$(t title)" --scrolltext \
-        --msgbox "$(t err_body "$label" "$detail" "$LOG")" 20 76 || true
+    ui_end
+    while true; do
+        choice=$(whiptail --title "$(t err_title)" --cancel-button "$(t err_exit)" \
+            --menu "$(t err_menu "$label" "$detail" "$LOG")" 22 80 8 \
+            "log"   "$(t err_viewlog)" \
+            "shell" "$(t err_shell)" \
+            "exit"  "$(t err_exit)" 3>&1 1>&2 2>&3) || choice="exit"
+        case "$choice" in
+            log)   show_textbox "$LOG" ;;
+            shell) bash </dev/tty >/dev/tty 2>&1 || true ;;
+            *)     break ;;
+        esac
+    done
     exit 1
 }
 
@@ -414,6 +471,60 @@ show_textbox() {
     whiptail --title "$(t err_title)" --scrolltext --textbox "$1" 24 80 || true
 }
 
+# ---------------------------------------------------------- progress screen
+UI_ACTIVE=0
+UI_TAIL=""
+
+ui_begin() {
+    [ "$AUTO" = 1 ] && return 0
+    UI_ACTIVE=1
+    tput civis >/dev/tty 2>/dev/null || true
+    clear >/dev/tty 2>/dev/null || true
+}
+
+ui_end() {
+    [ "$UI_ACTIVE" = 1 ] || return 0
+    UI_ACTIVE=0
+    tput cnorm >/dev/tty 2>/dev/null || true
+    clear >/dev/tty 2>/dev/null || true
+}
+
+# ui_draw <title> <pct|-1> <line2> <line3>
+ui_draw() {
+    [ "$AUTO" = 1 ] && return 0
+    local title="$1" pct="$2" l2="$3" l3="$4"
+    local cols rows barw fill i s phase barline
+    cols=$(tput cols 2>/dev/null || echo 80); rows=$(tput lines 2>/dev/null || echo 24)
+    [ "$cols" -lt 50 ] && cols=50
+    [ "$rows" -lt 12 ] && rows=12
+    barw=$((cols - 16)); [ "$barw" -gt 60 ] && barw=60
+    s=""
+    if [ "$pct" -ge 0 ]; then
+        fill=$((pct * barw / 100))
+        for ((i=0;i<barw;i++)); do
+            if [ "$i" -lt "$fill" ]; then s+='#'; else s+='.'; fi
+        done
+        printf -v barline '[%s] %3d%%' "$s" "$pct"
+    else
+        phase=$(( $(date +%s) % barw ))
+        for ((i=0;i<barw;i++)); do
+            if [ "$i" -ge "$phase" ] && [ "$i" -lt $((phase + 6)) ]; then s+='#'; else s+='.'; fi
+        done
+        printf -v barline '[%s]  --' "$s"
+    fi
+    {
+        printf '\033[H'
+        printf '\033[2K  Penguix kurulumu  ::  %s\n' "$(printf '%s' "$title" | cut -c1-$((cols - 30)))"
+        printf '\033[2K  %s\n' "$barline"
+        printf '\033[2K  %s\n' "$(printf '%s' "$l2" | cut -c1-$((cols - 4)))"
+        printf '\033[2K  %s\n' "$(printf '%s' "$l3" | cut -c1-$((cols - 4)))"
+        printf '\033[2K  %s\n' "$(printf '%*s' $((cols - 2)) '' | tr ' ' '-')"
+        printf '\033[J'
+        printf '  GUNLUK / LOG\n'
+        tail -n $((rows - 8)) "${UI_TAIL:-$LOG}" 2>/dev/null | cut -c1-$((cols - 2)) | sed 's/^/  /'
+    } >/dev/tty 2>/dev/null || true
+}
+
 # ------------------------------------------------------------- apt with gauge
 
 apt_total_bytes() {
@@ -429,55 +540,72 @@ apt_total_pkgs() {
     printf '%s\n' "${n:-0}"
 }
 
-# apt_install <label> <package...>
-# Returns 0 on success, 1 on failure. The apt log stays in $APTLOG.
-apt_install() {
+apt_repair() {
+    in_target dpkg --configure -a >>"$APTLOG" 2>&1 || true
+    in_target apt-get -f install -y >>"$APTLOG" 2>&1 || true
+}
+
+_apt_totals() {
+    APT_TOTAL_B=$(apt_total_bytes "$@")
+    APT_TOTAL_P=$(apt_total_pkgs "$@")
+    [ "$APT_TOTAL_P" -gt 0 ] || APT_TOTAL_P=1
+}
+
+# Full-screen progress with a live MB counter and a log pane.
+_apt_gauge_ui() {
     local label="$1"; shift
-    local total_b total_p pid start status
+    local pid start got0 now got speed eta etas pct done_p left elapsed l2 l3 st
+    UI_TAIL="$APTLOG"
+    : > "$APTLOG"
+    got0=$(du -sb "$TARGET/var/cache/apt/archives" 2>/dev/null | cut -f1); got0=${got0:-0}
+    in_target apt-get install -y "$@" >>"$APTLOG" 2>&1 &
+    pid=$!
+    start=$(date +%s)
+    while kill -0 "$pid" 2>/dev/null; do
+        now=$(du -sb "$TARGET/var/cache/apt/archives" 2>/dev/null | cut -f1); now=${now:-0}
+        got=$(( now - got0 )); [ "$got" -lt 0 ] && got=0
+        done_p=$(grep -c '^Unpacking ' "$APTLOG" 2>/dev/null); done_p=${done_p:-0}
+        pct=0
+        if [ "$APT_TOTAL_B" -gt 0 ]; then
+            pct=$(( got * 85 / APT_TOTAL_B )); [ "$pct" -gt 85 ] && pct=85
+        fi
+        pct=$(( pct + done_p * 15 / APT_TOTAL_P )); [ "$pct" -gt 99 ] && pct=99
+        left=$(( (APT_TOTAL_B - got) / 1048576 )); [ "$left" -lt 0 ] && left=0
+        elapsed=$(( $(date +%s) - start )); [ "$elapsed" -lt 1 ] && elapsed=1
+        speed=$(( got / elapsed / 1048576 ))
+        if [ "$pct" -gt 3 ]; then eta=$(( elapsed * (100 - pct) / pct )); etas=$(fmt_eta "$eta"); else etas="--"; fi
+        printf -v l2 "$(t ui_mb)" "$((got / 1048576))" "$((APT_TOTAL_B / 1048576))" "$speed" "$left"
+        printf -v l3 "$(t ui_pk)" "$done_p" "$APT_TOTAL_P" "$etas"
+        ui_draw "$label" "$pct" "$l2" "$l3"
+        sleep 1
+    done
+    wait "$pid"; st=$?
+    ui_draw "$label" 100 "$(t prog_done)" ""
+    UI_TAIL=""
+    return "$st"
+}
 
-    total_b=$(apt_total_bytes "$@")
-    total_p=$(apt_total_pkgs "$@")
-    [ "$total_p" -gt 0 ] || total_p=1
-
-    say "== $label :: $*"
+# Classic whiptail gauge (used outside the full-screen UI).
+_apt_gauge_whiptail() {
+    local label="$1"; shift
+    local pid start got done_p pct last left elapsed eta etas ptxt cur errline
     : > "$APTLOG"
     in_target apt-get install -y "$@" >>"$APTLOG" 2>&1 &
     pid=$!
     start=$(date +%s)
-
-    if [ "$AUTO" = 1 ]; then
-        wait "$pid"; status=$?
-        [ "$status" -eq 0 ] || tail -n 40 "$APTLOG" >>"$LOG"
-        return "$status"
-    fi
-
     (
-        local got=0 done_p pct last=0 elapsed eta etas
+        last=0
         while kill -0 "$pid" 2>/dev/null; do
-            got=$(du -sb "$TARGET/var/cache/apt/archives/partial" 2>/dev/null | cut -f1)
-            got=${got:-0}
-            done_p=$(grep -c '^Unpacking ' "$APTLOG" 2>/dev/null)
-            done_p=${done_p:-0}
+            got=$(du -sb "$TARGET/var/cache/apt/archives/partial" 2>/dev/null | cut -f1); got=${got:-0}
+            done_p=$(grep -c '^Unpacking ' "$APTLOG" 2>/dev/null); done_p=${done_p:-0}
             pct=0
-            if [ "$total_b" -gt 0 ]; then
-                pct=$((got * 60 / total_b))
-                [ "$pct" -gt 60 ] && pct=60
-            fi
-            pct=$((pct + done_p * 40 / total_p))
-            [ "$pct" -gt 99 ] && pct=99
-            [ "$pct" -lt "$last" ] && pct=$last
-            last=$pct
+            if [ "$APT_TOTAL_B" -gt 0 ]; then pct=$((got * 60 / APT_TOTAL_B)); [ "$pct" -gt 60 ] && pct=60; fi
+            pct=$((pct + done_p * 40 / APT_TOTAL_P)); [ "$pct" -gt 99 ] && pct=99
+            [ "$pct" -lt "$last" ] && pct=$last; last=$pct
             elapsed=$(( $(date +%s) - start ))
-            if [ "$pct" -gt 3 ]; then
-                eta=$((elapsed * (100 - pct) / pct))
-                etas=$(fmt_eta "$eta")
-            else
-                etas="--"
-            fi
-            left=$(( (total_b - got) / 1048576 ))
-            [ "$left" -lt 0 ] && left=0
-            printf -v ptxt "$(t prog_fmt)" "$pct" "$((got / 1048576))" "$((total_b / 1048576))" \
-                "$left" "$done_p" "$total_p" "$etas"
+            if [ "$pct" -gt 3 ]; then eta=$((elapsed * (100 - pct) / pct)); etas=$(fmt_eta "$eta"); else etas="--"; fi
+            left=$(( (APT_TOTAL_B - got) / 1048576 )); [ "$left" -lt 0 ] && left=0
+            printf -v ptxt "$(t prog_fmt)" "$pct" "$((got / 1048576))" "$((APT_TOTAL_B / 1048576))" "$left" "$done_p" "$APT_TOTAL_P" "$etas"
             cur=$(grep -E '^(Unpacking|Setting up|Preparing to unpack) ' "$APTLOG" 2>/dev/null | tail -1 | cut -c1-68)
             [ -n "$cur" ] && ptxt="$ptxt"$'\n'"$cur"
             errline=$(grep -m1 -E '^(E: |dpkg: error)' "$APTLOG" 2>/dev/null | cut -c1-68)
@@ -487,25 +615,66 @@ apt_install() {
         done
         printf '100\n%s\n' "$(t prog_done)"
     ) | whiptail --title "$(t title)" --gauge "$label" 11 78 0
+    wait "$pid"; local st=$?
+    return "$st"
+}
 
-    wait "$pid"; status=$?
-    if [ "$status" -ne 0 ]; then
-        say "--- apt failed for: $* ---"
-        tail -n 30 "$APTLOG" >>"$LOG"
+# apt_install <label> <package...>
+# Repairs a half-configured dpkg state, installs, and retries once after a repair.
+apt_install() {
+    local label="$1"; shift
+    local st
+    say "== $label :: $*"
+    apt_repair
+    _apt_totals "$@"
+    if [ "$AUTO" = 1 ] || [ "$UI_ACTIVE" != 1 ]; then
+        _apt_gauge_whiptail "$label" "$@"; st=$?
+    else
+        _apt_gauge_ui "$label" "$@"; st=$?
     fi
-    return "$status"
+    if [ "$st" -ne 0 ]; then
+        say "--- apt failed for: $* (repairing and retrying) ---"
+        tail -n 20 "$APTLOG" >>"$LOG"
+        apt_repair
+        _apt_totals "$@"
+        if [ "$AUTO" = 1 ] || [ "$UI_ACTIVE" != 1 ]; then
+            in_target apt-get install -y "$@" >>"$APTLOG" 2>&1; st=$?
+        else
+            _apt_gauge_ui "$label ($(t ui_retry))" "$@"; st=$?
+        fi
+        [ "$st" -ne 0 ] && tail -n 30 "$APTLOG" >>"$LOG"
+    fi
+    return "$st"
 }
 
 # run_step <label> <command...>
 run_step() {
     local label="$1"; shift
     say "== $label"
-    infobox "$(t working "$label")"
-    if ! "$@" >>"$LOG" 2>&1; then
-        local tail_txt
-        tail_txt=$(tail -n 6 "$LOG")
-        die "$label" "$tail_txt"
+    if [ "$AUTO" = 1 ] || [ "$UI_ACTIVE" != 1 ]; then
+        infobox "$(t working "$label")"
+        if ! "$@" >>"$LOG" 2>&1; then
+            die "$label" "$(tail -n 6 "$LOG")"
+        fi
+        return 0
     fi
+    UI_TAIL="$LOG"
+    "$@" >>"$LOG" 2>&1 &
+    local pid=$! spin='|/-\' i=0 st
+    while kill -0 "$pid" 2>/dev/null; do
+        i=$(( (i + 1) % 4 ))
+        ui_draw "$label" -1 "${spin:$i:1}  $(t ui_running)" ""
+        sleep 1
+    done
+    wait "$pid"; st=$?
+    [ "$st" -eq 0 ] || die "$label" "$(tail -n 6 "$LOG")"
+}
+
+# run_step_try: like run_step but returns the status instead of dying.
+run_step_try() {
+    local label="$1"; shift
+    say "== $label (try)"
+    "$@" >>"$LOG" 2>&1
 }
 
 # ------------------------------------------------------------- configuration
@@ -610,11 +779,57 @@ config_language() {
     fi
 }
 
+# Classifies a whole disk: empty | windows | linux | unalloc | data
+disk_kind() {
+    local d="$1" esp nparts gb
+    if lsblk -lnpo FSTYPE "$d" 2>/dev/null | grep -qx 'ntfs'; then printf 'windows\n'; return; fi
+    esp=$(find_esp "$d")
+    if [ -n "$esp" ] && [ "$(esp_oses "$esp")" = "Windows" ]; then printf 'windows\n'; return; fi
+    nparts=$(lsblk -lnpo NAME "$d" 2>/dev/null | wc -l)
+    if [ "$nparts" -le 1 ]; then printf 'empty\n'; return; fi
+    if [ -n "$esp" ] && [ "$(esp_oses "$esp")" = "Linux" ]; then printf 'linux\n'; return; fi
+    gb=$(free_space_gb "$d")
+    if [ "$gb" -ge 20 ]; then printf 'unalloc\n'; else printf 'data\n'; fi
+}
+
+# Lists OSes found on disks other than the selected one.
+other_disks_os() {
+    local skip="$1" name size model k out=""
+    while read -r name size model; do
+        [ -n "$name" ] || continue
+        [ "$name" = "$skip" ] && continue
+        k=$(disk_kind "$name")
+        case "$k" in
+            windows|linux) out="${out:+$out, }$name ($(t "disk_kind_$k"))" ;;
+        esac
+    done <<< "$(list_disks)"
+    printf '%s\n' "$out"
+}
+
 config_disk() {
-    local mode disks choice size word
-    mode=$(pick "$(t disk_prompt "$TARGET")" \
-        "auto"   "$(t disk_auto)" \
-        "manual" "$(t disk_manual "$TARGET")") || return 0
+    local disks choice kind size mode word others name model
+    disks=$(list_disks)
+    [ -n "$disks" ] || { msgbox "$(t disk_none)"; return 0; }
+
+    local -a items=()
+    while read -r name size model; do
+        [ -n "$name" ] || continue
+        kind=$(disk_kind "$name")
+        items+=("$name" "$size  $model  [$(t "disk_kind_$kind")]")
+    done <<< "$disks"
+
+    choice=$(pick "$(t disk_select2)" "${items[@]}") || return 0
+    kind=$(disk_kind "$choice")
+    size=$(lsblk -dpno SIZE "$choice")
+
+    if [ "$kind" = "windows" ]; then
+        msgbox "$(t disk_windows_blocked "$choice")"
+        return 0
+    fi
+
+    mode=$(pick "$(t disk_mode2 "$choice" "$(t "disk_kind_$kind")")" \
+        "auto"   "$(t disk_auto2)" \
+        "manual" "$(t disk_manual2)") || return 0
 
     if [ "$mode" = "manual" ]; then
         EXISTING_ROOT=1
@@ -623,55 +838,41 @@ config_disk() {
         return 0
     fi
 
-    disks=$(list_disks)
-    [ -n "$disks" ] || { msgbox "$(t disk_none)"; return 0; }
+    if [ "$kind" = "empty" ]; then
+        msgbox "$(t disk_confirm "$choice" "$size" "$(lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT "$choice" | head -14)
 
-    local -a items=()
-    local os
-    while read -r name size model; do
-        os=$(disk_os "$name")
-        items+=("$name" "$size  $model${os:+  [$os]}")
-    done <<< "$disks"
-
-    choice=$(pick "$(t disk_select)" "${items[@]}") || return 0
-    size=$(lsblk -dpno SIZE "$choice")
-    os=$(disk_os "$choice")
-
-    mode=$(pick "$(t disk_mode "$choice")" \
-        "erase"     "$(t disk_mode_erase)" \
-        "alongside" "$(t disk_mode_alongside)") || return 0
-
-    if [ "$mode" = "alongside" ]; then
+$(t disk_detected "$(t "disk_kind_$kind")")")" || return 0
+        word=$(inputbox "$(t disk_erase "$choice")" "") || return 0
+        [ "$word" = "ERASE" ] || { msgbox "$(t disk_untouched)"; return 0; }
+        DISK="$choice"
+        INSTALL_MODE="erase"
+        EXISTING_ROOT=0
+    else
         local esp region gb
         esp=$(find_esp "$choice")
         region=$(free_region "$choice")
         gb=$(free_space_gb "$choice")
+        if [ -z "$region" ]; then
+            msgbox "$(t disk_protected "$choice")"
+            return 0
+        fi
         if [ -z "$esp" ] && [ "$UEFI" = 1 ]; then
             msgbox "$(t disk_alongside_noesp "$choice")"
             return 0
         fi
-        if [ -z "$region" ]; then
-            msgbox "$(t disk_alongside_nospace "$choice" "$gb")"
-            return 0
-        fi
-        msgbox "$(t disk_alongside_ok "$choice" "${esp:-$(t disk_os_none)}" "$gb" "${os:-$(t disk_os_none)}")" || return 0
+        msgbox "$(t disk_alongside_ok "$choice" "${esp:-$(t disk_os_none)}" "$gb" "$(t "disk_kind_$kind")")" || return 0
         DISK="$choice"
         INSTALL_MODE="alongside"
-        DUAL_BOOT=1
         EXISTING_ROOT=0
-        return 0
     fi
 
-    msgbox "$(t disk_confirm "$choice" "$size" "$(lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT "$choice" | head -14)
-
-$(t disk_detected "${os:-$(t disk_os_none)}")")" || return 0
-    word=$(inputbox "$(t disk_erase "$choice")" "") || return 0
-    [ "$word" = "ERASE" ] || { msgbox "$(t disk_untouched)"; return 0; }
-
-    DISK="$choice"
-    INSTALL_MODE="erase"
-    DUAL_BOOT=0
-    EXISTING_ROOT=0
+    others=$(other_disks_os "$DISK")
+    if [ "$INSTALL_MODE" = "alongside" ] || [ -n "$others" ]; then
+        DUAL_BOOT=1
+        [ -n "$others" ] && msgbox "$(t dual_detected "$others")"
+    else
+        DUAL_BOOT=0
+    fi
 }
 
 config_filesystem() {
@@ -954,10 +1155,10 @@ step_base_packages() {
     if [ -f "$TARGET/etc/apt/sources.list.d/penguix.list" ]; then
         apt_install "$(t lbl_penguix)" penguix-base-files penguix-desktop-settings \
             pengu-cli penguix-update penguix-welcome fastfetch plymouth ||
-            die "$(t lbl_penguix)" "$(tail -n 6 "$APTLOG")"
+            say "warning: Penguix packages could not be installed"
     else
         apt_install "$(t lbl_penguix)" fastfetch plymouth ||
-            die "$(t lbl_penguix)" "$(tail -n 6 "$APTLOG")"
+            say "warning: fastfetch/plymouth could not be installed"
     fi
 }
 
@@ -1193,15 +1394,22 @@ step_bootloader() {
         say "skipping bootloader: no disk selected"
         return 0
     fi
+
+    in_target sh -c 'touch /etc/default/grub; sed -i "s/^GRUB_DISABLE_OS_PROBER=.*/GRUB_DISABLE_OS_PROBER=false/" /etc/default/grub; grep -q "^GRUB_DISABLE_OS_PROBER" /etc/default/grub || echo "GRUB_DISABLE_OS_PROBER=false" >> /etc/default/grub' >>"$LOG" 2>&1 || true
+
     if [ "$UEFI" = 1 ]; then
-        run_step "$(t lbl_grub UEFI)" \
-            in_target grub-install --target=x86_64-efi --efi-directory=/boot/efi \
-            --bootloader-id=Penguix --recheck
+        if ! run_step_try "$(t lbl_grub UEFI)" in_target grub-install --target=x86_64-efi \
+                --efi-directory=/boot/efi --bootloader-id=Penguix --recheck; then
+            run_step "$(t lbl_grub UEFI)" in_target grub-install --target=x86_64-efi \
+                --efi-directory=/boot/efi --bootloader-id=Penguix --no-nvram --recheck
+        fi
     else
         run_step "$(t lbl_grub BIOS)" in_target grub-install "$DISK"
     fi
-    if [ "$DUAL_BOOT" = 1 ]; then
-        run_step "$(t lbl_dual)" in_target os-prober
+
+    if [ "$DUAL_BOOT" = 1 ] || [ -n "$(other_disks_os "$DISK")" ]; then
+        say "== os-prober"
+        in_target os-prober >>"$LOG" 2>&1 || true
     fi
     run_step "$(t lbl_grubcfg)" in_target update-grub
     if [ -x "$TARGET/usr/sbin/plymouth-set-default-theme" ]; then
@@ -1231,6 +1439,7 @@ do_install() {
     require_network
     say "disk=$DISK host=$HOSTNAME_P user=$USERNAME profile=$PROFILE lang=$LANG_CODE uefi=$UEFI"
 
+    ui_begin
     if [ "$EXISTING_ROOT" = 0 ]; then
         step_partition
     fi
@@ -1244,6 +1453,7 @@ do_install() {
     step_language_packs
     step_system_config
     step_bootloader
+    ui_end
     step_finish
 }
 

@@ -153,3 +153,12 @@ sabit deger yok. Indirme dugmesi nav'da `a.btn-nav` (sari kapsul) ve hero'da
   PENGUIX_ISO_URL / PENGUIX_ISO_MIRROR ile ezilebilir.
 - `.github/workflows/publish-iso.yml`: workflow_dispatch ile ISO'yu indirir,
   Release'e yukler ve gh-pages'i release linkiyle yeniden yayinlar.
+- Kurulumcu v1.7: tam ekran ilerleme ekrani (ui_draw) — bar + "X / Y MB" +
+  MB/sn + paket sayaci, 1 sn'de bir; alt panelde canli GUNLUK (apt ve adim
+  ciktilari). apt oncesi `dpkg --configure -a` + `apt-get -f install -y`
+  onarimi ve tek sefer yeniden deneme ("not fully installed" hatasini cozer).
+  Basarisizlik ekrani artik secenekli menu (log / kabuk / cik), OK takilmasi yok.
+- Disk secimi once: disk_kind() (empty|windows|linux|unalloc|data). Windows
+  diskleri korumali (secilemez). Bos disk = otomatik sil; dolu disk = bos alana
+  yanina kur. Sonra auto/manual. Diger disklerdeki OS'ler os-prober ile GRUB'a
+  eklenir (GRUB_DISABLE_OS_PROBER=false), o diskler bicimlendirilmez.
