@@ -175,3 +175,28 @@ sabit deger yok. Indirme dugmesi nav'da `a.btn-nav` (sari kapsul) ve hero'da
   (locale-gen, zram, plymouth, yazilim profili) uyari verip devam eder.
 - Oyun/flatpak/snapper/btrfs referanslari tux, penguix-update, welcome, motd,
   tasks ve docs'tan temizlendi; kernel/ agaci kaldirildi.
+
+## TEST (tam kurulum, 2026-12-13)
+- QEMU BIOS/GPT, 16 GB disk, `penguix.auto=1 penguix.disk=/dev/vda
+  penguix.profile=potato` ile **tam otomatik kurulum** basarili:
+  taban sistem -> cekirdek/GRUB -> LXQt (Patates) -> profil -> kullanici ->
+  swap/zram -> initramfs -> temizlik. Kurulum sonunda "installation complete".
+- Kurulan diskten GRUB acildi -> LightDM giris -> `penguix` kullanicisi ->
+  LXQt masaustu. TTY2'de `fastfetch` penguen logosuyla calisti
+  (OS: Penguix 1.0 (Tux), kernel 7.3.8+deb14-amd64).
+- Bu testte bulunan ve duzeltilen hatalar:
+  - `preload` forky'de yok; Patates listesinden cikarildi ve desktop
+    kurulumuna "olmayan paketi atla" filtresi eklendi.
+  - `mount_chroot` debootstrap'ten ONCE calisiyordu; `/mnt` dolu oldugu icin
+    mmdebstrap "E: /mnt is not empty" veriyordu. Artik once debootstrap, sonra
+    ESP + chroot bind mount.
+  - Taban sistem retry'i `umount -R /mnt` yapip tekrar mount etmiyordu; ikinci
+    deneme canli RAM diskine yaziyordu. Retry artik root'u yeniden baglar,
+    icerigi temizler ve ESP/bind'lari debootstrap sonrasina birakir.
+  - AUTO modda ag yoksa nmtui aciliyordu; artik AUTO'da nmcli ile DHCP denenir,
+    nmtui acilmaz.
+  - `installer-launch` kernel cmdline'dan `penguix.auto/disk/profile/user/
+    password/...` okur (otomatik kurulum).
+- Kalan kozmetik: LightDM greeter alt yazisi hala "Debian snapshot - Tux";
+  Penguix markasiyla degistirilecek.
+- Son ISO SHA256: aabbc17f0308bae843fecc784874d0e2005241c767c75c55bd095b9e55692ec5

@@ -2,6 +2,21 @@
 # Safety net: make sure the installer can run and never leave a blank tty.
 INSTALLER=/usr/bin/penguix-install
 
+# Optional unattended install via kernel command line:
+#   penguix.auto=1 penguix.disk=/dev/vda penguix.profile=potato
+for arg in $(cat /proc/cmdline 2>/dev/null); do
+    case "$arg" in
+        penguix.auto=1)       export PENGUIX_YES=1 ;;
+        penguix.disk=*)       export PENGUIX_DISK="${arg#*=}" ;;
+        penguix.profile=*)    export PENGUIX_PROFILE="${arg#*=}" ;;
+        penguix.user=*)       export PENGUIX_USER="${arg#*=}" ;;
+        penguix.password=*)   export PENGUIX_PASSWORD="${arg#*=}" ;;
+        penguix.hostname=*)   export PENGUIX_HOSTNAME="${arg#*=}" ;;
+        penguix.sysprofile=*) export PENGUIX_SYSPROFILE="${arg#*=}" ;;
+        penguix.locale=*)     export PENGUIX_LOCALE="${arg#*=}" ;;
+    esac
+done
+
 if [ ! -x "$INSTALLER" ]; then
     chmod 755 "$INSTALLER" 2>/dev/null
 fi

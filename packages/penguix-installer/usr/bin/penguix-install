@@ -765,9 +765,27 @@ check_network() {
 }
 
 require_network() {
-    local tries=0
+    local tries=0 dev
+    if [ "$AUTO" = 1 ]; then
+        dev=$(ip -o link show 2>/dev/null | awk -F': ' '$2!="lo" && $2!~/^(virbr|docker|veth)/{print $2; exit}')
+        if [ -n "$dev" ]; then
+            ip link set "$dev" up 2>/dev/null || true
+            if command -v nmcli >/dev/null 2>&1; then
+                nmcli networking on >/dev/null 2>&1 || true
+                nmcli device set "$dev" managed yes >/dev/null 2>&1 || true
+                nmcli connection add type ethernet ifname "$dev" con-name penguix-auto ipv4.method auto >/dev/null 2>&1 || true
+                nmcli connection up penguix-auto >/dev/null 2>&1 || true
+            fi
+        fi
+    fi
     while ! check_network; do
         tries=$((tries + 1))
+        if [ "$AUTO" = 1 ]; then
+            [ "$tries" -gt 12 ] && die "$(t net_required)"
+            say "network not ready (attempt $tries)"
+            sleep 5
+            continue
+        fi
         [ "$tries" -gt 3 ] && die "$(t net_required)"
         if command -v nmtui >/dev/null 2>&1 && yesno "$(t net_missing)\n\n$(t net_open)"; then
             nmtui || true
@@ -1001,7 +1019,7 @@ desktop_packages() {
             printf '%s\n' "task-lxqt-desktop" \
                 "lxqt-core pcmanfm-qt qterminal featherpad lximage-qt lightdm lightdm-gtk-greeter xorg" ;;
         potato)
-            printf '%s\n' "lxqt-core pcmanfm-qt qterminal featherpad lximage-qt mpv netsurf-gtk network-manager lightdm lightdm-gtk-greeter xorg zram-tools earlyoom preload htop" ;;
+            printf '%s\n' "lxqt-core pcmanfm-qt qterminal featherpad lximage-qt mpv netsurf-gtk network-manager lightdm lightdm-gtk-greeter xorg zram-tools earlyoom htop" ;;
         *)
             printf '%s\n' "task-xfce-desktop" \
                 "xfce4 xfce4-terminal lightdm lightdm-gtk-greeter xorg" ;;
@@ -1082,10 +1100,6 @@ step_partition() {
     else
         partition_erase
     fi
-    mkdir -p "$TARGET/boot/efi"
-    if [ -n "$ESP" ]; then
-        run_step "$(t lbl_mount /boot/efi)" mount "$ESP" "$TARGET/boot/efi"
-    fi
     check_space
 }
 
@@ -1152,8 +1166,18 @@ EOF
         fi
         [ "$st" -eq 0 ] && return 0
         say "base system attempt $attempt failed"
-        umount -R "$TARGET" >>"$LOG" 2>&1 || true
-        rm -rf "$TARGET"/* "$TARGET"/.[!.]* 2>/dev/null || true
+        umount -R "$TARGET/boot/efi" >>"$LOG" 2>&1 || true
+        local m
+        for m in run sys proc dev; do
+            umount -R "$TARGET/$m" >>"$LOG" 2>&1 || true
+        done
+        if ! mountpoint -q "$TARGET"; then
+            mount "$ROOTP" "$TARGET" >>"$LOG" 2>&1 || true
+        fi
+        find "$TARGET" -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null || true
+        if [ -n "$(ls -A "$TARGET" 2>/dev/null)" ]; then
+            say "warning: target is still not empty before retry"
+        fi
         sleep 5
     done
     die "$(t lbl_deboot)" "$(tail -n 8 "$LOG")"
@@ -1277,10 +1301,19 @@ step_extras() {
 }
 
 step_desktop() {
-    local set pkgset
+    local set pkgset p
     while read -r set; do
         [ -n "$set" ] || continue
-        if apt_install "$(t lbl_desktop "$PROFILE")" $set; then
+        pkgset=""
+        for p in $set; do
+            if in_target apt-cache show "$p" >/dev/null 2>&1; then
+                pkgset="$pkgset $p"
+            else
+                say "skipping unavailable package: $p"
+            fi
+        done
+        [ -n "$pkgset" ] || continue
+        if apt_install "$(t lbl_desktop "$PROFILE")" $pkgset; then
             in_target apt-get clean >>"$LOG" 2>&1 || true
             return 0
         fi
@@ -1490,8 +1523,12 @@ do_install() {
     if [ "$EXISTING_ROOT" = 0 ]; then
         step_partition
     fi
-    mount_chroot
     step_debootstrap
+    if [ -n "$ESP" ]; then
+        mkdir -p "$TARGET/boot/efi"
+        run_step "$(t lbl_mount /boot/efi)" mount "$ESP" "$TARGET/boot/efi"
+    fi
+    mount_chroot
     step_sources
     step_base_packages
     step_desktop
