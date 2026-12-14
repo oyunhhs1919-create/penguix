@@ -1,6 +1,0 @@
-Task: penguix-desktop-enlightenment
-Section: user
-Description: Enlightenment
- Enlightenment desktop and terminology terminal.
-Packages: enlightenment terminology
-Relevance: 10

@@ -1,6 +1,0 @@
-Task: penguix-desktop-gnome
-Section: user
-Description: GNOME (Penguix default)
- Full GNOME desktop with GDM, Tweaks and the Penguix theme.
-Packages: task-desktop gnome gnome-tweaks gnome-shell-extension-manager
-Relevance: 10

@@ -41,7 +41,6 @@ declare -A ALIAS=(
   [google-chrome]=chromium
   [firefox]=firefox-esr
   [telegram]=telegram-desktop
-  [steam]=steam-installer
   [postgres]=postgresql
   [postgresql-server]=postgresql
   [mysql]=mariadb-server
@@ -87,17 +86,12 @@ SYSTEM
 PENGUIX
   tux doctor                 system health check
   tux driver                 GPU / firmware driver manager
-  tux gaming-setup           install gaming packages
-  tux profile <name>         minimal|standard|developer|gamer|show
-  tux power <name>           sched-ext: powersave|balanced|gaming|show
-  tux snapshot <cmd>         list|create [desc]|delete <id>|restore <id>
-  tux rollback <cmd>         snapper: list|create|restore <id>
-  tux kernel <cmd>           lts|edge|list
-  tux flatpak-setup          add the Flathub repository
+  tux profile <name>         minimal|standard|developer|show
+  tux power <name>           sched-ext: powersave|balanced|show
 
 EXAMPLES
   sudo tux install fastfetch
-  sudo tux install steam mangohud
+  sudo tux install fastfetch
   tux search video editor
   sudo tux update
 EOF
@@ -250,10 +244,6 @@ cmd_update() {
   need_root update
   apt-get update || exit 1
   apt-get full-upgrade || exit 1
-  if command -v flatpak >/dev/null 2>&1; then
-    info "updating flatpaks"
-    flatpak update -y || true
-  fi
   ok "system is up to date"
 }
 
@@ -292,16 +282,6 @@ cmd_driver() {
   ok "driver step finished"
 }
 
-cmd_gaming() {
-  need_root gaming-setup
-  info "installing gaming packages"
-  apt-get install -y --no-install-recommends \
-    steam-installer lutris mangohud gamemode gamescope \
-    wine winetricks vulkan-tools mesa-vulkan-drivers \
-    libgl1-mesa-dri
-  ok "gaming-setup finished. For Proton: Steam > Compatibility > Proton"
-}
-
 profile_packages() {
   local f="$PROFILE_DIR/$1.list"
   [ -f "$f" ] || return 1
@@ -311,7 +291,7 @@ profile_packages() {
 cmd_profile() {
   local p="${1:-show}"
   case "$p" in
-    powersave|balanced|gaming) cmd_power "$@" ;;
+    powersave|balanced) cmd_power "$@" ;;
     show)
       local cur
       cur=$(cat "$PROFILE_FILE" 2>/dev/null || echo "not set")
@@ -347,45 +327,15 @@ cmd_power() {
   case "$p" in
     powersave) echo 'SCX_ARGS="--powersave"' > "$CONF_DIR/sched.conf" ;;
     balanced)  echo 'SCX_ARGS="--autopilot"'  > "$CONF_DIR/sched.conf" ;;
-    gaming)    echo 'SCX_ARGS="--performance"' > "$CONF_DIR/sched.conf" ;;
     show)
       say "active power profile: $(cat "$CONF_DIR/sched.conf" 2>/dev/null || echo 'not set')"
       systemctl status penguix-sched --no-pager 2>/dev/null | head -5 || true
       return 0 ;;
-    *) err "unknown power profile: $p (powersave|balanced|gaming)"; exit 1 ;;
+    *) err "unknown power profile: $p (powersave|balanced)"; exit 1 ;;
   esac
   systemctl daemon-reload 2>/dev/null || true
   systemctl try-restart penguix-sched 2>/dev/null || true
   ok "power profile: $p"
-}
-
-cmd_rollback() {
-  need_root rollback "$@"
-  command -v snapper >/dev/null 2>&1 || { err "snapper is not installed"; exit 1; }
-  case "${1:-list}" in
-    list)    snapper -c root list ;;
-    create)  snapper -c root create --description "${2:-manual}" ;;
-    restore) [ -n "${2:-}" ] || { err "snapshot id required"; exit 1; }
-             snapper -c root undochange "${2}..0" ;;
-    *) err "usage: tux rollback list|create|restore <id>"; exit 1 ;;
-  esac
-}
-
-cmd_kernel() {
-  need_root kernel "$@"
-  case "${1:-list}" in
-    list)  apt-cache search '^linux-image-penguix' ;;
-    lts)   apt-get install -y linux-image-penguix-lts ;;
-    edge)  apt-get install -y linux-image-penguix-edge ;;
-    *) err "usage: tux kernel lts|edge|list"; exit 1 ;;
-  esac
-}
-
-cmd_flatpak_setup() {
-  need_root flatpak-setup
-  command -v flatpak >/dev/null 2>&1 || apt-get install -y flatpak
-  flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-  ok "Flathub repository added"
 }
 
 cmd_doctor() {
@@ -492,28 +442,6 @@ cmd_doctor() {
   [ "$failc" -eq 0 ]
 }
 
-cmd_snapshot() {
-  need_root snapshot "$@"
-  command -v snapper >/dev/null 2>&1 || {
-    err "snapper is not installed (snapshots need a btrfs root)"
-    say "    install with: sudo tux install snapper"
-    exit 1
-  }
-  [ "$(findmnt -no FSTYPE / 2>/dev/null)" = "btrfs" ] || {
-    err "root filesystem is not btrfs; snapshots are unavailable"
-    exit 1
-  }
-  case "${1:-list}" in
-    list)    snapper -c root list ;;
-    create)  snapper -c root create --description "${2:-manual}" --userdata important=yes ;;
-    delete)  [ -n "${2:-}" ] || { err "snapshot id required"; exit 1; }
-             snapper -c root delete "$2" ;;
-    restore) [ -n "${2:-}" ] || { err "snapshot id required"; exit 1; }
-             snapper -c root undochange "$2..0" ;;
-    *) err "usage: tux snapshot list|create [desc]|delete <id>|restore <id>"; exit 1 ;;
-  esac
-}
-
 cmd_clean() {
   need_root clean
   apt-get autoremove -y
@@ -538,14 +466,9 @@ main() {
     upgrade)          cmd_upgrade ;;
     info)             cmd_info ;;
     driver)           cmd_driver ;;
-    gaming-setup)     cmd_gaming ;;
     profile)          cmd_profile "$@" ;;
     power)            cmd_power "$@" ;;
     doctor|check)     cmd_doctor ;;
-    snapshot|snap)    cmd_snapshot "$@" ;;
-    rollback)         cmd_rollback "$@" ;;
-    kernel)           cmd_kernel "$@" ;;
-    flatpak-setup)    cmd_flatpak_setup ;;
     clean)            cmd_clean ;;
     version)          say "tux $VERSION (pengu-cli)" ;;
     *) err "unknown command: $sub"; usage; exit 1 ;;

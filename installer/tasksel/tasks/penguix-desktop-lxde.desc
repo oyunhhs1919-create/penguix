@@ -1,6 +1,0 @@
-Task: penguix-desktop-lxde
-Section: user
-Description: LXDE
- Very light GTK2 desktop for old hardware.
-Packages: lxde lightdm
-Relevance: 10

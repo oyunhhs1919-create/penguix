@@ -27,8 +27,6 @@ def actions():
     return [
         ("Update system", "penguix-update"),
         ("Driver manager", "sudo tux driver"),
-        ("Set up Flathub", "sudo tux flatpak-setup"),
-        ("Gaming setup", "sudo tux gaming-setup"),
         ("Documentation", "xdg-open /usr/share/doc/penguix/README.md || true"),
         ("System information", "fastfetch"),
     ]
@@ -92,6 +90,8 @@ def tui_main():
 
 def main():
     marker = os.path.expanduser("~/.config/penguix/welcomed")
+    if os.path.exists(marker) and not os.environ.get("PENGUIX_WELCOME_FORCE"):
+        return 0
     os.makedirs(os.path.dirname(marker), exist_ok=True)
     open(marker, "w").close()
     if os.environ.get("PENGUIX_WELCOME_TUI"):

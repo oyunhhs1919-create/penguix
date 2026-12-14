@@ -28,9 +28,7 @@ run_step() {
   if "$@" >"$log" 2>&1; then
     whiptail --title "$TITLE" --msgbox "$label tamamlandi." 10 60
   else
-    whiptail --title "$TITLE" --scrolltext --textbox "$log" 22 78 \
-      --msgbox "" 0 0 2>/dev/null || \
-      whiptail --title "$TITLE (hata)" --scrolltext --textbox "$log" 22 78
+    whiptail --title "$TITLE (hata)" --scrolltext --textbox "$log" 22 78
   fi
   rm -f "$log"
 }
@@ -39,61 +37,25 @@ apt_update() {
   apt-get update && apt-get full-upgrade -y
 }
 
-flatpak_update() {
-  command -v flatpak >/dev/null 2>&1 || { echo "flatpak kurulu degil"; return 1; }
-  flatpak update -y
-}
-
-kernel_edge() {
-  apt-get install -y linux-image-penguix-edge
-}
-
-kernel_lts() {
-  apt-get install -y linux-image-penguix-lts
-}
-
 cleanup() {
   apt-get autoremove -y
   apt-get clean
-  if command -v flatpak >/dev/null 2>&1; then
-    flatpak uninstall --unused -y || true
-  fi
-}
-
-rollback_menu() {
-  if ! command -v snapper >/dev/null 2>&1; then
-    whiptail --title "$TITLE" --msgbox "snapper is not installed." 9 50
-    return
-  fi
-  local list id
-  list=$(snapper -c root list --columns number,date,description 2>/dev/null)
-  id=$(whiptail --title "Rollback" --inputbox "Snapshot number:\n\n$list" 22 78 3>&1 1>&2 2>&3) || return
-  [ -n "$id" ] || return
-  snapper -c root undochange "${id}..0"
-  whiptail --title "$TITLE" --msgbox "Snapshot $id restored. Reboot to finish." 9 60
 }
 
 need_root "$@"
 
 while true; do
-  choice=$(whiptail --title "$TITLE" --menu "What do you want to do?" 20 66 10 \
+  choice=$(whiptail --title "$TITLE" --menu "What do you want to do?" 18 66 8 \
     "1" "Update system (apt)" \
-    "2" "Update Flatpak applications" \
-    "3" "Driver manager" \
-    "4" "Install LTS kernel" \
-    "5" "Install edge kernel (mainline)" \
-    "6" "System cleanup" \
-    "7" "Restore a snapshot (rollback)" \
+    "2" "Driver manager" \
+    "3" "System cleanup" \
     "0" "Exit" 3>&1 1>&2 2>&3) || exit 0
 
   case "$choice" in
     1) run_step "System update" apt_update ;;
-    2) run_step "Flatpak update" flatpak_update ;;
-    3) command -v pengu >/dev/null 2>&1 && pengu driver || whiptail --title "$TITLE" --msgbox "pengu is not installed." 9 50 ;;
-    4) run_step "Installing LTS kernel" kernel_lts ;;
-    5) run_step "Installing edge kernel" kernel_edge ;;
-    6) run_step "Cleanup" cleanup ;;
-    7) rollback_menu ;;
+    2) if command -v tux >/dev/null 2>&1; then tux driver; else \
+         whiptail --title "$TITLE" --msgbox "tux is not installed." 9 50; fi ;;
+    3) run_step "Cleanup" cleanup ;;
     0) exit 0 ;;
   esac
 done

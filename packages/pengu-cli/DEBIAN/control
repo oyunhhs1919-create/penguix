@@ -1,13 +1,12 @@
 Package: pengu-cli
-Version: 1.3
+Version: 1.4
 Architecture: all
 Maintainer: Penguix <root@penguix.local>
 Section: admin
 Priority: optional
 Depends: apt, fastfetch
-Recommends: flatpak, btrfs-progs, snapper
 Description: Penguix command line helper (tux)
- The tux command wraps apt, flatpak, driver setup, gaming setup,
- sched-ext profiles and Btrfs snapshots behind short subcommands.
+ The tux command wraps apt, driver setup and sched-ext profiles
+ behind short subcommands.
  .
  sudo tux install <paket>  paket kurar, Debian ve Penguix depolarini kullanir.

@@ -1,18 +1,12 @@
-label live-@FLAVOUR@
-        menu label ^Penguix 1.0 live (@FLAVOUR@)
+label penguix-install
+        menu label ^Install Penguix
         menu default
         linux @LINUX@
         initrd @INITRD@
-        append @APPEND_LIVE@
-
-label live-@FLAVOUR@-failsafe
-        menu label Penguix 1.0 live (@FLAVOUR@ fail-safe mode)
-        linux @LINUX@
-        initrd @INITRD@
-        append @APPEND_LIVE_FAILSAFE@
-
-label penguix-install
-        menu label ^Install Penguix (guided)
-        linux @LINUX@
-        initrd @INITRD@
         append @APPEND_LIVE@ penguix.installer=1
+
+label penguix-rescue
+        menu label ^Rescue shell
+        linux @LINUX@
+        initrd @INITRD@
+        append @APPEND_LIVE@ single

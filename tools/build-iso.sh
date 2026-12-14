@@ -75,7 +75,6 @@ cat > /etc/motd <<'MOTD'
 
   * Update system     : sudo penguix-update
   * Install packages  : sudo tux install <package>
-  * Gaming setup      : sudo tux gaming-setup
   * Driver manager    : sudo tux driver
   * System info       : fastfetch
 
@@ -156,15 +155,13 @@ penguix-update
 penguix-installer
 pengu-cli
 debootstrap
+mmdebstrap
 parted
 dosfstools
 e2fsprogs
-btrfs-progs
 gdisk
 whiptail
 network-manager
-snapper
-zram-tools
 firmware-iwlwifi
 firmware-realtek
 lshw

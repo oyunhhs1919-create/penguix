@@ -1,6 +1,0 @@
-Task: penguix-desktop-budgie
-Section: user
-Description: Budgie
- Modern desktop built on GNOME technologies.
-Packages: budgie-desktop lightdm
-Relevance: 10

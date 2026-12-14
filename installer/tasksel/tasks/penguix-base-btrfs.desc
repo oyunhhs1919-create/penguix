@@ -1,6 +1,0 @@
-Task: penguix-base-btrfs
-Section: user
-Description: Btrfs snapshots
- Btrfs tools, snapper and grub-btrfs for boot-time rollback.
-Packages: btrfs-progs snapper grub-btrfs inotify-tools
-Relevance: 10

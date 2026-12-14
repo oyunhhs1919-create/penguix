@@ -1,6 +1,0 @@
-Task: penguix-desktop-minimal
-Section: user
-Description: Minimal (Openbox)
- Openbox with tint2 panel. No full desktop environment.
-Packages: openbox obconf tint2 xterm lightdm lightdm-gtk-greeter
-Relevance: 10

@@ -3,7 +3,7 @@
 set -uo pipefail
 
 APP="Penguix Installer"
-VERSION="1.7"
+VERSION="1.8"
 TARGET="${PENGUIX_TARGET:-/mnt}"
 LOG="${PENGUIX_LOG:-/var/log/penguix-install.log}"
 if ! : 2>/dev/null >>"$LOG"; then LOG=/tmp/penguix-install.log; fi
@@ -30,6 +30,7 @@ LOCALE="en_US.UTF-8"
 LANG_CODE="${PENGUIX_LANG:-en}"
 SWAP_SIZE="2G"
 FILESYSTEM="ext4"
+DISK_LABEL="gpt"
 SYS_PROFILE="minimal"
 EXTRAS="codecs firewall trim"
 UEFI=0
@@ -114,22 +115,15 @@ _en() {
     fs_prompt)        printf 'Root filesystem' ;;
     fs_ext4)          printf 'ext4 (safe, simple, recommended)' ;;
     fs_btrfs)         printf 'btrfs (snapshots, compression)' ;;
-    desk_prompt)      printf 'Desktop environment\n\nXFCE is the lightest. GNOME and KDE Plasma need more memory.' ;;
-    desk_xfce)        printf 'XFCE (light, recommended)' ;;
-    desk_gnome)       printf 'GNOME' ;;
-    desk_kde)         printf 'KDE Plasma' ;;
-    desk_cinnamon)    printf 'Cinnamon' ;;
-    desk_mate)        printf 'MATE' ;;
-    desk_lxqt)        printf 'LXQt' ;;
-    desk_budgie)      printf 'Budgie' ;;
-    desk_cosmic)      printf 'COSMIC (System76)' ;;
-    desk_hyprland)    printf 'Hyprland (Wayland tiling)' ;;
-    desk_i3)          printf 'i3 (X11 tiling)' ;;
+    fs_only_ext4)     printf 'The root filesystem is ext4.' ;;
+    desk_prompt)      printf 'Desktop profile\n\nChoose how heavy the system should be.' ;;
+    desk_xfce)        printf 'Standard - XFCE (recommended)' ;;
+    desk_lxqt)        printf 'Light - LXQt' ;;
+    desk_potato)      printf 'Potato - 1 GB RAM (LXQt + NetSurf)' ;;
     prof_prompt)      printf 'Software profile\n\nExtra packages installed after the desktop.' ;;
     prof_minimal)     printf 'Minimal: base tools only' ;;
     prof_standard)    printf 'Standard: browser, media player, office' ;;
     prof_developer)   printf 'Developer: git, python, gcc, docker' ;;
-    prof_gamer)       printf 'Gamer: steam, lutris, mangohud, wine' ;;
     swap_prompt)      printf 'Swap' ;;
     swap_2g)          printf '2 GiB swap file (recommended)' ;;
     swap_4g)          printf '4 GiB swap file' ;;
@@ -179,6 +173,10 @@ _en() {
     disk_mode2)       printf 'Disk %s (%s)\n\nHow should Penguix be installed?' "$1" "$2" ;;
     disk_auto2)       printf 'Automatic: empty disk = erase it; other disk = use free space' ;;
     disk_manual2)     printf 'Manual: use a root filesystem that is already mounted' ;;
+    label_prompt)     printf 'Partition table\n\nGPT works on most PCs. MBR is for very old BIOS machines.' ;;
+    label_gpt)        printf 'GPT (recommended)' ;;
+    label_mbr)        printf 'MBR / msdos (old BIOS PCs)' ;;
+    lbl_bios_grub)    printf 'Creating the BIOS boot partition' ;;
     disk_windows_blocked) printf 'Disk %s has Windows on it.\n\nThis disk is protected and will not be changed.\nChoose an empty disk instead.' "$1" ;;
     disk_protected)   printf 'Disk %s has data but no free space for Penguix.\n\nChoose an empty disk.' "$1" ;;
     dual_detected)    printf 'Other systems found: %s\n\nGRUB will add them to the boot menu. Their disks are not modified.' "$1" ;;
@@ -282,22 +280,15 @@ _tr() {
     fs_prompt)        printf 'Kok dosya sistemi' ;;
     fs_ext4)          printf 'ext4 (guvenli, basit, onerilen)' ;;
     fs_btrfs)         printf 'btrfs (anlik goruntu, sikistirma)' ;;
-    desk_prompt)      printf 'Masaustu ortami\n\nXFCE en hafifi. GNOME ve KDE Plasma daha fazla bellek ister.' ;;
-    desk_xfce)        printf 'XFCE (hafif, onerilen)' ;;
-    desk_gnome)       printf 'GNOME' ;;
-    desk_kde)         printf 'KDE Plasma' ;;
-    desk_cinnamon)    printf 'Cinnamon' ;;
-    desk_mate)        printf 'MATE' ;;
-    desk_lxqt)        printf 'LXQt' ;;
-    desk_budgie)      printf 'Budgie' ;;
-    desk_cosmic)      printf 'COSMIC (System76)' ;;
-    desk_hyprland)    printf 'Hyprland (Wayland dongulu)' ;;
-    desk_i3)          printf 'i3 (X11 dongulu)' ;;
+    fs_only_ext4)     printf 'Kok dosya sistemi ext4.' ;;
+    desk_prompt)      printf 'Masaustu profili\n\nSistemin ne kadar hafif olacagini sec.' ;;
+    desk_xfce)        printf 'Standart - XFCE (onerilen)' ;;
+    desk_lxqt)        printf 'Hafif - LXQt' ;;
+    desk_potato)      printf 'Patates - 1 GB RAM (LXQt + NetSurf)' ;;
     prof_prompt)      printf 'Yazilim profili\n\nMasaustunden sonra kurulacak ek paketler.' ;;
     prof_minimal)     printf 'Minimal: sadece temel araclar' ;;
     prof_standard)    printf 'Standart: tarayici, medya oynatici, ofis' ;;
     prof_developer)   printf 'Gelistirici: git, python, gcc, docker' ;;
-    prof_gamer)       printf 'Oyuncu: steam, lutris, mangohud, wine' ;;
     swap_prompt)      printf 'Takas alani' ;;
     swap_2g)          printf '2 GiB takas dosyasi (onerilen)' ;;
     swap_4g)          printf '4 GiB takas dosyasi' ;;
@@ -347,6 +338,10 @@ _tr() {
     disk_mode2)       printf 'Disk %s (%s)\n\nPenguix nasil kurulsun?' "$1" "$2" ;;
     disk_auto2)       printf 'Otomatik: bos disk = sil; diger disk = bos alana kur' ;;
     disk_manual2)     printf 'Elle: zaten bagli olan kok dosya sistemini kullan' ;;
+    label_prompt)     printf 'Bolum tablosu\n\nGPT cogu PC icin uygundur. MBR cok eski BIOS makineler icindir.' ;;
+    label_gpt)        printf 'GPT (onerilen)' ;;
+    label_mbr)        printf 'MBR / msdos (eski BIOS PC)' ;;
+    lbl_bios_grub)    printf 'BIOS acilis bolumu olusturuluyor' ;;
     disk_windows_blocked) printf '%s diskinde Windows var.\n\nBu disk korumalidir ve degistirilmez.\nBos bir disk sec.' "$1" ;;
     disk_protected)   printf '%s diskinde veri var ama Penguix icin bos alan yok.\n\nBos bir disk sec.' "$1" ;;
     dual_detected)    printf 'Baska sistemler bulundu: %s\n\nGRUB bunlari acilis menusune ekler. O diskler degistirilmez.' "$1" ;;
@@ -545,6 +540,10 @@ apt_repair() {
     in_target apt-get -f install -y >>"$APTLOG" 2>&1 || true
 }
 
+apt_needs_repair() {
+    [ -n "$(in_target dpkg --audit 2>/dev/null)" ]
+}
+
 _apt_totals() {
     APT_TOTAL_B=$(apt_total_bytes "$@")
     APT_TOTAL_P=$(apt_total_pkgs "$@")
@@ -625,7 +624,7 @@ apt_install() {
     local label="$1"; shift
     local st
     say "== $label :: $*"
-    apt_repair
+    if apt_needs_repair; then apt_repair; fi
     _apt_totals "$@"
     if [ "$AUTO" = 1 ] || [ "$UI_ACTIVE" != 1 ]; then
         _apt_gauge_whiptail "$label" "$@"; st=$?
@@ -866,6 +865,12 @@ $(t disk_detected "$(t "disk_kind_$kind")")")" || return 0
         EXISTING_ROOT=0
     fi
 
+    if [ "$UEFI" = 0 ] && [ "$EXISTING_ROOT" = 0 ]; then
+        DISK_LABEL=$(pick "$(t label_prompt)" "gpt" "$(t label_gpt)" "mbr" "$(t label_mbr)") || return 0
+    else
+        DISK_LABEL="gpt"
+    fi
+
     others=$(other_disks_os "$DISK")
     if [ "$INSTALL_MODE" = "alongside" ] || [ -n "$others" ]; then
         DUAL_BOOT=1
@@ -876,11 +881,8 @@ $(t disk_detected "$(t "disk_kind_$kind")")")" || return 0
 }
 
 config_filesystem() {
-    local choice
-    choice=$(pick "$(t fs_prompt)" \
-        "ext4"  "$(t fs_ext4)" \
-        "btrfs" "$(t fs_btrfs)") || return 0
-    FILESYSTEM="$choice"
+    FILESYSTEM="ext4"
+    msgbox "$(t fs_only_ext4)"
 }
 
 config_sysprofile() {
@@ -888,8 +890,7 @@ config_sysprofile() {
     choice=$(pick "$(t prof_prompt)" \
         "minimal"   "$(t prof_minimal)" \
         "standard"  "$(t prof_standard)" \
-        "developer" "$(t prof_developer)" \
-        "gamer"     "$(t prof_gamer)") || return 0
+        "developer" "$(t prof_developer)") || return 0
     SYS_PROFILE="$choice"
 }
 
@@ -928,17 +929,11 @@ config_user() {
 config_profile() {
     local choice
     choice=$(pick "$(t desk_prompt)" \
-        "xfce"     "$(t desk_xfce)" \
-        "gnome"    "$(t desk_gnome)" \
-        "kde"      "$(t desk_kde)" \
-        "cinnamon" "$(t desk_cinnamon)" \
-        "mate"     "$(t desk_mate)" \
-        "lxqt"     "$(t desk_lxqt)" \
-        "budgie"   "$(t desk_budgie)" \
-        "cosmic"   "$(t desk_cosmic)" \
-        "hyprland" "$(t desk_hyprland)" \
-        "i3"       "$(t desk_i3)") || return 0
+        "xfce"   "$(t desk_xfce)" \
+        "lxqt"   "$(t desk_lxqt)" \
+        "potato" "$(t desk_potato)") || return 0
     PROFILE="$choice"
+    [ "$PROFILE" = "potato" ] && SYS_PROFILE="minimal"
 }
 
 config_swap() {
@@ -985,65 +980,60 @@ config_locale() {
 # Package sets per desktop, from richest to smallest fallback.
 desktop_packages() {
     case "$1" in
-        gnome)
-            printf '%s\n' "task-gnome-desktop" "gnome-shell gnome-session gdm3 gnome-terminal xorg" ;;
-        kde)
-            printf '%s\n' "task-kde-desktop" "kde-plasma-desktop sddm xorg" ;;
-        cinnamon)
-            printf '%s\n' "task-cinnamon-desktop" "cinnamon lightdm lightdm-gtk-greeter xorg" ;;
-        mate)
-            printf '%s\n' "task-mate-desktop" "mate-desktop-environment lightdm xorg" ;;
         lxqt)
-            printf '%s\n' "task-lxqt-desktop" "lxqt sddm xorg" ;;
-        budgie)
-            printf '%s\n' "task-budgie-desktop" "budgie-desktop lightdm xorg" ;;
-        cosmic)
-            printf '%s\n' "cosmic-session cosmic-comp xorg-xwayland" "task-gnome-desktop" ;;
-        hyprland)
-            printf '%s\n' "hyprland kitty waybar xorg-xwayland" "sway foot waybar xorg-xwayland" ;;
-        i3)
-            printf '%s\n' "i3 i3status dmenu xterm lightdm lightdm-gtk-greeter xorg" "task-xfce-desktop" ;;
+            printf '%s\n' "task-lxqt-desktop" \
+                "lxqt-core pcmanfm-qt qterminal featherpad lximage-qt lightdm lightdm-gtk-greeter xorg" ;;
+        potato)
+            printf '%s\n' "lxqt-core pcmanfm-qt qterminal featherpad lximage-qt mpv netsurf-gtk network-manager lightdm lightdm-gtk-greeter xorg zram-tools earlyoom preload htop" ;;
         *)
-            printf '%s\n' "task-xfce-desktop" "xfce4 xfce4-terminal lightdm lightdm-gtk-greeter xorg" ;;
+            printf '%s\n' "task-xfce-desktop" \
+                "xfce4 xfce4-terminal lightdm lightdm-gtk-greeter xorg" ;;
     esac
 }
 
 # --------------------------------------------------------------------- install
 
 format_root() {
-    if [ "$FILESYSTEM" = "btrfs" ]; then
-        run_step "$(t lbl_root "$ROOTP" btrfs)" mkfs.btrfs -f -L PENGUIX "$ROOTP"
-        mkdir -p "$TARGET"
-        run_step "$(t lbl_mount "$TARGET")" mount "$ROOTP" "$TARGET"
-        run_step "$(t lbl_subvol)" btrfs subvolume create "$TARGET/@" "$TARGET/@home"
-        umount "$TARGET" >>"$LOG" 2>&1 || true
-        run_step "$(t lbl_subvol_mount @)" mount -o "subvol=@,compress=zstd:1,noatime" "$ROOTP" "$TARGET"
-        mkdir -p "$TARGET/home"
-        run_step "$(t lbl_subvol_mount @home)" mount -o "subvol=@home,compress=zstd:1,noatime" "$ROOTP" "$TARGET/home"
-    else
-        run_step "$(t lbl_root "$ROOTP" ext4)" mkfs.ext4 -F -L PENGUIX "$ROOTP"
-        run_step "$(t lbl_mount "$TARGET")" mount "$ROOTP" "$TARGET"
-    fi
+    run_step "$(t lbl_root "$ROOTP" ext4)" mkfs.ext4 -F -L PENGUIX "$ROOTP"
+    run_step "$(t lbl_mount "$TARGET")" mount "$ROOTP" "$TARGET"
 }
 
 partition_erase() {
-    ESP=$(partition_device "$DISK" 1)
-    ROOTP=$(partition_device "$DISK" 2)
-
     wipefs -a "$DISK" >>"$LOG" 2>&1 || true
-    parted -s "$DISK" mklabel gpt >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot write partition table"
-    parted -s "$DISK" mkpart ESP fat32 1MiB 513MiB >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot create ESP"
-    parted -s "$DISK" set 1 esp on >>"$LOG" 2>&1 || true
-    parted -s "$DISK" mkpart root 513MiB 100% >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot create root"
+
+    if [ "$UEFI" = 1 ]; then
+        ESP=$(partition_device "$DISK" 1)
+        ROOTP=$(partition_device "$DISK" 2)
+        parted -s "$DISK" mklabel gpt >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot write partition table"
+        parted -s "$DISK" mkpart ESP fat32 1MiB 513MiB >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot create ESP"
+        parted -s "$DISK" set 1 esp on >>"$LOG" 2>&1 || true
+        parted -s "$DISK" mkpart root 513MiB 100% >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot create root"
+        partprobe "$DISK" >>"$LOG" 2>&1 || true
+        udevadm settle >>"$LOG" 2>&1 || true
+        run_step "$(t lbl_esp "$ESP")" mkfs.fat -F32 -n PENGUIX_ESP "$ESP"
+        format_root
+        return 0
+    fi
+
+    ESP=""
+    if [ "$DISK_LABEL" = "mbr" ]; then
+        parted -s "$DISK" mklabel msdos >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot write partition table"
+        parted -s "$DISK" mkpart primary ext4 1MiB 100% >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot create root"
+        ROOTP=$(partition_device "$DISK" 1)
+    else
+        parted -s "$DISK" mklabel gpt >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot write partition table"
+        run_step "$(t lbl_bios_grub)" parted -s "$DISK" mkpart bios_grub 1MiB 2MiB
+        parted -s "$DISK" set 1 bios_grub on >>"$LOG" 2>&1 || true
+        parted -s "$DISK" mkpart root ext4 2MiB 100% >>"$LOG" 2>&1 || die "$(t lbl_partition "$DISK")" "cannot create root"
+        ROOTP=$(partition_device "$DISK" 2)
+    fi
     partprobe "$DISK" >>"$LOG" 2>&1 || true
     udevadm settle >>"$LOG" 2>&1 || true
-
-    run_step "$(t lbl_esp "$ESP")" mkfs.fat -F32 -n PENGUIX_ESP "$ESP"
     format_root
 }
 
 partition_alongside() {
-    local region start end num
+    local region start end num rootstart bnum
     ESP=$(find_esp "$DISK")
     [ -n "$ESP" ] || [ "$UEFI" = 0 ] || die "$(t disk_alongside_noesp "$DISK")" "no EFI system partition on $DISK"
     region=$(free_region "$DISK")
@@ -1051,7 +1041,14 @@ partition_alongside() {
 
     start=${region% *}
     end=${region#* }
-    parted -s "$DISK" mkpart penguix ext4 "${start}MiB" "${end}MiB" >>"$LOG" 2>&1 ||
+    rootstart=$start
+    if [ "$UEFI" = 0 ] && [ "$DISK_LABEL" != "mbr" ]; then
+        parted -s "$DISK" mkpart bios_grub "${start}MiB" "$((start + 1))MiB" >>"$LOG" 2>&1 || true
+        bnum=$(parted -m -s "$DISK" print 2>/dev/null | awk -F: 'NF>5 { n=$1 } END { print n }')
+        [ -n "$bnum" ] && parted -s "$DISK" set "$bnum" bios_grub on >>"$LOG" 2>&1 || true
+        rootstart=$((start + 1))
+    fi
+    parted -s "$DISK" mkpart penguix ext4 "${rootstart}MiB" "${end}MiB" >>"$LOG" 2>&1 ||
         die "$(t lbl_partition "$DISK")" "cannot create the root partition"
     partprobe "$DISK" >>"$LOG" 2>&1 || true
     udevadm settle >>"$LOG" 2>&1 || true
@@ -1118,10 +1115,16 @@ in_target() {
 }
 
 step_debootstrap() {
-    run_step "$(t lbl_deboot)" \
-        env DEBIAN_FRONTEND=noninteractive debootstrap --arch=amd64 --variant=minbase \
-        --include=apt,ca-certificates,gnupg,locales,sudo,systemd-sysv,kmod \
-        "$SUITE" "$TARGET" "$MIRROR"
+    local base="apt,ca-certificates,gnupg,locales,sudo,systemd-sysv,kmod"
+    if command -v mmdebstrap >/dev/null 2>&1; then
+        run_step "$(t lbl_deboot)" env DEBIAN_FRONTEND=noninteractive \
+            mmdebstrap --arch=amd64 --variant=minbase --include="$base" \
+            "$SUITE" "$TARGET" "$MIRROR"
+    else
+        run_step "$(t lbl_deboot)" env DEBIAN_FRONTEND=noninteractive \
+            debootstrap --arch=amd64 --variant=minbase --include="$base" \
+            "$SUITE" "$TARGET" "$MIRROR"
+    fi
 }
 
 step_sources() {
@@ -1136,6 +1139,16 @@ step_sources() {
     else
         say "warning: Penguix repository key could not be downloaded"
     fi
+    mkdir -p "$TARGET/etc/apt/apt.conf.d" "$TARGET/etc/dpkg/dpkg.cfg.d"
+    cat > "$TARGET/etc/apt/apt.conf.d/99penguix" <<'EOF'
+DPkg::Options { "--force-unsafe-io"; };
+Acquire::Languages "none";
+EOF
+    cat > "$TARGET/etc/dpkg/dpkg.cfg.d/99penguix" <<'EOF'
+path-exclude=/usr/share/doc/*
+path-include=/usr/share/doc/*/copyright
+path-exclude=/usr/share/man/*
+EOF
     run_step "$(t lbl_aptupdate)" in_target apt-get update
     if ! in_target getent hosts deb.debian.org >/dev/null 2>&1; then
         die "$(t net_bad)" "getent hosts deb.debian.org failed inside the chroot"
@@ -1143,12 +1156,16 @@ step_sources() {
 }
 
 step_base_packages() {
-    local pkgs="linux-image-amd64 initramfs-tools grub-efi-amd64 grub2-common
+    local pkgs="linux-image-amd64 initramfs-tools grub2-common
         sudo locales tzdata console-setup keyboard-configuration
         nano curl ca-certificates gnupg net-tools iproute2
-        network-manager firmware-linux-free os-prober efibootmgr"
+        network-manager firmware-linux-free os-prober zram-tools"
 
-    [ "$FILESYSTEM" = "btrfs" ] && pkgs="$pkgs btrfs-progs snapper zram-tools"
+    if [ "$UEFI" = 1 ]; then
+        pkgs="$pkgs grub-efi-amd64 grub-efi-amd64-signed shim-signed efibootmgr"
+    else
+        pkgs="$pkgs grub-pc-bin"
+    fi
 
     apt_install "$(t lbl_base)" $pkgs || die "$(t lbl_base)" "$(tail -n 6 "$APTLOG")"
 
@@ -1171,7 +1188,6 @@ extras_state() {
 config_extras() {
     local sel
     sel=$(checklist "$(t extras_prompt)" \
-        "flatpak"  "$(t ex_flatpak)"  "$(has_extra flatpak && echo ON || echo OFF)" \
         "codecs"   "$(t ex_codecs)"   "$(has_extra codecs && echo ON || echo OFF)" \
         "ssh"      "$(t ex_ssh)"      "$(has_extra ssh && echo ON || echo OFF)" \
         "firewall" "$(t ex_firewall)" "$(has_extra firewall && echo ON || echo OFF)" \
@@ -1187,11 +1203,6 @@ has_extra() {
 }
 
 step_extras() {
-    has_extra flatpak && {
-        apt_install "$(t lbl_extras_flatpak)" flatpak || say "warning: flatpak failed"
-        in_target flatpak remote-add --if-not-exists flathub \
-            https://flathub.org/repo/flathub.flatpakrepo >>"$LOG" 2>&1 || true
-    }
     has_extra codecs && {
         apt_install "$(t lbl_extras_codecs)" libavcodec-extra ffmpeg || say "warning: codecs failed"
     }
@@ -1244,15 +1255,9 @@ step_profile() {
             minimal)   pkgs="curl ca-certificates nano htop" ;;
             standard)  pkgs="firefox-esr libreoffice-writer vlc" ;;
             developer) pkgs="git build-essential python3 python3-pip python3-venv docker.io" ;;
-            gamer)     pkgs="steam-installer lutris mangohud gamemode gamescope wine winetricks" ;;
         esac
     fi
     [ -n "$pkgs" ] || { say "no software profile selected"; return 0; }
-
-    if [ "$SYS_PROFILE" = "gamer" ]; then
-        in_target dpkg --add-architecture i386 >>"$LOG" 2>&1 || true
-        in_target apt-get update >>"$LOG" 2>&1 || true
-    fi
 
     apt_install "$(t lbl_software "$SYS_PROFILE")" $pkgs ||
         die "$(t lbl_software "$SYS_PROFILE")" "$(tail -n 8 "$APTLOG")"
@@ -1288,7 +1293,6 @@ write_target_motd() {
 
   * Sistemi guncelle  : sudo penguix-update
   * Paket kur         : sudo tux install <paket>
-  * Oyuncu ayarlari   : sudo tux gaming-setup
   * Surucu yoneticisi : sudo tux driver
   * Sistem bilgisi    : fastfetch
 
@@ -1300,7 +1304,6 @@ MOTD
 
   * Update system     : sudo penguix-update
   * Install packages  : sudo tux install <package>
-  * Gaming setup      : sudo tux gaming-setup
   * Driver manager    : sudo tux driver
   * System info       : fastfetch
 
@@ -1323,13 +1326,8 @@ EOF
 
     if [ -n "$root_uuid" ]; then
         {
-            if [ "$FILESYSTEM" = "btrfs" ]; then
-                printf 'UUID=%s  /       btrfs  subvol=@,compress=zstd:1,noatime      0 0\n' "$root_uuid"
-                printf 'UUID=%s  /home   btrfs  subvol=@home,compress=zstd:1,noatime  0 0\n' "$root_uuid"
-            else
-                printf 'UUID=%s  /  ext4  errors=remount-ro  0 1\n' "$root_uuid"
-                [ "$SWAP_SIZE" != "none" ] && echo "/swapfile none swap sw 0 0"
-            fi
+            printf 'UUID=%s  /  ext4  defaults,noatime,errors=remount-ro  0 1\n' "$root_uuid"
+            [ "$SWAP_SIZE" != "none" ] && echo "/swapfile none swap sw 0 0"
             [ -n "$esp_uuid" ] && printf 'UUID=%s  /boot/efi  vfat  umask=0077  0 1\n' "$esp_uuid"
         } > "$TARGET/etc/fstab"
     fi
@@ -1375,17 +1373,14 @@ EOF
 
     write_target_motd
 
-    if [ "$SWAP_SIZE" != "none" ] && [ "$FILESYSTEM" != "btrfs" ]; then
+    if [ "$SWAP_SIZE" != "none" ]; then
         run_step "$(t lbl_swap)" bash -c \
             "fallocate -l $SWAP_SIZE $TARGET/swapfile && chmod 600 $TARGET/swapfile && mkswap $TARGET/swapfile"
     fi
 
-    if [ "$FILESYSTEM" = "btrfs" ]; then
-        printf 'ALGO=zstd\nPERCENT=25\n' > "$TARGET/etc/default/zramswap"
+    if in_target dpkg -s zram-tools >/dev/null 2>&1; then
+        printf 'ALGO=zstd\nPERCENT=50\n' > "$TARGET/etc/default/zramswap"
         run_step "$(t lbl_zram)" in_target systemctl enable zramswap.service
-        run_step "$(t lbl_snapper)" in_target snapper -c root create-config /
-        run_step "$(t lbl_snapper)" \
-            in_target systemctl enable snapper-timeline.timer snapper-cleanup.timer
     fi
 }
 
@@ -1399,9 +1394,12 @@ step_bootloader() {
 
     if [ "$UEFI" = 1 ]; then
         if ! run_step_try "$(t lbl_grub UEFI)" in_target grub-install --target=x86_64-efi \
-                --efi-directory=/boot/efi --bootloader-id=Penguix --recheck; then
-            run_step "$(t lbl_grub UEFI)" in_target grub-install --target=x86_64-efi \
-                --efi-directory=/boot/efi --bootloader-id=Penguix --no-nvram --recheck
+                --efi-directory=/boot/efi --bootloader-id=Penguix --signed --recheck; then
+            if ! run_step_try "$(t lbl_grub UEFI)" in_target grub-install --target=x86_64-efi \
+                    --efi-directory=/boot/efi --bootloader-id=Penguix --recheck; then
+                run_step "$(t lbl_grub UEFI)" in_target grub-install --target=x86_64-efi \
+                    --efi-directory=/boot/efi --bootloader-id=Penguix --no-nvram --recheck
+            fi
         fi
     else
         run_step "$(t lbl_grub BIOS)" in_target grub-install "$DISK"
@@ -1415,7 +1413,9 @@ step_bootloader() {
     if [ -x "$TARGET/usr/sbin/plymouth-set-default-theme" ]; then
         run_step "$(t lbl_theme)" in_target plymouth-set-default-theme -R penguix
     fi
-    run_step "$(t lbl_initramfs)" in_target update-initramfs -u -k all
+    local kver
+    kver=$(ls "$TARGET/lib/modules" 2>/dev/null | head -1)
+    run_step "$(t lbl_initramfs)" in_target update-initramfs -u -k "${kver:-all}"
 }
 
 step_finish() {
@@ -1503,7 +1503,6 @@ menu_main() {
             26 80 13 \
             "language" "$(t m_language "$(lang_name)")" \
             "disk"     "$(t m_disk "$(disk_state)")" \
-            "filesystem" "$(t m_filesystem "$FILESYSTEM")" \
             "desktop"  "$(t m_desktop "$PROFILE")" \
             "profile"  "$(t m_profile "$SYS_PROFILE")" \
             "extras"   "$(t m_extras "$(extras_state)")" \
@@ -1526,7 +1525,6 @@ menu_main() {
         case "$choice" in
             language)   config_language ;;
             disk)       config_disk ;;
-            filesystem) config_filesystem ;;
             desktop)    config_profile ;;
             profile)    config_sysprofile ;;
             extras)     config_extras ;;

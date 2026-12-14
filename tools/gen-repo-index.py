@@ -107,7 +107,7 @@ def build_html(args):
     use_main = code_block(
         "c-use",
         "sudo tux install fastfetch\n"
-        "sudo tux install steam mangohud\n"
+        "sudo tux install fastfetch\n"
         "tux search video editor\n"
         "sudo tux update",
     )

@@ -5,8 +5,7 @@ Maintainer: Penguix <root@penguix.local>
 Section: admin
 Priority: optional
 Depends: python3, whiptail
-Recommends: python3-gi, gir1.2-gtk-4.0, flatpak
+Recommends: python3-gi, gir1.2-gtk-4.0
 Description: Penguix welcome and first-run helper
- First-run window with update, driver, Flatpak, gaming and
- documentation shortcuts. Uses GTK4 when available, otherwise a
- whiptail menu.
+ First-run window with update, driver and documentation shortcuts.
+ Uses GTK4 when available, otherwise a whiptail menu.

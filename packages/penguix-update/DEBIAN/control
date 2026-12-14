@@ -1,11 +1,9 @@
 Package: penguix-update
-Version: 1.1
+Version: 1.2
 Architecture: all
 Maintainer: Penguix <root@penguix.local>
 Section: admin
 Priority: optional
 Depends: whiptail, apt
-Recommends: flatpak, snapper
 Description: Penguix update and maintenance TUI
- A whiptail menu for system updates, Flatpak updates, kernel
- installation, driver setup, cleanup and snapshot rollback.
+ A whiptail menu for system updates, driver setup and cleanup.

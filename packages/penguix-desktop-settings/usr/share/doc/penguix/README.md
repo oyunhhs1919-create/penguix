@@ -5,7 +5,7 @@ and a choice of desktop environments.
 
 ## Commands
 
-- `pengu` — package, driver, gaming and snapshot helper
+- `pengu` — package and driver helper
 - `penguix-update` — update and maintenance TUI
 - `penguix-welcome` — first-run helper
 - `fastfetch` — system information with the Tux logo

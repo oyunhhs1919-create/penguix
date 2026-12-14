@@ -27,23 +27,14 @@ tasksel ekranında tek bir masaüstü veya bir profil seç:
 | GNOME | Varsayılan, modern |
 | KDE Plasma | En çok özelleştirme |
 | Xfce | Dengeli, hafif |
-| LXQt / LXDE | Eski donanım |
-| **Potato PC profile** | 2 GB RAM, eski CPU |
-| Hyprland / Sway / i3 | Klavye odaklı, döşemeli |
-| COSMIC | Deneysel |
-| Gaming / Developer / Creator | Hazır paket setleri |
+| **Potato PC profile** | 1 GB RAM, çok hafif (LXQt + NetSurf) |
 
 `penguix-base-turkish` görevini de işaretlersen Türkçe dil desteği kurulur
 (locale, fontlar, yazım denetimi, LibreOffice çevirisi).
 
 ## 4. Disk
 
-- **Sadece /** — basit
-- **Ayrı /home** — veriyi koru
-- **Btrfs + snapshot** — geri alma için (önerilen)
-- **LUKS şifreli** — tam disk şifreleme
-
-Btrfs seçtiysen `penguix-base-btrfs` görevini de seç.
+- **Sadece /** — ext4 (tek seçenek)
 
 ## 5. İlk açılış
 
@@ -55,10 +46,7 @@ Btrfs seçtiysen `penguix-base-btrfs` görevini de seç.
 
 ```bash
 sudo penguix-update      # güncelleme TUI
-sudo tux driver        # GPU sürücüsü
-sudo tux gaming-setup  # Steam, Lutris, MangoHud
-sudo tux profile gaming
-tux rollback list      # Btrfs snapshot listesi
+sudo tux driver          # GPU sürücüsü (NVIDIA/AMD/Intel)
 ```
 
 ## Sorun giderme

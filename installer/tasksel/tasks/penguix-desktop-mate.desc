@@ -1,6 +1,0 @@
-Task: penguix-desktop-mate
-Section: user
-Description: MATE
- Classic GNOME 2 style desktop.
-Packages: mate-desktop-environment lightdm
-Relevance: 10

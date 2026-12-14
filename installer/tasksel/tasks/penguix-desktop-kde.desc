@@ -1,6 +1,0 @@
-Task: penguix-desktop-kde
-Section: user
-Description: KDE Plasma
- KDE Plasma desktop with SDDM and the Penguix login theme.
-Packages: kde-plasma-desktop sddm plasma-nm dolphin konsole
-Relevance: 10

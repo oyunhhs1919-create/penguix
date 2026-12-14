@@ -33,7 +33,6 @@ d-i shows the tasksel screen. Tasks named `penguix-*` appear there:
 | `penguix-desktop-enlightenment` | Enlightenment |
 | `penguix-desktop-minimal` | Openbox only |
 | `penguix-profile-potato` | Low-end PC profile |
-| `penguix-profile-gaming` | Gaming profile |
 | `penguix-profile-developer` | Developer profile |
 | `penguix-profile-creator` | Creator profile |
 | `penguix-base-essential` | Branding, fastfetch, zram, firewall |
