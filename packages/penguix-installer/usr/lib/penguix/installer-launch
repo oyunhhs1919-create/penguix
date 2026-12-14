@@ -1,0 +1,22 @@
+#!/bin/bash
+# Safety net: make sure the installer can run and never leave a blank tty.
+INSTALLER=/usr/bin/penguix-install
+
+if [ ! -x "$INSTALLER" ]; then
+    chmod 755 "$INSTALLER" 2>/dev/null
+fi
+
+if [ -x "$INSTALLER" ]; then
+    "$INSTALLER" "$@"
+    status=$?
+    [ "$status" -eq 0 ] && exit 0
+    echo
+    echo "Penguix installer stopped with status $status."
+    echo "Full log: /var/log/penguix-install.log"
+else
+    echo "penguix-install is missing or not executable."
+fi
+
+echo
+echo "Dropping to a root shell on this console. Type 'penguix-install' to retry."
+exec /bin/bash -i

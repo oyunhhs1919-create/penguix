@@ -18,6 +18,10 @@ for dir in "$ROOT"/packages/*/; do
 
   chmod -R go-w "$dir"
   find "$dir" -type d -exec chmod g-s {} +
+  # Executables under usr/bin and usr/sbin must keep the exec bit.
+  for bin in "$dir"/usr/bin/* "$dir"/usr/sbin/*; do
+    [ -f "$bin" ] && chmod 755 "$bin"
+  done
   version="$(awk '/^Version:/{print $2; exit}' "$dir/DEBIAN/control")"
   arch="$(awk '/^Architecture:/{print $2; exit}' "$dir/DEBIAN/control")"
   dpkg-deb --build --root-owner-group "$dir" "$OUT/${name}_${version:-1.0}_${arch:-all}.deb"

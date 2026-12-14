@@ -2,17 +2,23 @@
 Description=Penguix guided installer
 ConditionKernelCommandLine=penguix.installer=1
 Conflicts=getty@tty1.service
-After=systemd-user-sessions.service
+After=systemd-user-sessions.service plymouth-quit-wait.service
+Wants=network.target
 
 [Service]
-Type=idle
-ExecStart=/usr/bin/penguix-install
+Type=simple
+Environment=TERM=linux
+Environment=HOME=/root
+Environment=LANG=C.UTF-8
+ExecStartPre=-/usr/bin/plymouth --quit
+ExecStart=/usr/lib/penguix/installer-launch
 StandardInput=tty
 StandardOutput=tty
 StandardError=tty
 TTYPath=/dev/tty1
 TTYReset=yes
 TTYVHangup=yes
+TTYVTDisallocate=no
 
 [Install]
 WantedBy=multi-user.target

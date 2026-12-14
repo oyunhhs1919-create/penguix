@@ -150,18 +150,42 @@ def grub_background(width=1920, height=1080):
     return img.convert("RGB")
 
 
+def wordmark():
+    """Transparent 'Penguix' text for the boot screen."""
+    f = _font(54)
+    probe = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+    w = int(probe.textlength("Penguix", font=f)) + 16
+    h = 78
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.text((8, 6), "Penguix", font=f, fill=(250, 250, 252, 255))
+    return img
+
+
+def dot():
+    """Small round dot for the spinner ring."""
+    size = 44
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    ImageDraw.Draw(img).ellipse([4, 4, size - 4, size - 4], fill=(250, 200, 30, 255))
+    return img.resize((11, 11), Image.LANCZOS)
+
+
+def bar(width=640, height=8, color=(250, 200, 30, 255)):
+    return Image.new("RGBA", (width, height), color)
+
+
 def splash_svg(path, width=640, height=480):
     """syslinux/GRUB boot menu background with the same Tux, self-contained."""
     import base64
     import io
 
-    tux = draw_tux(210)
+    tux = draw_tux(150)
     buf = io.BytesIO()
     tux.save(buf, "PNG")
     b64 = base64.b64encode(buf.getvalue()).decode("ascii")
     tw, th = tux.size
     tx = (width - tw) // 2
-    ty = int(height * 0.16)
+    ty = int(height * 0.03)
 
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">
   <defs>
@@ -173,7 +197,7 @@ def splash_svg(path, width=640, height=480):
   <rect width="{width}" height="{height}" fill="url(#bg)"/>
   <rect x="0" y="0" width="{width}" height="6" fill="#fac81e"/>
   <image x="{tx}" y="{ty}" width="{tw}" height="{th}" xlink:href="data:image/png;base64,{b64}" xmlns:xlink="http://www.w3.org/1999/xlink"/>
-  <text x="{width // 2}" y="{ty + th + 34}" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="bold" fill="#fafafc">Penguix 1.0</text>
+  <text x="{width // 2}" y="{height - 34}" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="bold" fill="#fafafc">Penguix 1.0</text>
 </svg>
 """
     with open(path, "w", encoding="utf-8") as fh:
@@ -188,6 +212,10 @@ def main():
         os.makedirs(path, exist_ok=True)
 
     draw_tux(200).save(os.path.join(ply_dir, "tux.png"))
+    wordmark().save(os.path.join(ply_dir, "wordmark.png"))
+    dot().save(os.path.join(ply_dir, "dot.png"))
+    bar(color=(34, 37, 46, 255)).save(os.path.join(ply_dir, "bar-bg.png"))
+    bar().save(os.path.join(ply_dir, "bar-fill.png"))
 
     logo = draw_tux(512)
     logo.save(os.path.join(ROOT, "branding", "penguix-logo.png"))

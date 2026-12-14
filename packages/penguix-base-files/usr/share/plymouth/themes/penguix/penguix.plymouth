@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=Penguix
-Description=Tux boot splash with spinner
+Description=Penguix boot screen: Tux, spinner and progress bar
 ModuleName=script
 
 [script]

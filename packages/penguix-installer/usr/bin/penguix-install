@@ -3,7 +3,7 @@
 set -uo pipefail
 
 APP="Penguix Installer"
-VERSION="1.4"
+VERSION="1.5"
 TARGET="${PENGUIX_TARGET:-/mnt}"
 LOG="${PENGUIX_LOG:-/var/log/penguix-install.log}"
 if ! : 2>/dev/null >>"$LOG"; then LOG=/tmp/penguix-install.log; fi
@@ -1304,6 +1304,10 @@ menu_main() {
 
 main() {
     [ "$(id -u)" -eq 0 ] || exec sudo -- "$0" "$@"
+    case "${TERM:-}" in
+        ""|dumb|unknown) export TERM=linux ;;
+    esac
+    export LANG="${LANG:-C.UTF-8}"
     trap cleanup_mounts EXIT
     [ -d /sys/firmware/efi ] && UEFI=1
 
