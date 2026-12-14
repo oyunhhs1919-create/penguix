@@ -1,4 +1,4 @@
-# Penguix plymouth theme - static Tux with a rotating dot spinner
+# Penguix plymouth theme - centred Tux, rotating dot spinner, boot progress bar
 Window.SetBackgroundTopColor(0.039, 0.043, 0.070);
 Window.SetBackgroundBottomColor(0.016, 0.016, 0.031);
 
@@ -13,7 +13,7 @@ tux_h = tux.GetHeight();
 
 logo = Sprite(tux);
 logo.SetX((screen_width - tux_w) / 2);
-logo.SetY(screen_height * 0.34);
+logo.SetY(screen_height * 0.30);
 logo.SetZ(10);
 
 dot = Image("dot.png");
@@ -22,7 +22,7 @@ dot_size = dot.GetWidth();
 dots_count = 12;
 spinner_radius = 34;
 spinner_cx = screen_width / 2;
-spinner_cy = screen_height * 0.34 + tux_h + 46;
+spinner_cy = screen_height * 0.30 + tux_h + 48;
 
 spinner = [];
 for (i = 0; i < dots_count; i++) {
@@ -39,7 +39,7 @@ for (i = 0; i < dots_count; i++) {
 bar_w = screen_width * 0.34;
 bar_h = 6;
 bar_x = (screen_width - bar_w) / 2;
-bar_y = screen_height * 0.80;
+bar_y = screen_height * 0.84;
 
 bar_bg = Rectangle(bar_x, bar_y, bar_x + bar_w, bar_y + bar_h);
 bar_bg.SetColor(0.16, 0.16, 0.22, 0.85);

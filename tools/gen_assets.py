@@ -48,7 +48,7 @@ def render_logo(size):
         out = tmp.name
     try:
         subprocess.run(
-            ["rsvg-convert", "-w", str(size), "-h", str(size), LOGO_SVG, "-o", out],
+            ["rsvg-convert", "-w", str(size), LOGO_SVG, "-o", out],
             check=True,
         )
         img = Image.open(out).convert("RGBA")
@@ -58,15 +58,9 @@ def render_logo(size):
     return img.copy()
 
 
-def draw_tux(frame=0, size=512):
-    """Tux from the SVG logo; frame 0..3 bobs up and down for the boot animation."""
-    img = render_logo(size)
-    shift = [0, -int(size * 0.018), 0, int(size * 0.018)][frame % 4]
-    if shift:
-        moved = Image.new("RGBA", img.size, (0, 0, 0, 0))
-        moved.alpha_composite(img, (0, shift))
-        img = moved
-    return img
+def draw_tux(size=512):
+    """Static Tux from the SVG logo. One image for every screen."""
+    return render_logo(size)
 
 
 def gradient(width, height):
@@ -93,7 +87,7 @@ def wallpaper(width, height, title=True):
     img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(width // 12)))
 
     tux_size = int(height * 0.46)
-    tux = draw_tux(0, tux_size)
+    tux = draw_tux(tux_size)
     tux.putalpha(tux.getchannel("A").point(lambda a: int(a * 0.92)))
     img.alpha_composite(
         tux, (int(width * 0.5 - tux_size * 0.5), int(height * 0.5 - tux_size * 0.55))
@@ -137,7 +131,7 @@ def grub_background(width=1920, height=1080):
     img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(height // 6)))
 
     size = int(height * 0.50)
-    tux = draw_tux(0, size)
+    tux = draw_tux(size)
     tx, ty = int(width * 0.055), int(height * 0.07)
     img.alpha_composite(tux, (tx, ty))
 
@@ -156,6 +150,36 @@ def grub_background(width=1920, height=1080):
     return img.convert("RGB")
 
 
+def splash_svg(path, width=640, height=480):
+    """syslinux/GRUB boot menu background with the same Tux, self-contained."""
+    import base64
+    import io
+
+    tux = draw_tux(210)
+    buf = io.BytesIO()
+    tux.save(buf, "PNG")
+    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+    tw, th = tux.size
+    tx = (width - tw) // 2
+    ty = int(height * 0.16)
+
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12141c"/>
+      <stop offset="1" stop-color="#07080d"/>
+    </linearGradient>
+  </defs>
+  <rect width="{width}" height="{height}" fill="url(#bg)"/>
+  <rect x="0" y="0" width="{width}" height="6" fill="#fac81e"/>
+  <image x="{tx}" y="{ty}" width="{tw}" height="{th}" xlink:href="data:image/png;base64,{b64}" xmlns:xlink="http://www.w3.org/1999/xlink"/>
+  <text x="{width // 2}" y="{ty + th + 34}" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="bold" fill="#fafafc">Penguix 1.0</text>
+</svg>
+"""
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(svg)
+
+
 def main():
     wall_dir = os.path.join(ROOT, "branding", "wallpapers")
     ply_dir = os.path.join(ROOT, "branding", "plymouth", "penguix")
@@ -163,10 +187,9 @@ def main():
     for path in (wall_dir, ply_dir, grub_dir):
         os.makedirs(path, exist_ok=True)
 
-    for frame in range(4):
-        draw_tux(frame, 160).save(os.path.join(ply_dir, f"tux-{frame}.png"))
+    draw_tux(200).save(os.path.join(ply_dir, "tux.png"))
 
-    logo = draw_tux(0, 512)
+    logo = draw_tux(512)
     logo.save(os.path.join(ROOT, "branding", "penguix-logo.png"))
     logo.resize((256, 256), Image.LANCZOS).save(
         os.path.join(ROOT, "branding", "penguix-logo-256.png")
@@ -177,6 +200,7 @@ def main():
     wallpaper(3840, 2160).save(os.path.join(wall_dir, "penguix-3840x2160.png"))
 
     grub_background().save(os.path.join(grub_dir, "background.png"))
+    splash_svg(os.path.join(ROOT, "installer", "iso", "boot", "splash.svg"))
 
     print("assets written")
 

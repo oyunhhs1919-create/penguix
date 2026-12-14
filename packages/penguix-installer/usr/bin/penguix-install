@@ -3,7 +3,7 @@
 set -uo pipefail
 
 APP="Penguix Installer"
-VERSION="1.3"
+VERSION="1.4"
 TARGET="${PENGUIX_TARGET:-/mnt}"
 LOG="${PENGUIX_LOG:-/var/log/penguix-install.log}"
 if ! : 2>/dev/null >>"$LOG"; then LOG=/tmp/penguix-install.log; fi
@@ -31,6 +31,7 @@ LANG_CODE="${PENGUIX_LANG:-en}"
 SWAP_SIZE="2G"
 FILESYSTEM="ext4"
 SYS_PROFILE="minimal"
+EXTRAS="codecs firewall trim"
 UEFI=0
 
 : 2>/dev/null > "$LOG" || true
@@ -87,6 +88,22 @@ _en() {
     mode_erase)       printf 'erase disk' ;;
     mode_alongside)   printf 'alongside' ;;
     m_mode)           printf 'Install mode            %s' "$1" ;;
+    m_extras)         printf 'Extras                  %s' "$1" ;;
+    extras_prompt)    printf 'Optional extras\n\nSpace toggles an entry, Enter confirms.\nAll of them can be added later with tux install.' ;;
+    ex_flatpak)       printf 'Flatpak and Flathub (desktop apps)' ;;
+    ex_codecs)        printf 'Multimedia codecs (ffmpeg, libavcodec-extra)' ;;
+    ex_ssh)           printf 'OpenSSH server (remote login)' ;;
+    ex_firewall)      printf 'ufw firewall (blocks incoming connections)' ;;
+    ex_printing)      printf 'Printing support (CUPS and drivers)' ;;
+    ex_office)        printf 'LibreOffice Writer and Calc (about 400 MB)' ;;
+    ex_trim)          printf 'SSD TRIM timer (fstrim)' ;;
+    extras_none)      printf 'none' ;;
+    lbl_extras_flatpak)  printf 'Installing Flatpak' ;;
+    lbl_extras_codecs)   printf 'Installing multimedia codecs' ;;
+    lbl_extras_ssh)      printf 'Installing OpenSSH server' ;;
+    lbl_extras_firewall) printf 'Installing firewall' ;;
+    lbl_extras_printing) printf 'Installing printing support' ;;
+    lbl_extras_office)   printf 'Installing LibreOffice' ;;
     lbl_dual)         printf 'Detecting other systems (dual boot)' ;;
     fs_prompt)        printf 'Root filesystem' ;;
     fs_ext4)          printf 'ext4 (safe, simple, recommended)' ;;
@@ -130,7 +147,7 @@ _en() {
     ok_title)         printf 'Installation complete' ;;
     ok_msg)           printf 'Penguix is installed.\n\nRemove the installation media and press OK to reboot.' ;;
     working)          printf 'Working: %s\n\nThis can take a few minutes.' "$1" ;;
-    prog_fmt)         printf '%s' '%s%%  %s/%s MB  %s/%s packages  left %s' ;;
+    prog_fmt)         printf '%s' '%s%%   %s / %s MB   %s MB left   %s / %s packages   ETA %s' ;;
     prog_done)        printf 'Finishing up...' ;;
     lbl_partition)    printf 'Partitioning %s' "$1" ;;
     lbl_esp)          printf 'Formatting %s (EFI)' "$1" ;;
@@ -212,6 +229,22 @@ _tr() {
     mode_erase)       printf 'diski sil' ;;
     mode_alongside)   printf 'yanina kur' ;;
     m_mode)           printf 'Kurulum modu            %s' "$1" ;;
+    m_extras)         printf 'Ek ozellikler           %s' "$1" ;;
+    extras_prompt)    printf 'Istege bagli ekler\n\nBosluk tusu secimi degistirir, Enter onaylar.\nHepsi sonradan tux install ile kurulabilir.' ;;
+    ex_flatpak)       printf 'Flatpak ve Flathub (masaustu uygulamalari)' ;;
+    ex_codecs)        printf 'Multimedya kodekleri (ffmpeg, libavcodec-extra)' ;;
+    ex_ssh)           printf 'OpenSSH sunucusu (uzaktan oturum)' ;;
+    ex_firewall)      printf 'ufw guvenlik duvari (gelen baglantilari kapatir)' ;;
+    ex_printing)      printf 'Yazdirma destegi (CUPS ve suruculer)' ;;
+    ex_office)        printf 'LibreOffice Writer ve Calc (yaklasik 400 MB)' ;;
+    ex_trim)          printf 'SSD TRIM zamanlayicisi (fstrim)' ;;
+    extras_none)      printf 'yok' ;;
+    lbl_extras_flatpak)  printf 'Flatpak kuruluyor' ;;
+    lbl_extras_codecs)   printf 'Multimedya kodekleri kuruluyor' ;;
+    lbl_extras_ssh)      printf 'OpenSSH sunucusu kuruluyor' ;;
+    lbl_extras_firewall) printf 'Guvenlik duvari kuruluyor' ;;
+    lbl_extras_printing) printf 'Yazdirma destegi kuruluyor' ;;
+    lbl_extras_office)   printf 'LibreOffice kuruluyor' ;;
     lbl_dual)         printf 'Diger sistemler araniyor (dual boot)' ;;
     fs_prompt)        printf 'Kok dosya sistemi' ;;
     fs_ext4)          printf 'ext4 (guvenli, basit, onerilen)' ;;
@@ -255,7 +288,7 @@ _tr() {
     ok_title)         printf 'Kurulum tamamlandi' ;;
     ok_msg)           printf 'Penguix kuruldu.\n\nKurulum ortamini cikar ve yeniden baslatmak icin Tamam tusuna bas.' ;;
     working)          printf 'Calisiyor: %s\n\nBu birkac dakika surebilir.' "$1" ;;
-    prog_fmt)         printf '%s' '%s%%  %s/%s MB  %s/%s paket  kalan %s' ;;
+    prog_fmt)         printf '%s' '%s%%   %s / %s MB   %s MB kaldi   %s / %s paket   kalan sure %s' ;;
     prog_done)        printf 'Son islemler...' ;;
     lbl_partition)    printf '%s bolumlendiriliyor' "$1" ;;
     lbl_esp)          printf '%s bicimlendiriliyor (EFI)' "$1" ;;
@@ -354,6 +387,14 @@ pick() {
     printf '%s\n' "$answer"
 }
 
+checklist() {
+    local prompt="$1"; shift
+    local answer
+    if [ "$AUTO" = 1 ]; then printf '%s\n' ""; return 0; fi
+    answer=$(whiptail --title "$(t title)" --checklist "$prompt" 22 78 10 "$@" 3>&1 1>&2 2>&3) || return 1
+    printf '%s\n' "$answer"
+}
+
 show_textbox() {
     [ "$AUTO" = 1 ] && return 0
     whiptail --title "$(t err_title)" --scrolltext --textbox "$1" 24 80 || true
@@ -419,7 +460,14 @@ apt_install() {
             else
                 etas="--"
             fi
-            printf -v ptxt "$(t prog_fmt)" "$pct" "$((got / 1048576))" "$((total_b / 1048576))" "$done_p" "$total_p" "$etas"
+            left=$(( (total_b - got) / 1048576 ))
+            [ "$left" -lt 0 ] && left=0
+            printf -v ptxt "$(t prog_fmt)" "$pct" "$((got / 1048576))" "$((total_b / 1048576))" \
+                "$left" "$done_p" "$total_p" "$etas"
+            cur=$(grep -E '^(Unpacking|Setting up|Preparing to unpack) ' "$APTLOG" 2>/dev/null | tail -1 | cut -c1-68)
+            [ -n "$cur" ] && ptxt="$ptxt"$'\n'"$cur"
+            errline=$(grep -m1 -E '^(E: |dpkg: error)' "$APTLOG" 2>/dev/null | cut -c1-68)
+            [ -n "$errline" ] && ptxt="$ptxt"$'\n'"!! $errline"
             printf '%d\n%s\n' "$pct" "$ptxt"
             sleep 1
         done
@@ -875,6 +923,62 @@ step_base_packages() {
     fi
 }
 
+extras_state() {
+    local e out=""
+    for e in $EXTRAS; do out="${out:+$out, }$e"; done
+    printf '%s\n' "${out:-$(t extras_none)}"
+}
+
+config_extras() {
+    local sel
+    sel=$(checklist "$(t extras_prompt)" \
+        "flatpak"  "$(t ex_flatpak)"  "$(has_extra flatpak && echo ON || echo OFF)" \
+        "codecs"   "$(t ex_codecs)"   "$(has_extra codecs && echo ON || echo OFF)" \
+        "ssh"      "$(t ex_ssh)"      "$(has_extra ssh && echo ON || echo OFF)" \
+        "firewall" "$(t ex_firewall)" "$(has_extra firewall && echo ON || echo OFF)" \
+        "printing" "$(t ex_printing)" "$(has_extra printing && echo ON || echo OFF)" \
+        "office"   "$(t ex_office)"   "$(has_extra office && echo ON || echo OFF)" \
+        "trim"     "$(t ex_trim)"     "$(has_extra trim && echo ON || echo OFF)") || return 0
+    EXTRAS=$(printf '%s' "$sel" | tr -d '"')
+}
+
+has_extra() {
+    case " $EXTRAS " in *" $1 "*) return 0 ;; esac
+    return 1
+}
+
+step_extras() {
+    has_extra flatpak && {
+        apt_install "$(t lbl_extras_flatpak)" flatpak || say "warning: flatpak failed"
+        in_target flatpak remote-add --if-not-exists flathub \
+            https://flathub.org/repo/flathub.flatpakrepo >>"$LOG" 2>&1 || true
+    }
+    has_extra codecs && {
+        apt_install "$(t lbl_extras_codecs)" libavcodec-extra ffmpeg || say "warning: codecs failed"
+    }
+    has_extra ssh && {
+        apt_install "$(t lbl_extras_ssh)" openssh-server || say "warning: ssh failed"
+        in_target systemctl enable ssh >>"$LOG" 2>&1 || true
+    }
+    has_extra firewall && {
+        apt_install "$(t lbl_extras_firewall)" ufw || say "warning: ufw failed"
+        in_target ufw default deny incoming >>"$LOG" 2>&1 || true
+        in_target ufw default allow outgoing >>"$LOG" 2>&1 || true
+        in_target systemctl enable ufw >>"$LOG" 2>&1 || true
+    }
+    has_extra printing && {
+        apt_install "$(t lbl_extras_printing)" cups cups-filters printer-driver-all ||
+            say "warning: printing failed"
+        in_target systemctl enable cups >>"$LOG" 2>&1 || true
+    }
+    has_extra office && {
+        apt_install "$(t lbl_extras_office)" libreoffice-writer libreoffice-calc ||
+            say "warning: office failed"
+    }
+    has_extra trim && in_target systemctl enable fstrim.timer >>"$LOG" 2>&1 || true
+    return 0
+}
+
 step_desktop() {
     local set pkgset
     while read -r set; do
@@ -1097,6 +1201,7 @@ do_install() {
     step_sources
     step_base_packages
     step_desktop
+    step_extras
     step_profile
     step_language_packs
     step_system_config
@@ -1133,6 +1238,7 @@ User          : ${USERNAME:-$(t not_configured)}
 Language      : $(lang_name)
 Desktop       : $PROFILE
 Profile       : $SYS_PROFILE
+Extras        : $(extras_state)
 Filesystem    : $FILESYSTEM
 Swap          : $swap
 Timezone      : $TIMEZONE
@@ -1152,6 +1258,7 @@ menu_main() {
             "filesystem" "$(t m_filesystem "$FILESYSTEM")" \
             "desktop"  "$(t m_desktop "$PROFILE")" \
             "profile"  "$(t m_profile "$SYS_PROFILE")" \
+            "extras"   "$(t m_extras "$(extras_state)")" \
             "user"     "$(t m_user "${USERNAME:-$(t not_configured)}")" \
             "root"     "$(t m_root "$([ -n "$ROOT_PASSWORD" ] && echo "$(t set)" || echo "$(t not_configured)")")" \
             "hostname" "$(t m_hostname "$HOSTNAME_P")" \
@@ -1174,6 +1281,7 @@ menu_main() {
             filesystem) config_filesystem ;;
             desktop)    config_profile ;;
             profile)    config_sysprofile ;;
+            extras)     config_extras ;;
             user)       config_user ;;
             root)       config_root_password ;;
             hostname)   config_hostname ;;

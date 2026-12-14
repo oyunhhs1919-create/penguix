@@ -151,7 +151,7 @@ a:hover{{text-decoration:underline}}
 .wrap{{max-width:64rem;margin:0 auto;padding:0 1.25rem}}
 header.hero{{padding:3.5rem 0 2.5rem;border-bottom:1px solid var(--line);background:radial-gradient(60rem 24rem at 50% -30%,rgba(250,200,30,.10),transparent)}}
 .brand{{display:flex;gap:1.25rem;align-items:center;flex-wrap:wrap}}
-.brand svg,.brand img{{width:88px;height:88px;flex:0 0 auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}}
+.brand svg,.brand img{{height:96px;width:auto;max-width:96px;flex:0 0 auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}}
 h1{{margin:0;font-size:2.1rem;letter-spacing:-.02em}}
 .tag{{color:var(--muted);margin:.35rem 0 0;max-width:38rem}}
 .badges{{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}}
