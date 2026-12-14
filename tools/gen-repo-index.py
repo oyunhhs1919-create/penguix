@@ -613,7 +613,7 @@ def iso_size_text(root=Path("out")):
 
 
 def build_download_page(head, args):
-    digest = iso_sha256() or "c33cc7466cd768a7dcf94350a31796c5cd11151ed0d742863413133d59206672"
+    digest = iso_sha256() or "559489f9e67411f2a8334706baa8dfba44bedebfd06ea8b4cafd2b510d03890e"
     size = iso_size_text()
     page = head + f"""<body>
 <nav class="toc">

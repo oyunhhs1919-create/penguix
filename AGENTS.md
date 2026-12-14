@@ -143,9 +143,9 @@ sabit deger yok. Indirme dugmesi nav'da `a.btn-nav` (sari kapsul) ve hero'da
 - Kurulumci v1.6: masaustu seciminde 10 profil var (xfce, gnome, kde, cinnamon,
   mate, lxqt, budgie, cosmic, hyprland, i3); her biri task-* meta paketiyle
   kurulur, olmazsa acik paket listesine duser. QEMU'da menude dogrulandi.
-- ISO `installer/iso/boot/syslinux_common/live.cfg.in` sirasi: 1) live (default)
-  2) fail-safe 3) "Install Penguix (guided)" (penguix.installer=1). Kurulum
-  ekranini test ederken menude iki kez asagi inip Enter'a bas.
+- ISO `installer/iso/boot/syslinux_common/live.cfg.in`: 1) "Install Penguix"
+  (default, penguix.installer=1) 2) "Rescue shell" (single). Canli masaustu
+  giris yok; ISO dogrudan kurulumcuya acilir.
 - ISO GitHub Pages'e KONULAMAZ: Pages tek dosyada 100 MB, site toplaminda 1 GB
   siniri koyar (ISO ~940 MB). Cozum: ISO'yu GitHub **Release** asset'i olarak
   yayinla (2 GB/asset) ve indir.html'i `releases/latest/download/...` adresine
@@ -162,3 +162,16 @@ sabit deger yok. Indirme dugmesi nav'da `a.btn-nav` (sari kapsul) ve hero'da
   diskleri korumali (secilemez). Bos disk = otomatik sil; dolu disk = bos alana
   yanina kur. Sonra auto/manual. Diger disklerdeki OS'ler os-prober ile GRUB'a
   eklenir (GRUB_DISABLE_OS_PROBER=false), o diskler bicimlendirilmez.
+
+- Kurulumcu v1.9: profiller XFCE (Standart), LXQt (Hafif), Patates (1 GB RAM:
+  LXQt + NetSurf + mpv + zram/earlyoom/preload/htop). Sadece ext4. LUKS, BTRFS,
+  snapshot, cekirdek secimi ve Flatpak kaldirildi. BIOS: GPT + bios_grub
+  varsayilan, MBR (msdos) secenegi; UEFI: shim-signed + grub-efi-amd64-signed
+  ve `grub-install --signed`. Hiz: DPkg --force-unsafe-io, Acquire::Languages
+  none, nodoc/noman, mmdebstrap, tek cekirdek initramfs, noatime, zram.
+  Dayaniklilik: Acquire::Retries 5 + timeout, apt_install 3 deneme (dpkg
+  onarimi ile), apt-get update 3 deneme, taban sistem 3 deneme (temiz hedef),
+  require_network on kontrolu, imzasiz grub yedegi, kritik olmayan adimlar
+  (locale-gen, zram, plymouth, yazilim profili) uyari verip devam eder.
+- Oyun/flatpak/snapper/btrfs referanslari tux, penguix-update, welcome, motd,
+  tasks ve docs'tan temizlendi; kernel/ agaci kaldirildi.
