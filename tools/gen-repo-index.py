@@ -667,6 +667,7 @@ def build_download_page(head, args):
           <tr><td>Dual boot</td><td>Install alongside Windows or another Linux; the EFI partition is reused, never formatted, and GRUB lists the other systems</td></tr>
           <tr><td>Filesystem</td><td>ext4, or btrfs with <code>@</code> and <code>@home</code> subvolumes plus snapper</td></tr>
           <tr><td>Install profile</td><td>Minimal, Standard, Developer, Gamer</td></tr>
+          <tr><td>Extras</td><td>Flatpak, multimedia codecs, SSH server, ufw firewall, printing, LibreOffice, SSD TRIM &mdash; chosen with a checklist</td></tr>
           <tr><td>Installer</td><td>English or Turkish interface, disk preview with detected systems, erase or alongside, real progress with package count and time left</td></tr>
           <tr><td>Package manager</td><td><code>tux</code> &mdash; install, doctor, profile, snapshot, power</td></tr>
           <tr><td>Our repository</td><td>37 packages &mdash; see <a href="paketler.html">packages</a></td></tr>

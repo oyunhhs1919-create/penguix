@@ -110,3 +110,16 @@ Kurulumda disk adimi iki mod sunar: `erase` ve `alongside`.
 `tools/gen-repo-index.py` ISO boyutunu ve SHA256'yı `out/` altindan okur; sayfada
 sabit deger yok. Indirme dugmesi nav'da `a.btn-nav` (sari kapsul) ve hero'da
 `.hero-cta` olarak durur; kaldirma.
+
+## Logo ve gorsel uretim (2026-12)
+
+- Tek kaynak: `branding/tux.svg` (klasik Tux, Larry Ewing, kamu mali). `branding/penguix-logo.svg`
+  ayni dosyanin kopyasidir; site bu SVG'yi sayfaya gomer.
+- Uretim: `/usr/bin/python3 tools/gen_assets.py` (PIL yalniz sistem python'unda).
+  Uretir: `penguix-logo.png/-256`, `branding/plymouth/penguix/tux.png`, duvar kagitlari,
+  `branding/grub/background.png`, `installer/iso/boot/splash.svg` (Tux base64 gomulu).
+- Plymouth: `tux.png` + `dot.png`; yuruyen kare (tux-0..3) yok. Logo %30, noktalar altinda,
+  ilerleme cubugu %84.
+- `live-build` yeniden kurulursa `/usr/lib/live/build/chroot_sysfs` icindeki sysfs mount
+  satirina tekrar `|| true` ekle, yoksa derleme "permission denied" ile duser.
+- ISO derlemesi xorriso, debootstrap, squashfs-tools ve rsvg-convert ister.
