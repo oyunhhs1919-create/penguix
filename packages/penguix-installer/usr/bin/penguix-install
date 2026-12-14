@@ -622,27 +622,22 @@ _apt_gauge_whiptail() {
 # Repairs a half-configured dpkg state, installs, and retries once after a repair.
 apt_install() {
     local label="$1"; shift
-    local st
+    local st attempt
     say "== $label :: $*"
-    if apt_needs_repair; then apt_repair; fi
-    _apt_totals "$@"
-    if [ "$AUTO" = 1 ] || [ "$UI_ACTIVE" != 1 ]; then
-        _apt_gauge_whiptail "$label" "$@"; st=$?
-    else
-        _apt_gauge_ui "$label" "$@"; st=$?
-    fi
-    if [ "$st" -ne 0 ]; then
-        say "--- apt failed for: $* (repairing and retrying) ---"
-        tail -n 20 "$APTLOG" >>"$LOG"
-        apt_repair
+    for attempt in 1 2 3; do
+        if apt_needs_repair; then apt_repair; fi
         _apt_totals "$@"
         if [ "$AUTO" = 1 ] || [ "$UI_ACTIVE" != 1 ]; then
-            in_target apt-get install -y "$@" >>"$APTLOG" 2>&1; st=$?
+            _apt_gauge_whiptail "$label" "$@"; st=$?
         else
-            _apt_gauge_ui "$label ($(t ui_retry))" "$@"; st=$?
+            _apt_gauge_ui "$label" "$@"; st=$?
         fi
-        [ "$st" -ne 0 ] && tail -n 30 "$APTLOG" >>"$LOG"
-    fi
+        [ "$st" -eq 0 ] && return 0
+        say "--- apt failed (attempt $attempt) for: $* ---"
+        tail -n 20 "$APTLOG" >>"$LOG"
+        apt_repair
+        sleep 3
+    done
     return "$st"
 }
 
@@ -667,6 +662,28 @@ run_step() {
     done
     wait "$pid"; st=$?
     [ "$st" -eq 0 ] || die "$label" "$(tail -n 6 "$LOG")"
+}
+
+# run_step_status: spinner UI, returns the command status instead of dying.
+run_step_status() {
+    local label="$1"; shift
+    say "== $label"
+    if [ "$AUTO" = 1 ] || [ "$UI_ACTIVE" != 1 ]; then
+        infobox "$(t working "$label")"
+        "$@" >>"$LOG" 2>&1
+        return $?
+    fi
+    UI_TAIL="$LOG"
+    "$@" >>"$LOG" 2>&1 &
+    local pid=$! st
+    local spin='|/-\' i=0
+    while kill -0 "$pid" 2>/dev/null; do
+        i=$(( (i + 1) % 4 ))
+        ui_draw "$label" -1 "${spin:$i:1}  $(t ui_running)" ""
+        sleep 1
+    done
+    wait "$pid"; st=$?
+    return "$st"
 }
 
 # run_step_try: like run_step but returns the status instead of dying.
@@ -1116,15 +1133,30 @@ in_target() {
 
 step_debootstrap() {
     local base="apt,ca-certificates,gnupg,locales,sudo,systemd-sysv,kmod"
-    if command -v mmdebstrap >/dev/null 2>&1; then
-        run_step "$(t lbl_deboot)" env DEBIAN_FRONTEND=noninteractive \
-            mmdebstrap --arch=amd64 --variant=minbase --include="$base" \
-            "$SUITE" "$TARGET" "$MIRROR"
-    else
-        run_step "$(t lbl_deboot)" env DEBIAN_FRONTEND=noninteractive \
-            debootstrap --arch=amd64 --variant=minbase --include="$base" \
-            "$SUITE" "$TARGET" "$MIRROR"
-    fi
+    local attempt st
+    cat > /tmp/penguix-apt-retries.conf <<'EOF'
+Acquire::Retries "5";
+Acquire::http::Timeout "30";
+Acquire::https::Timeout "30";
+EOF
+    require_network
+    for attempt in 1 2 3; do
+        if command -v mmdebstrap >/dev/null 2>&1; then
+            run_step_status "$(t lbl_deboot)" env DEBIAN_FRONTEND=noninteractive \
+                mmdebstrap --arch=amd64 --variant=minbase --include="$base" \
+                --aptopt='Acquire::Retries "5"' "$SUITE" "$TARGET" "$MIRROR"; st=$?
+        else
+            APT_CONFIG=/tmp/penguix-apt-retries.conf run_step_status "$(t lbl_deboot)" \
+                env DEBIAN_FRONTEND=noninteractive debootstrap --arch=amd64 \
+                --variant=minbase --include="$base" "$SUITE" "$TARGET" "$MIRROR"; st=$?
+        fi
+        [ "$st" -eq 0 ] && return 0
+        say "base system attempt $attempt failed"
+        umount -R "$TARGET" >>"$LOG" 2>&1 || true
+        rm -rf "$TARGET"/* "$TARGET"/.[!.]* 2>/dev/null || true
+        sleep 5
+    done
+    die "$(t lbl_deboot)" "$(tail -n 8 "$LOG")"
 }
 
 step_sources() {
@@ -1143,13 +1175,22 @@ step_sources() {
     cat > "$TARGET/etc/apt/apt.conf.d/99penguix" <<'EOF'
 DPkg::Options { "--force-unsafe-io"; };
 Acquire::Languages "none";
+Acquire::Retries "5";
+Acquire::http::Timeout "30";
+Acquire::https::Timeout "30";
 EOF
     cat > "$TARGET/etc/dpkg/dpkg.cfg.d/99penguix" <<'EOF'
 path-exclude=/usr/share/doc/*
 path-include=/usr/share/doc/*/copyright
 path-exclude=/usr/share/man/*
 EOF
-    run_step "$(t lbl_aptupdate)" in_target apt-get update
+    local i upst=1
+    for i in 1 2 3; do
+        if run_step_try "$(t lbl_aptupdate)" in_target apt-get update; then upst=0; break; fi
+        say "apt-get update failed (attempt $i)"
+        sleep 3
+    done
+    [ "$upst" -eq 0 ] || die "$(t lbl_aptupdate)" "$(tail -n 6 "$LOG")"
     if ! in_target getent hosts deb.debian.org >/dev/null 2>&1; then
         die "$(t net_bad)" "getent hosts deb.debian.org failed inside the chroot"
     fi
@@ -1160,14 +1201,20 @@ step_base_packages() {
         sudo locales tzdata console-setup keyboard-configuration
         nano curl ca-certificates gnupg net-tools iproute2
         network-manager firmware-linux-free os-prober zram-tools"
+    local boot
 
     if [ "$UEFI" = 1 ]; then
-        pkgs="$pkgs grub-efi-amd64 grub-efi-amd64-signed shim-signed efibootmgr"
+        boot="grub-efi-amd64 grub-efi-amd64-signed shim-signed efibootmgr"
     else
-        pkgs="$pkgs grub-pc-bin"
+        boot="grub-pc-bin"
     fi
 
-    apt_install "$(t lbl_base)" $pkgs || die "$(t lbl_base)" "$(tail -n 6 "$APTLOG")"
+    if ! apt_install "$(t lbl_base)" $pkgs $boot; then
+        say "warning: base install with signed boot chain failed; retrying unsigned"
+        [ "$UEFI" = 1 ] && boot="grub-efi-amd64 efibootmgr"
+        apt_install "$(t lbl_base)" $pkgs $boot ||
+            die "$(t lbl_base)" "$(tail -n 6 "$APTLOG")"
+    fi
 
     if [ -f "$TARGET/etc/apt/sources.list.d/penguix.list" ]; then
         apt_install "$(t lbl_penguix)" penguix-base-files penguix-desktop-settings \
@@ -1260,7 +1307,7 @@ step_profile() {
     [ -n "$pkgs" ] || { say "no software profile selected"; return 0; }
 
     apt_install "$(t lbl_software "$SYS_PROFILE")" $pkgs ||
-        die "$(t lbl_software "$SYS_PROFILE")" "$(tail -n 8 "$APTLOG")"
+        say "warning: software profile $SYS_PROFILE could not be installed"
     in_target apt-get clean >>"$LOG" 2>&1 || true
 }
 
@@ -1334,7 +1381,7 @@ EOF
 
     printf 'LANG=%s\nLANGUAGE=%s\n' "$LOCALE" "${LOCALE%%_*}" > "$TARGET/etc/default/locale"
     printf '%s UTF-8\n' "$LOCALE" > "$TARGET/etc/locale.gen"
-    run_step "$(t lbl_locale)" in_target locale-gen
+    run_step_try "$(t lbl_locale)" in_target locale-gen || say "warning: locale-gen failed"
 
     ln -sf "/usr/share/zoneinfo/$TIMEZONE" "$TARGET/etc/localtime"
     printf '%s\n' "$TIMEZONE" > "$TARGET/etc/timezone"
@@ -1380,7 +1427,7 @@ EOF
 
     if in_target dpkg -s zram-tools >/dev/null 2>&1; then
         printf 'ALGO=zstd\nPERCENT=50\n' > "$TARGET/etc/default/zramswap"
-        run_step "$(t lbl_zram)" in_target systemctl enable zramswap.service
+        run_step_try "$(t lbl_zram)" in_target systemctl enable zramswap.service || true
     fi
 }
 
@@ -1411,7 +1458,7 @@ step_bootloader() {
     fi
     run_step "$(t lbl_grubcfg)" in_target update-grub
     if [ -x "$TARGET/usr/sbin/plymouth-set-default-theme" ]; then
-        run_step "$(t lbl_theme)" in_target plymouth-set-default-theme -R penguix
+        run_step_try "$(t lbl_theme)" in_target plymouth-set-default-theme -R penguix || true
     fi
     local kver
     kver=$(ls "$TARGET/lib/modules" 2>/dev/null | head -1)
