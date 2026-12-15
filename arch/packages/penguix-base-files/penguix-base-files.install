@@ -9,6 +9,10 @@ post_install() {
     if ! grep -q '^\[penguix\]' /etc/pacman.conf 2>/dev/null; then
         printf '\n[penguix]\nSigLevel = Required DatabaseOptional\nServer = https://oyunhhs1919-create.github.io/penguix/arch/x86_64\n' >> /etc/pacman.conf
     fi
+    if grep -q '^#\[multilib\]' /etc/pacman.conf 2>/dev/null; then
+        sed -i 's/^#\[multilib\]/[multilib]/' /etc/pacman.conf
+        sed -i '/^\[multilib\]/{n;s/^#//}' /etc/pacman.conf
+    fi
     if command -v mkinitcpio >/dev/null 2>&1; then
         mkinitcpio -P >/dev/null 2>&1 || true
     fi

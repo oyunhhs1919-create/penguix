@@ -6,7 +6,7 @@ pkgdesc="Penguix package category: gaming"
 arch=('any')
 url="https://oyunhhs1919-create.github.io/penguix"
 license=('MIT')
-depends=('steam' 'wine' 'winetricks' 'gamemode' 'lib32-gamemode' 'mangohud' 'lib32-mangohud' 'lutris' 'heroic-games-launcher' 'discord')
+depends=('steam' 'wine' 'winetricks' 'gamemode' 'lib32-gamemode' 'mangohud' 'lib32-mangohud' 'lutris' 'discord')
 options=('!strip')
 source=()
 

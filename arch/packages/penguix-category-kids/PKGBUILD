@@ -6,7 +6,7 @@ pkgdesc="Penguix package category: kids"
 arch=('any')
 url="https://oyunhhs1919-create.github.io/penguix"
 license=('MIT')
-depends=('gcompris' 'tuxpaint' 'scratch' 'sugar' 'childsplay' 'tuxmath' 'tuxtype')
+depends=('gcompris' 'tuxpaint')
 options=('!strip')
 source=()
 
