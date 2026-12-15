@@ -430,7 +430,7 @@ cmd_power() {
 main() {
   local sub="${1:-}"; [ $# -gt 0 ] && shift
   case "$sub" in
-    ""|-h|--help|help) usage ;;
+    ""|-h|--help|help|usage) usage ;;
     install|i) cmd_install "$@" ;; remove|rm) cmd_remove "$@" ;; purge) cmd_purge "$@" ;;
     search|s) cmd_search "$@" ;; show) cmd_show "$@" ;; list|ls) cmd_list "$@" ;; files) cmd_files "$@" ;;
     refresh) cmd_refresh ;; update|up) cmd_update ;; upgrade) cmd_upgrade ;; info) cmd_info ;; clean) cmd_clean ;;
