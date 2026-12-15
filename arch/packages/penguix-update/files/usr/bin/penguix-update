@@ -1,0 +1,61 @@
+#!/bin/bash
+set -uo pipefail
+
+export NEWT_COLORS='
+root=,black
+window=,black
+border=yellow,black
+title=yellow,black
+textbox=white,black
+button=black,yellow
+actbutton=white,red
+listbox=white,black
+actlistbox=black,yellow
+'
+
+TITLE="Penguix Updater"
+
+need_root() {
+  if [ "$(id -u)" -ne 0 ]; then
+    exec sudo -- "$0" "$@"
+  fi
+}
+
+run_step() {
+  local label="$1"; shift
+  local log
+  log=$(mktemp)
+  if "$@" >"$log" 2>&1; then
+    whiptail --title "$TITLE" --msgbox "$label tamamlandi." 10 60
+  else
+    whiptail --title "$TITLE (hata)" --scrolltext --textbox "$log" 22 78
+  fi
+  rm -f "$log"
+}
+
+apt_update() {
+  pacman -Syu --noconfirm
+}
+
+cleanup() {
+  pacman -Rns $(pacman -Qtdq 2>/dev/null) -y
+  pacman -Sc
+}
+
+need_root "$@"
+
+while true; do
+  choice=$(whiptail --title "$TITLE" --menu "What do you want to do?" 18 66 8 \
+    "1" "Update system (apt)" \
+    "2" "Driver manager" \
+    "3" "System cleanup" \
+    "0" "Exit" 3>&1 1>&2 2>&3) || exit 0
+
+  case "$choice" in
+    1) run_step "System update" apt_update ;;
+    2) if command -v tux >/dev/null 2>&1; then tux driver; else \
+         whiptail --title "$TITLE" --msgbox "tux is not installed." 9 50; fi ;;
+    3) run_step "Cleanup" cleanup ;;
+    0) exit 0 ;;
+  esac
+done

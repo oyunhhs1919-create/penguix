@@ -1,0 +1,14 @@
+#!/bin/bash
+# pbat - battery and power profile
+set -uo pipefail
+found=0
+for b in /sys/class/power_supply/BAT*; do
+  [ -e "$b" ] || continue
+  found=1
+  cap=$(cat "$b/capacity" 2>/dev/null || echo "?")
+  st=$(cat "$b/status" 2>/dev/null || echo "?")
+  printf 'battery %-4s %3s%%  %s\n' "$(basename "$b")" "$cap" "$st"
+done
+[ "$found" = 0 ] && echo "pbat: no battery (desktop or virtual machine)"
+command -v powerprofilesctl >/dev/null 2>&1 && printf 'profile      %s\n' "$(powerprofilesctl get 2>/dev/null)"
+command -v tlp-stat >/dev/null 2>&1 && sudo tlp-stat -s 2>/dev/null | grep -E 'Mode|Power' | head -3

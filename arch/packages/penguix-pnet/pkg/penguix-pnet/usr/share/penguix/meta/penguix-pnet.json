@@ -1,0 +1,28 @@
+{
+  "name": "penguix-pnet",
+  "group": "tools",
+  "summary": "pnet - network check in one command",
+  "description": "Tests the default gateway, name resolution and HTTPS in a few seconds. Use it first when the network feels broken.",
+  "depends": [
+    "bash",
+    "iproute2",
+    "curl"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pnet",
+      "note": ""
+    },
+    {
+      "title": "Run the check",
+      "cmd": "pnet",
+      "note": ""
+    },
+    {
+      "title": "Test a specific name",
+      "cmd": "pnet && pdns example.com",
+      "note": ""
+    }
+  ]
+}

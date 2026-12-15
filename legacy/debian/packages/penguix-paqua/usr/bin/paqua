@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+import signal, sys
+
+def _cleanup(*_):
+    sys.stdout.write("\x1b[0m\x1b[?25h\x1b[?1049l")
+    sys.stdout.flush()
+    raise SystemExit(0)
+"""paqua - a small aquarium with swimming penguins."""
+import random, shutil, time
+
+FISH = [">><>", "<><", "><>"]
+PENGUIN = ["  .--.", " (o o)", " /(  )\\", "  ^^^"]
+
+
+def main():
+    signal.signal(signal.SIGINT, _cleanup)
+    signal.signal(signal.SIGTERM, _cleanup)
+    sys.stdout.write("\x1b[?1049h\x1b[?25l\x1b[2J")
+    w, h = shutil.get_terminal_size(fallback=(80, 24))
+    w, h = max(30, w), max(12, h)
+    fish = [{"x": random.randint(0, w - 4), "y": random.randint(1, h - 5),
+             "d": random.choice((-1, 1)), "g": random.choice(FISH),
+             "c": random.choice([208, 220, 39, 213])} for _ in range(8)]
+    peng = {"x": w // 2, "y": h // 2, "d": 1}
+    bubbles = [{"x": random.randint(0, w - 1), "y": random.randint(0, h - 1)} for _ in range(12)]
+    while True:
+        out = ["\x1b[2J"]
+        for b in bubbles:
+            b["y"] -= 1
+            if b["y"] < 0:
+                b["y"] = h - 1
+                b["x"] = random.randint(0, w - 1)
+            out.append(f"\x1b[{b['y']+1};{b['x']+1}H\x1b[38;5;45mo")
+        for f in fish:
+            f["x"] += f["d"]
+            if f["x"] < 0 or f["x"] > w - len(f["g"]):
+                f["d"] *= -1
+                f["x"] = max(0, min(w - len(f["g"]), f["x"]))
+            out.append(f"\x1b[{f['y']+1};{f['x']+1}H\x1b[38;5;{f['c']}m{f['g']}")
+        peng["x"] += peng["d"]
+        if peng["x"] <= 0 or peng["x"] >= w - 9:
+            peng["d"] *= -1
+        for i, line in enumerate(PENGUIN):
+            out.append(f"\x1b[{peng['y']+i+1};{peng['x']+1}H\x1b[38;5;15m{line}")
+        out.append(f"\x1b[{h};1H\x1b[38;5;240m" + "~" * w)
+        sys.stdout.write("".join(out))
+        sys.stdout.flush()
+        time.sleep(0.15)
+
+
+if __name__ == "__main__":
+    main()

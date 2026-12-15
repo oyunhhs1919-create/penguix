@@ -1,0 +1,26 @@
+penguix-pwhy
+============
+
+pwhy - explain why a package is installed
+
+Tells you whether you installed a package by hand or a dependency pulled it in, plus which installed packages depend on it.
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+  - apt
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pwhy
+
+  Ask about a package
+    $ pwhy libpng16-16
+
+Install or remove
+-----------------
+  sudo tux install penguix-pwhy
+  sudo tux remove penguix-pwhy
+
+Maintainer: Huseyin Deger <root@penguix.local>

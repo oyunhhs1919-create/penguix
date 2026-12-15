@@ -1,0 +1,25 @@
+penguix-pbounce
+===============
+
+pbounce - bouncing logo
+
+The word PENGUIX bounces around the window and changes colour on every wall.
+
+Packages installed by this meta package
+---------------------------------------
+  - python3
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pbounce
+
+  Start bouncing
+    $ pbounce
+
+Install or remove
+-----------------
+  sudo tux install penguix-pbounce
+  sudo tux remove penguix-pbounce
+
+Maintainer: Huseyin Deger <root@penguix.local>

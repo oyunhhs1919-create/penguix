@@ -1,0 +1,15 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-pfind
+pkgver=1.0
+pkgrel=1
+pkgdesc="pfind - find files by name, size and age"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('bash' 'findutils')
+options=('!strip')
+source=()
+
+package() {
+    cp -a "$startdir/files/." "$pkgdir/"
+}

@@ -1,0 +1,26 @@
+penguix-psnake
+==============
+
+psnake - snake game
+
+The classic snake: arrow keys move, q quits, food makes the snake longer and faster.
+
+Packages installed by this meta package
+---------------------------------------
+  - python3
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-psnake
+
+  Play
+    $ psnake
+    Arrow keys to steer, q to quit.
+
+Install or remove
+-----------------
+  sudo tux install penguix-psnake
+  sudo tux remove penguix-psnake
+
+Maintainer: Huseyin Deger <root@penguix.local>

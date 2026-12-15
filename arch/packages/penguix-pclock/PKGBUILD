@@ -1,0 +1,15 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-pclock
+pkgver=1.0
+pkgrel=1
+pkgdesc="pclock - large terminal clock"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('python')
+options=('!strip')
+source=()
+
+package() {
+    cp -a "$startdir/files/." "$pkgdir/"
+}

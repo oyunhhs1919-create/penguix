@@ -1,0 +1,25 @@
+penguix-pplasma
+===============
+
+pplasma - plasma field
+
+Smooth waves of colour made from overlapping sine fields.
+
+Packages installed by this meta package
+---------------------------------------
+  - python3
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pplasma
+
+  Start plasma
+    $ pplasma
+
+Install or remove
+-----------------
+  sudo tux install penguix-pplasma
+  sudo tux remove penguix-pplasma
+
+Maintainer: Huseyin Deger <root@penguix.local>

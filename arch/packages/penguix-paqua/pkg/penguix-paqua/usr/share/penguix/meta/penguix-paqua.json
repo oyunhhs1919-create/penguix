@@ -1,0 +1,21 @@
+{
+  "name": "penguix-paqua",
+  "group": "visual",
+  "summary": "paqua - aquarium with penguins",
+  "description": "Fish swim, bubbles rise and a penguin walks along the floor.",
+  "depends": [
+    "python3"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-paqua",
+      "note": ""
+    },
+    {
+      "title": "Open the aquarium",
+      "cmd": "paqua",
+      "note": ""
+    }
+  ]
+}

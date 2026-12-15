@@ -1,0 +1,29 @@
+penguix-ptemp
+=============
+
+ptemp - temperatures from every sensor
+
+Reads thermal zones and hwmon sensors, deduplicates them and colours the output: green below 70 C, yellow to 85 C, red above.
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+  - coreutils
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-ptemp
+
+  Read the sensors
+    $ ptemp
+
+  Watch it once per second
+    $ watch -n1 ptemp
+
+Install or remove
+-----------------
+  sudo tux install penguix-ptemp
+  sudo tux remove penguix-ptemp
+
+Maintainer: Huseyin Deger <root@penguix.local>

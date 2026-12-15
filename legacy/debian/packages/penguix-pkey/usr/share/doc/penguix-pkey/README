@@ -1,0 +1,29 @@
+penguix-pkey
+============
+
+pkey - create and show an SSH key
+
+Creates an ed25519 key if there is none, prints the public key and can copy it to a server in one step.
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+  - openssh-client
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pkey
+
+  Create and show the key
+    $ pkey
+
+  Copy it to a server
+    $ pkey user@192.168.1.20
+
+Install or remove
+-----------------
+  sudo tux install penguix-pkey
+  sudo tux remove penguix-pkey
+
+Maintainer: Huseyin Deger <root@penguix.local>

@@ -1,0 +1,15 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-pbig
+pkgver=1.0
+pkgrel=1
+pkgdesc="pbig - find the largest files under a path"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('bash' 'coreutils' 'findutils')
+options=('!strip')
+source=()
+
+package() {
+    cp -a "$startdir/files/." "$pkgdir/"
+}

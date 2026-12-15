@@ -1,0 +1,25 @@
+penguix-pstars
+==============
+
+pstars - warp starfield
+
+Stars fly past the camera. Good for a spare monitor or a demo.
+
+Packages installed by this meta package
+---------------------------------------
+  - python3
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pstars
+
+  Start warp
+    $ pstars
+
+Install or remove
+-----------------
+  sudo tux install penguix-pstars
+  sudo tux remove penguix-pstars
+
+Maintainer: Huseyin Deger <root@penguix.local>

@@ -1,0 +1,7 @@
+
+  Welcome to Penguix 1.0
+
+  * Update system     : sudo penguix-update
+  * Install packages  : sudo tux install <paket>
+  * Driver manager    : sudo tux driver
+

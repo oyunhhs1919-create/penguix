@@ -1,0 +1,21 @@
+{
+  "name": "penguix-pfire",
+  "group": "visual",
+  "summary": "pfire - fire in the terminal",
+  "description": "A flame that burns at the bottom of the window and licks upward.",
+  "depends": [
+    "python3"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pfire",
+      "note": ""
+    },
+    {
+      "title": "Light the fire",
+      "cmd": "pfire",
+      "note": ""
+    }
+  ]
+}

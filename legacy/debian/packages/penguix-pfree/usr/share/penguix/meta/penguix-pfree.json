@@ -1,0 +1,27 @@
+{
+  "name": "penguix-pfree",
+  "group": "tools",
+  "summary": "pfree - disk usage with colour warnings",
+  "description": "Lists every real filesystem with its usage. Mounts above 70 percent turn yellow, above 85 percent red. The threshold is configurable with PFREE_WARN.",
+  "depends": [
+    "bash",
+    "coreutils"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pfree",
+      "note": ""
+    },
+    {
+      "title": "Show disk usage",
+      "cmd": "pfree",
+      "note": ""
+    },
+    {
+      "title": "Change the warning level",
+      "cmd": "PFREE_WARN=95 pfree",
+      "note": ""
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-base-files
+pkgver=1.6
+pkgrel=1
+pkgdesc="Penguix identity, branding and default themes"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('filesystem')
+install=penguix-base-files.install
+options=('!strip')
+source=()
+
+package() {
+    cp -a "$startdir/files/." "$pkgdir/"
+}

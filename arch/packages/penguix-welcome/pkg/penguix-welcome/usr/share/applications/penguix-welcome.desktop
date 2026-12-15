@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Penguix Welcome
+Comment=First-run helper for Penguix
+Exec=penguix-welcome
+Icon=penguix-logo
+Terminal=false
+Categories=System;

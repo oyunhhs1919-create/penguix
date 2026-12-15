@@ -1,0 +1,30 @@
+name: arch-iso
+on:
+  workflow_dispatch:
+  push:
+    paths: ['arch/archiso/**', '.github/workflows/arch-iso.yml']
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ISO
+        env:
+          PENGUIX_GPG_KEY: ${{ secrets.PENGUIX_GPG_KEY }}
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm --needed base-devel git gnupg archiso github-cli
+          useradd -m builder || true
+          chown -R builder /__w
+          su builder -c 'cd /__w/penguix/penguix && ./arch/repo/build-repo.sh'
+          ./arch/archiso/build-iso.sh
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view iso-latest >/dev/null 2>&1 || gh release create iso-latest
+          gh release upload iso-latest out/penguix-*.iso --clobber
+          ./arch/tools/publish.sh

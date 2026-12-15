@@ -1,0 +1,17 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-desktop-settings
+pkgver=1.0
+pkgrel=1
+pkgdesc="Penguix desktop defaults, sysctl tuning and shell setup"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('penguix-base-files')
+optdepends=('papirus-icon-theme' 'zram-generator' 'earlyoom')
+install=penguix-desktop-settings.install
+options=('!strip')
+source=()
+
+package() {
+    cp -a "$startdir/files/." "$pkgdir/"
+}

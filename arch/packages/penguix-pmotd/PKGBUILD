@@ -1,0 +1,15 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-pmotd
+pkgver=1.0
+pkgrel=1
+pkgdesc="pmotd - the Penguix message of the day"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('bash' 'pacman')
+options=('!strip')
+source=()
+
+package() {
+    cp -a "$startdir/files/." "$pkgdir/"
+}

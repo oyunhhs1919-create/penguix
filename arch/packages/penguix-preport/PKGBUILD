@@ -1,0 +1,15 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-preport
+pkgver=1.0
+pkgrel=1
+pkgdesc="preport - collect a support bundle"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('bash' 'coreutils' 'systemd')
+options=('!strip')
+source=()
+
+package() {
+    cp -a "$startdir/files/." "$pkgdir/"
+}

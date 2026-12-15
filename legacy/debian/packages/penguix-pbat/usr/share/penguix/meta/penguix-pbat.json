@@ -1,0 +1,26 @@
+{
+  "name": "penguix-pbat",
+  "group": "tools",
+  "summary": "pbat - battery and power profile",
+  "description": "Prints charge, state and power profile. On a desktop it says so instead of failing.",
+  "depends": [
+    "bash"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pbat",
+      "note": ""
+    },
+    {
+      "title": "Check the battery",
+      "cmd": "pbat",
+      "note": ""
+    },
+    {
+      "title": "Show it in a status bar",
+      "cmd": "pbat | head -1",
+      "note": ""
+    }
+  ]
+}

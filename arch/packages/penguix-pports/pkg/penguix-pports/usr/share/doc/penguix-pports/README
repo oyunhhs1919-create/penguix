@@ -1,0 +1,30 @@
+penguix-pports
+==============
+
+pports - listening ports and the process behind them
+
+One table of every listening TCP and UDP socket with the owning program. No more remembering ss flags.
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+  - iproute2
+  - gawk
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pports
+
+  List all listeners
+    $ pports
+
+  Check one port
+    $ pports | grep 8080
+
+Install or remove
+-----------------
+  sudo tux install penguix-pports
+  sudo tux remove penguix-pports
+
+Maintainer: Huseyin Deger <root@penguix.local>

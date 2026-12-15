@@ -1,0 +1,21 @@
+{
+  "name": "penguix-psnake",
+  "group": "visual",
+  "summary": "psnake - snake game",
+  "description": "The classic snake: arrow keys move, q quits, food makes the snake longer and faster.",
+  "depends": [
+    "python3"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-psnake",
+      "note": ""
+    },
+    {
+      "title": "Play",
+      "cmd": "psnake",
+      "note": "Arrow keys to steer, q to quit."
+    }
+  ]
+}

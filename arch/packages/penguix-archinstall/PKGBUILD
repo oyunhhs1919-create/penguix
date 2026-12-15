@@ -1,0 +1,17 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-archinstall
+pkgver=1.0
+pkgrel=1
+pkgdesc="Penguix archinstall profile and desktop presets"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('archinstall')
+install=penguix-archinstall.install
+options=('!strip')
+source=()
+
+package() {
+    install -Dm644 "$startdir/files/etc/archinstall/penguix.json" \
+        "$pkgdir/etc/archinstall/penguix.json"
+}

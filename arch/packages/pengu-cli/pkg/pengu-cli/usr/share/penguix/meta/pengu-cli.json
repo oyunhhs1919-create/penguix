@@ -1,0 +1,47 @@
+{
+  "name": "pengu-cli",
+  "group": "system",
+  "summary": "The tux command: packages, updates, drivers, profiles and power",
+  "description": "One command for daily work. tux wraps apt with short names, typo suggestions, a health check, software profiles, the Driver Hub and power management.",
+  "depends": [
+    "apt",
+    "bash"
+  ],
+  "commands": [
+    {
+      "title": "Install a package",
+      "cmd": "sudo tux install firefox-esr",
+      "note": "Searches the Arch and Penguix repositories together."
+    },
+    {
+      "title": "Search",
+      "cmd": "tux search video editor",
+      "note": ""
+    },
+    {
+      "title": "Full system update",
+      "cmd": "sudo tux update",
+      "note": "Refreshes lists and upgrades packages."
+    },
+    {
+      "title": "Health check",
+      "cmd": "tux doctor",
+      "note": "Disk, services, updates, repository and hardware in one screen."
+    },
+    {
+      "title": "Switch software profile",
+      "cmd": "sudo tux profile standard",
+      "note": "minimal | standard | developer"
+    },
+    {
+      "title": "Install hardware drivers",
+      "cmd": "sudo tux driver",
+      "note": "Detects NVIDIA, AMD and Intel hardware."
+    },
+    {
+      "title": "Power profile",
+      "cmd": "sudo tux power balanced",
+      "note": "powersave | balanced"
+    }
+  ]
+}

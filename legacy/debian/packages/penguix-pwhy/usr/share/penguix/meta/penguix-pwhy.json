@@ -1,0 +1,22 @@
+{
+  "name": "penguix-pwhy",
+  "group": "tools",
+  "summary": "pwhy - explain why a package is installed",
+  "description": "Tells you whether you installed a package by hand or a dependency pulled it in, plus which installed packages depend on it.",
+  "depends": [
+    "bash",
+    "apt"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pwhy",
+      "note": ""
+    },
+    {
+      "title": "Ask about a package",
+      "cmd": "pwhy libpng16-16",
+      "note": ""
+    }
+  ]
+}

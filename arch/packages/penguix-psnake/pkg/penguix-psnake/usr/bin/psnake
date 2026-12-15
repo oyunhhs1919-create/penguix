@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""psnake - snake for the terminal."""
+import random, select, shutil, signal, sys, termios, time, tty
+
+OLD = None
+
+
+def cleanup(*_):
+    sys.stdout.write("\x1b[0m\x1b[?25h\x1b[?1049l")
+    sys.stdout.flush()
+    if OLD is not None:
+        try:
+            termios.tcsetattr(sys.stdin, termios.TCSADRAIN, OLD)
+        except Exception:
+            pass
+    raise SystemExit(0)
+
+
+def main():
+    global OLD
+    OLD = termios.tcgetattr(sys.stdin)
+    tty.setcbreak(sys.stdin.fileno())
+    signal.signal(signal.SIGINT, cleanup)
+    signal.signal(signal.SIGTERM, cleanup)
+    sys.stdout.write("\x1b[?1049h\x1b[?25l\x1b[2J")
+    w, h = shutil.get_terminal_size(fallback=(60, 20))
+    w, h = min(w, 100), max(10, h - 2)
+    snake = [(w // 2, h // 2), (w // 2 - 1, h // 2), (w // 2 - 2, h // 2)]
+    d = (1, 0)
+    food = (random.randrange(1, w - 1), random.randrange(1, h - 1))
+    score = 0
+    delay = 0.12
+
+    def draw():
+        out = ["\x1b[2J", f"\x1b[1;1H\x1b[38;5;220mpsnake  score {score}  (q to quit)"]
+        fx, fy = food
+        out.append(f"\x1b[{fy+2};{fx+1}H\x1b[38;5;196m@")
+        for i, (x, y) in enumerate(snake):
+            ch = "O" if i == 0 else "o"
+            color = 46 if i == 0 else 34
+            out.append(f"\x1b[{y+2};{x+1}H\x1b[38;5;{color}m{ch}")
+        sys.stdout.write("".join(out))
+        sys.stdout.flush()
+
+    while True:
+        if select.select([sys.stdin], [], [], 0)[0]:
+            key = sys.stdin.read(1)
+            if key in "qQ":
+                break
+            if key == "\x1b":
+                seq = sys.stdin.read(2)
+                d = {"[A": (0, -1), "[B": (0, 1), "[C": (1, 0), "[D": (-1, 0)}.get(seq, d)
+        hx, hy = snake[0]
+        nx, ny = (hx + d[0]) % w, (hy + d[1]) % h
+        if (nx, ny) in snake[1:]:
+            sys.stdout.write(f"\x1b[{h+3};1H\x1b[31mGame over. score {score}\x1b[0m\n")
+            break
+        snake.insert(0, (nx, ny))
+        if (nx, ny) == food:
+            score += 10
+            while True:
+                food = (random.randrange(1, w - 1), random.randrange(1, h - 1))
+                if food not in snake:
+                    break
+            delay = max(0.05, delay - 0.003)
+        else:
+            snake.pop()
+        draw()
+        time.sleep(delay)
+    cleanup()
+
+
+if __name__ == "__main__":
+    main()

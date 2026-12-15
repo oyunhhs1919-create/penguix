@@ -1,61 +1,42 @@
-# Penguix yol haritasi
+# Penguix yol haritası (Arch)
 
-Durum isaretleri: `[x]` bitti, `[~]` kismen, `[ ]` baslamadi
+Durum: `[x]` bitti, `[~]` kısmen, `[ ]` başlamadı
 
-## M0 - Kararlar ve markalama  `[x]`
-- [x] Isim: Penguix
-- [x] Taban: Debian Testing snapshot (Kali modeli)
-- [x] Kurulumcu: d-i + tasksel
-- [x] Tux ASCII logo, PNG logo, duvar kagitlari (1920/2560/3840)
-- [x] fastfetch varsayilan config: `--logo linux`, sari anahtarlar
-- [x] GRUB temasi, Plymouth "yuruyen Tux" temasi, SDDM temasi
-- [x] os-release / lsb-release / issue / motd
+## M0 - Arch'a geçiş  `[x]`
+- [x] Debian kodu `legacy/debian` altına arşivlendi
+- [x] 36 Debian paketi Arch PKGBUILD'ine çevrildi
+- [x] `penguix-archinstall` (archinstall profili) eklendi
+- [x] Tux ASCII/PNG, duvar kağıtları, fastfetch (sarı anahtarlar), GRUB/Plymouth/SDDM
+- [x] os-release / lsb-release / issue / motd → Arch (`ID_LIKE=arch`)
 
-## M1 - Minimal kok dosya sistemi  `[~]`
-- [x] Kendi .deb paketleri (base-files, desktop-settings, tux, welcome, update)
-- [x] `tools/build-rootfs.sh` (mmdebstrap)
-- [ ] Ilk basarili rootfs build (CI'da dogrulanacak)
+## M1 - pacman deposu  `[x]`
+- [x] `repo-add` ile `penguix.db.tar.gz` üretimi (yerel: 37 paket)
+- [x] `penguix-archive-keyring` + `pacman-key`
+- [x] `[penguix]` pacman.conf
+- [x] CI `arch-repo` workflow
 
-## M2 - Kurulum ISO  `[ ]`
-- [x] preseed dosyasi (Ingilizce arayuz, tr klavye, snapshot mirror)
-- [x] tasksel gorevleri (14 masaustu + 4 profil + temel gorevler)
-- [x] ISO grub menuleri
-- [ ] `tools/build-iso.sh` ile ilk ISO
+## M2 - ISO  `[~]`
+- [x] archiso profili (releng + Penguix katmanı)
+- [x] `archinstall` + `/root/penguix.json` + tty1 otomatik başlatma
+- [ ] CI'da `mkarchiso` ile ilk ISO
 - [ ] QEMU smoke test
 
-## M2b - d-i markalama  `[ ]`
-- [ ] `main-menu` udeb yamasi (baslik satiri)
-- [ ] acilis ekrani logosu
-- [ ] "Penguix yukleniyor" metinleri
+## M3 - Masaüstü profilleri  `[x]`
+- [x] GNOME, XFCE, KDE Plasma, LXQt, COSMIC, Hyprland, i3wm (archinstall profilleri)
+- [x] LightDM/SDDM/GDM markalama
+- [ ] Her masaüstü için VM testi
 
-## M3 - Ilk acilis deneyimi  `[~]`
-- [x] `penguix-welcome` (GTK4 + whiptail yedek)
-- [x] `penguix-update` TUI
-- [x] Surucu yoneticisi (`tux driver`)
-- [x] Flatpak/Flathub hazir
-- [ ] Ilk acilis sihirbazi (dil, saat dilimi, tema)
-
-## M4 - Kendi depo ve cekirdek  `[~]`
-- [x] APT deposu altyapisi (apt-ftparchive + GPG imza)
-- [x] `penguix-archive-keyring` paketi
-- [x] Edge cekirdek fragment (sched-ext, preempt, BBR, zram, PSI)
-- [ ] `linux-image-penguix-edge` ilk basarili derleme
-- [ ] `linux-image-penguix-lts` meta paketi
+## M4 - İlk açılış  `[~]`
+- [x] `penguix-welcome`, `penguix-update` (pacman)
+- [x] `tux` CLI (pacman)
+- [ ] İlk açılış sihirbazı
 
 ## M5 - QA  `[ ]`
-- [ ] VM matrisi: 14 masaustu x (BIOS/UEFI)
-- [ ] Gercek donanim testi (NVIDIA, AMD, Intel)
-- [ ] Btrfs snapshot + rollback testi
-- [ ] Offline kurulum ISO
+- [ ] VM matrisi: masaüstleri × (BIOS/UEFI)
+- [ ] Gerçek donanım (NVIDIA/AMD/Intel)
+- [ ] Btrfs snapshot + rollback
 
-## v1.3 - Ileri  `[ ]`
-- [ ] Secure Boot (shim + MOK)
-- [ ] ARM64 / Raspberry Pi imaji
-- [ ] Kendi TUI kurulumcusu (d-i yerine)
-- [ ] Kullanici deposu (AUR benzeri)
-
-## Bilinen riskler
-1. Debian Testing kayar; snapshot tarihi sabit tutulmali.
-2. COSMIC ve Hyprland hala hizli degisiyor; "deneysel" etiketli.
-3. Edge cekirdek her surumde test ister.
-4. `ananicy-cpp` ve `scx-scheds` paket adlari Testing'de degisebilir.
+## Riskler
+1. archinstall JSON şeması sürümle değişebilir; CI'da test edilmeli.
+2. archiso `mkarchiso` root/loop ister; CI'da `--privileged` şart.
+3. Penguix GPG anahtarı CI secret olarak yönetilmeli.

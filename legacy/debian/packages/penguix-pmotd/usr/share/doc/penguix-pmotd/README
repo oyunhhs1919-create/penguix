@@ -1,0 +1,29 @@
+penguix-pmotd
+=============
+
+pmotd - the Penguix message of the day
+
+Prints a short status block at login: version, uptime, load, memory, disk and pending updates.
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+  - apt
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pmotd
+
+  Preview it
+    $ pmotd
+
+  Install it as /etc/motd
+    $ sudo pmotd --install
+
+Install or remove
+-----------------
+  sudo tux install penguix-pmotd
+  sudo tux remove penguix-pmotd
+
+Maintainer: Huseyin Deger <root@penguix.local>

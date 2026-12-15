@@ -1,0 +1,30 @@
+penguix-pnet
+============
+
+pnet - network check in one command
+
+Tests the default gateway, name resolution and HTTPS in a few seconds. Use it first when the network feels broken.
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+  - iproute2
+  - curl
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pnet
+
+  Run the check
+    $ pnet
+
+  Test a specific name
+    $ pnet && pdns example.com
+
+Install or remove
+-----------------
+  sudo tux install penguix-pnet
+  sudo tux remove penguix-pnet
+
+Maintainer: Huseyin Deger <root@penguix.local>

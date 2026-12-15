@@ -1,0 +1,18 @@
+#!/bin/bash
+# pkey - create and show an SSH key, optionally copy it to a host
+set -uo pipefail
+key="$HOME/.ssh/id_ed25519"
+if [ ! -f "$key" ]; then
+  mkdir -p "$HOME/.ssh"
+  chmod 700 "$HOME/.ssh"
+  ssh-keygen -t ed25519 -N "" -C "$(whoami)@$(hostname)" -f "$key" >/dev/null || exit 1
+  echo "pkey: created $key"
+else
+  echo "pkey: key already exists ($key)"
+fi
+echo
+cat "$key.pub"
+if [ -n "${1:-}" ]; then
+  echo
+  ssh-copy-id -i "$key.pub" "$1"
+fi

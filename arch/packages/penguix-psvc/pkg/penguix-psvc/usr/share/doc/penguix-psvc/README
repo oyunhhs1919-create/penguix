@@ -1,0 +1,32 @@
+penguix-psvc
+============
+
+psvc - short systemd service helper
+
+List failed units, list running services, restart a unit or read its last log lines without typing systemctl and journalctl.
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+  - systemd
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-psvc
+
+  Show failed units
+    $ psvc failed
+
+  Restart a service
+    $ sudo psvc restart bluetooth
+
+  Read its log
+    $ psvc logs bluetooth
+
+Install or remove
+-----------------
+  sudo tux install penguix-psvc
+  sudo tux remove penguix-psvc
+
+Maintainer: Huseyin Deger <root@penguix.local>

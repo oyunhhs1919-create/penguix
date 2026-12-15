@@ -1,0 +1,16 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-welcome
+pkgver=1.1
+pkgrel=1
+pkgdesc="Penguix welcome and first-run helper"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('python' 'libnewt')
+optdepends=('python-gobject' 'gtk4')
+options=('!strip')
+source=()
+
+package() {
+    cp -a "$startdir/files/." "$pkgdir/"
+}

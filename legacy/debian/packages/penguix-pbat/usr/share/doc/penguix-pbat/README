@@ -1,0 +1,28 @@
+penguix-pbat
+============
+
+pbat - battery and power profile
+
+Prints charge, state and power profile. On a desktop it says so instead of failing.
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pbat
+
+  Check the battery
+    $ pbat
+
+  Show it in a status bar
+    $ pbat | head -1
+
+Install or remove
+-----------------
+  sudo tux install penguix-pbat
+  sudo tux remove penguix-pbat
+
+Maintainer: Huseyin Deger <root@penguix.local>

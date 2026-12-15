@@ -1,0 +1,27 @@
+{
+  "name": "penguix-pbackup",
+  "group": "tools",
+  "summary": "pbackup - rsync your home and rotate copies",
+  "description": "Copies your home to a mounted drive with rsync, keeps the newest five copies and skips caches and trash.",
+  "depends": [
+    "bash",
+    "rsync"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pbackup",
+      "note": ""
+    },
+    {
+      "title": "Back up to a USB drive",
+      "cmd": "pbackup /media/usb",
+      "note": ""
+    },
+    {
+      "title": "Back up to a network mount",
+      "cmd": "pbackup /mnt/nas/backups",
+      "note": ""
+    }
+  ]
+}

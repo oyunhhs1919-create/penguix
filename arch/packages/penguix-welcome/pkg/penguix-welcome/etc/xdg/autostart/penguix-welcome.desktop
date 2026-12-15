@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Penguix Welcome
+Exec=sh -c 'test -f ~/.config/penguix/welcomed || penguix-welcome'
+Terminal=false
+OnlyShowIn=GNOME;KDE;XFCE;LXQt;MATE;Cinnamon;Budgie;COSMIC;

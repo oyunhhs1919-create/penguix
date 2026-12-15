@@ -1,0 +1,29 @@
+penguix-pupd
+============
+
+pupd - summary of pending updates
+
+Counts pending updates, separates security ones and prints the short list instead of the full apt output.
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+  - apt
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pupd
+
+  Check for updates
+    $ pupd
+
+  Apply them
+    $ sudo tux update
+
+Install or remove
+-----------------
+  sudo tux install penguix-pupd
+  sudo tux remove penguix-pupd
+
+Maintainer: Huseyin Deger <root@penguix.local>

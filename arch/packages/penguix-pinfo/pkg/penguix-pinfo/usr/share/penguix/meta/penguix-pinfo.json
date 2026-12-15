@@ -1,0 +1,27 @@
+{
+  "name": "penguix-pinfo",
+  "group": "tools",
+  "summary": "pinfo - one screen with everything about the system",
+  "description": "Shows host, system, kernel, uptime, CPU, load, memory, swap, disk and address in one block. --json prints the same data as JSON for scripts.",
+  "depends": [
+    "bash",
+    "coreutils"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pinfo",
+      "note": ""
+    },
+    {
+      "title": "Show the summary",
+      "cmd": "pinfo",
+      "note": ""
+    },
+    {
+      "title": "Use it in a script",
+      "cmd": "pinfo --json | jq .memory",
+      "note": "Requires jq."
+    }
+  ]
+}

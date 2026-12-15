@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+import signal, sys
+
+def _cleanup(*_):
+    sys.stdout.write("\x1b[0m\x1b[?25h\x1b[?1049l")
+    sys.stdout.flush()
+    raise SystemExit(0)
+"""prain - Matrix-style rain for the terminal."""
+import random, shutil, time
+
+
+def main():
+    signal.signal(signal.SIGINT, _cleanup)
+    signal.signal(signal.SIGTERM, _cleanup)
+    sys.stdout.write("\x1b[?1049h\x1b[?25l\x1b[2J")
+    w, h = shutil.get_terminal_size(fallback=(80, 24))
+    drops = [random.randint(-h, 0) for _ in range(w)]
+    glyphs = "0123456789ABCDEF#$%&*+=<>"
+    shades = ("\x1b[38;5;22m", "\x1b[38;5;34m", "\x1b[38;5;46m")
+    while True:
+        buf = []
+        for x in range(w):
+            y = drops[x]
+            if 0 <= y < h:
+                buf.append(f"\x1b[{y+1};{x+1}H{shades[2]}{random.choice(glyphs)}")
+            if 0 <= y - 1 < h:
+                buf.append(f"\x1b[{y};{x+1}H{shades[1]}{random.choice(glyphs)}")
+            if 0 <= y - 2 < h:
+                buf.append(f"\x1b[{y-1};{x+1}H{shades[0]}{random.choice(glyphs)}")
+            drops[x] += 1
+            if drops[x] > h + random.randint(0, 20):
+                drops[x] = random.randint(-30, -1)
+        sys.stdout.write("".join(buf))
+        sys.stdout.flush()
+        time.sleep(0.05)
+
+
+if __name__ == "__main__":
+    main()

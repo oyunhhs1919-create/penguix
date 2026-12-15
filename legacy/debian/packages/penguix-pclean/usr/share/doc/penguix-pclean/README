@@ -1,0 +1,29 @@
+penguix-pclean
+==============
+
+pclean - reclaim disk space safely
+
+Cleans the apt cache, old journal entries, thumbnails, stale /tmp files and unused packages. Prints how much space it freed.
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+  - apt
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pclean
+
+  See what it would do
+    $ sudo pclean --dry-run
+
+  Clean the system
+    $ sudo pclean
+
+Install or remove
+-----------------
+  sudo tux install penguix-pclean
+  sudo tux remove penguix-pclean
+
+Maintainer: Huseyin Deger <root@penguix.local>

@@ -1,0 +1,19 @@
+#!/bin/bash
+# ptemp - temperature readout from thermal zones and hwmon
+set -uo pipefail
+seen=""
+n=0
+for f in /sys/class/thermal/thermal_zone*/temp /sys/class/hwmon/hwmon*/temp*_input; do
+  [ -r "$f" ] || continue
+  v=$(cat "$f" 2>/dev/null) || continue
+  case "$v" in ''|*[!0-9]*) continue ;; esac
+  c=$((v / 1000))
+  [ "$c" -lt 5 ] && continue
+  name=$(cat "$(dirname "$f")/name" 2>/dev/null || echo sensor)
+  case " $seen " in *" $name "*) continue ;; esac
+  seen="$seen $name"
+  if [ "$c" -ge 85 ]; then color='\033[31m'; elif [ "$c" -ge 70 ]; then color='\033[33m'; else color='\033[32m'; fi
+  printf '%-20s %b%3s C\033[0m\n' "$name" "$color" "$c"
+  n=$((n + 1))
+done
+[ "$n" = 0 ] && echo "ptemp: no readable temperature sensors"

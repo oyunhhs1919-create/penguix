@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Penguix</title>
+  <g>
+    <ellipse cx="109" cy="312" rx="39" ry="78" fill="#16181e"/>
+    <ellipse cx="403" cy="312" rx="39" ry="78" fill="#16181e"/>
+    <ellipse cx="178" cy="465" rx="74" ry="41" fill="#fac81e"/>
+    <ellipse cx="334" cy="465" rx="74" ry="41" fill="#fac81e"/>
+    <ellipse cx="256" cy="311" rx="138" ry="161" fill="#16181e"/>
+    <ellipse cx="256" cy="164" rx="108" ry="136" fill="#16181e"/>
+    <ellipse cx="256" cy="343" rx="74" ry="111" fill="#fafafc"/>
+    <ellipse cx="224" cy="147" rx="28" ry="39" fill="#fafafc"/>
+    <ellipse cx="288" cy="147" rx="28" ry="39" fill="#fafafc"/>
+    <ellipse cx="228" cy="152" rx="14" ry="18" fill="#16181e"/>
+    <ellipse cx="292" cy="152" rx="14" ry="18" fill="#16181e"/>
+    <ellipse cx="226" cy="144" rx="5" ry="5" fill="#fafafc"/>
+    <ellipse cx="290" cy="144" rx="5" ry="5" fill="#fafafc"/>
+    <ellipse cx="256" cy="205" rx="34" ry="23" fill="#f39c12"/>
+    <ellipse cx="256" cy="209" rx="24" ry="13" fill="#d6800c"/>
+  </g>
+</svg>

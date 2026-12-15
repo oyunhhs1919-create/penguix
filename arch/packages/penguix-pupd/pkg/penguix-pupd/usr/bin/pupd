@@ -1,0 +1,15 @@
+#!/bin/bash
+# pupd - summarize pending updates, security ones first
+set -uo pipefail
+list=$(pacman -Qu)
+if [ -z "$list" ]; then
+  echo "pupd: system is up to date"
+  exit 0
+fi
+total=$(printf '%s\n' "$list" | grep -c .)
+sec=$(printf '%s\n' "$list" | grep -ci security || true)
+printf 'pupd: %s update(s), %s security\n' "$total" "${sec:-0}"
+printf '%s\n' "$list" | grep -i security | cut -d/ -f1 | head -10 | sed 's/^/  security: /'
+printf '%s\n' "$list" | cut -d/ -f1 | head -15 | sed 's/^/  /'
+echo
+echo "run: sudo tux update"

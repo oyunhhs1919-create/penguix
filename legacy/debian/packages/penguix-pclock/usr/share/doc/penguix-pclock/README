@@ -1,0 +1,29 @@
+penguix-pclock
+==============
+
+pclock - large terminal clock
+
+A big five-row clock with the date under it. Redraws once a minute.
+
+Packages installed by this meta package
+---------------------------------------
+  - python3
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pclock
+
+  Show the clock
+    $ pclock
+
+  Use it as a login screen toy
+    $ pclock
+    Ctrl-C to leave.
+
+Install or remove
+-----------------
+  sudo tux install penguix-pclock
+  sudo tux remove penguix-pclock
+
+Maintainer: Huseyin Deger <root@penguix.local>

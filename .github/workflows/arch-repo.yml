@@ -1,0 +1,26 @@
+name: arch-repo
+on:
+  push:
+    paths: ['arch/packages/**', 'arch/repo/**', 'arch/tools/**', 'arch/site/**', '.github/workflows/arch-repo.yml']
+  workflow_dispatch:
+jobs:
+  repo:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build repo
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm --needed base-devel git gnupg
+          useradd -m builder || true
+          chown -R builder /__w
+          su builder -c 'cd /__w/penguix/penguix && ./arch/repo/build-repo.sh'
+      - name: Publish site
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd /__w/penguix/penguix
+          ./arch/tools/publish.sh

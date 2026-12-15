@@ -1,0 +1,16 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-archive-keyring
+pkgver=1.0
+pkgrel=1
+pkgdesc="GnuPG archive key for the Penguix package repository"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('pacman' 'gnupg')
+install=penguix-archive-keyring.install
+options=('!strip')
+source=()
+
+package() {
+    cp -a "$startdir/files/." "$pkgdir/"
+}

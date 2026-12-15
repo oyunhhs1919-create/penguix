@@ -1,0 +1,21 @@
+{
+  "name": "penguix-ppipes",
+  "group": "visual",
+  "summary": "ppipes - endless pipes",
+  "description": "A pipe grows in random directions and changes colour, like the old screensaver.",
+  "depends": [
+    "python3"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-ppipes",
+      "note": ""
+    },
+    {
+      "title": "Start drawing",
+      "cmd": "ppipes",
+      "note": ""
+    }
+  ]
+}

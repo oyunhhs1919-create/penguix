@@ -1,0 +1,25 @@
+penguix-paqua
+=============
+
+paqua - aquarium with penguins
+
+Fish swim, bubbles rise and a penguin walks along the floor.
+
+Packages installed by this meta package
+---------------------------------------
+  - python3
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-paqua
+
+  Open the aquarium
+    $ paqua
+
+Install or remove
+-----------------
+  sudo tux install penguix-paqua
+  sudo tux remove penguix-paqua
+
+Maintainer: Huseyin Deger <root@penguix.local>

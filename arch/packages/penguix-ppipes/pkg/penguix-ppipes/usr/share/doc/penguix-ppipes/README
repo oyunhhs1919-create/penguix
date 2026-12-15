@@ -1,0 +1,25 @@
+penguix-ppipes
+==============
+
+ppipes - endless pipes
+
+A pipe grows in random directions and changes colour, like the old screensaver.
+
+Packages installed by this meta package
+---------------------------------------
+  - python3
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-ppipes
+
+  Start drawing
+    $ ppipes
+
+Install or remove
+-----------------
+  sudo tux install penguix-ppipes
+  sudo tux remove penguix-ppipes
+
+Maintainer: Huseyin Deger <root@penguix.local>

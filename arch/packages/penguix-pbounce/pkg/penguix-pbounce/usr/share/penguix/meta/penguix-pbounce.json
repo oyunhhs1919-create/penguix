@@ -1,0 +1,21 @@
+{
+  "name": "penguix-pbounce",
+  "group": "visual",
+  "summary": "pbounce - bouncing logo",
+  "description": "The word PENGUIX bounces around the window and changes colour on every wall.",
+  "depends": [
+    "python3"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pbounce",
+      "note": ""
+    },
+    {
+      "title": "Start bouncing",
+      "cmd": "pbounce",
+      "note": ""
+    }
+  ]
+}

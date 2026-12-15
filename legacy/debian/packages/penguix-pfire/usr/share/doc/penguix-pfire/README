@@ -1,0 +1,25 @@
+penguix-pfire
+=============
+
+pfire - fire in the terminal
+
+A flame that burns at the bottom of the window and licks upward.
+
+Packages installed by this meta package
+---------------------------------------
+  - python3
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pfire
+
+  Light the fire
+    $ pfire
+
+Install or remove
+-----------------
+  sudo tux install penguix-pfire
+  sudo tux remove penguix-pfire
+
+Maintainer: Huseyin Deger <root@penguix.local>

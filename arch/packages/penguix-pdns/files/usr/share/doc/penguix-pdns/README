@@ -1,0 +1,30 @@
+penguix-pdns
+============
+
+pdns - compare DNS resolvers
+
+Resolves a name through the system resolver and three public ones, and shows the time each one took.
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+  - coreutils
+  - bind9-dnsutils
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pdns
+
+  Compare resolvers
+    $ pdns deb.arch.org
+
+  Test a local name
+    $ pdns printer.local
+
+Install or remove
+-----------------
+  sudo tux install penguix-pdns
+  sudo tux remove penguix-pdns
+
+Maintainer: Huseyin Deger <root@penguix.local>

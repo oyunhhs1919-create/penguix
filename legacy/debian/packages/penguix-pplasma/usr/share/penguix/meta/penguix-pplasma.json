@@ -1,0 +1,21 @@
+{
+  "name": "penguix-pplasma",
+  "group": "visual",
+  "summary": "pplasma - plasma field",
+  "description": "Smooth waves of colour made from overlapping sine fields.",
+  "depends": [
+    "python3"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pplasma",
+      "note": ""
+    },
+    {
+      "title": "Start plasma",
+      "cmd": "pplasma",
+      "note": ""
+    }
+  ]
+}

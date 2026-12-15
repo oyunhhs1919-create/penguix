@@ -1,0 +1,30 @@
+penguix-pdup
+============
+
+pdup - report duplicate files
+
+Hashes files larger than 1 MiB in a directory and lists the duplicates.
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+  - coreutils
+  - findutils
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pdup
+
+  Scan your home
+    $ pdup ~
+
+  Scan a photo archive
+    $ pdup /data/photos
+
+Install or remove
+-----------------
+  sudo tux install penguix-pdup
+  sudo tux remove penguix-pdup
+
+Maintainer: Huseyin Deger <root@penguix.local>

@@ -1,0 +1,21 @@
+{
+  "name": "penguix-pstars",
+  "group": "visual",
+  "summary": "pstars - warp starfield",
+  "description": "Stars fly past the camera. Good for a spare monitor or a demo.",
+  "depends": [
+    "python3"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pstars",
+      "note": ""
+    },
+    {
+      "title": "Start warp",
+      "cmd": "pstars",
+      "note": ""
+    }
+  ]
+}

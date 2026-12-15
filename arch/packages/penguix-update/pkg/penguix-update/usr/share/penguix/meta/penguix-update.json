@@ -1,0 +1,27 @@
+{
+  "name": "penguix-update",
+  "group": "system",
+  "summary": "Update menu: system update, drivers and cleanup",
+  "description": "A whiptail menu that updates the system with apt, opens the Driver Hub and cleans the package cache.",
+  "depends": [
+    "apt",
+    "whiptail"
+  ],
+  "commands": [
+    {
+      "title": "Open the update menu",
+      "cmd": "sudo penguix-update",
+      "note": ""
+    },
+    {
+      "title": "Driver manager",
+      "cmd": "sudo tux driver",
+      "note": "Also option 2 in the update menu."
+    },
+    {
+      "title": "Clean the package cache",
+      "cmd": "sudo pacman -Sc",
+      "note": "Also option 3 in the update menu."
+    }
+  ]
+}

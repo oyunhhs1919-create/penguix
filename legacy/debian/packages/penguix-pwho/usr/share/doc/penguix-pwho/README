@@ -1,0 +1,31 @@
+penguix-pwho
+============
+
+pwho - which program holds a port
+
+Answers the question that ss makes hard: what is running on port 3000?
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+  - iproute2
+  - gawk
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-pwho
+
+  Check port 8080
+    $ pwho 8080
+
+  Free the port
+    $ pwho 8080
+    Read the process name, then stop it with: sudo psvc restart <service>
+
+Install or remove
+-----------------
+  sudo tux install penguix-pwho
+  sudo tux remove penguix-pwho
+
+Maintainer: Huseyin Deger <root@penguix.local>

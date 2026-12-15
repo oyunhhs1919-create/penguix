@@ -1,0 +1,27 @@
+{
+  "name": "penguix-pmotd",
+  "group": "tools",
+  "summary": "pmotd - the Penguix message of the day",
+  "description": "Prints a short status block at login: version, uptime, load, memory, disk and pending updates.",
+  "depends": [
+    "bash",
+    "apt"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pmotd",
+      "note": ""
+    },
+    {
+      "title": "Preview it",
+      "cmd": "pmotd",
+      "note": ""
+    },
+    {
+      "title": "Install it as /etc/motd",
+      "cmd": "sudo pmotd --install",
+      "note": ""
+    }
+  ]
+}

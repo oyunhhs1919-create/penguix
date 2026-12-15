@@ -1,0 +1,9 @@
+#!/bin/bash
+# pbig - the largest files under a path
+set -uo pipefail
+path=${1:-$HOME}
+count=${2:-20}
+[ -d "$path" ] || { echo "pbig: not a directory: $path" >&2; exit 1; }
+echo "largest $count files under $path"
+find "$path" -xdev -type f -printf '%s\t%p\n' 2>/dev/null | sort -nr | head -n "$count" |
+  awk -F'\t' '{printf "%9.1f MiB  %s\n", $1/1048576, $2}'

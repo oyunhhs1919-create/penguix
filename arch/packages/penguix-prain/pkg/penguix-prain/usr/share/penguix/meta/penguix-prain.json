@@ -1,0 +1,21 @@
+{
+  "name": "penguix-prain",
+  "group": "visual",
+  "summary": "prain - Matrix style rain",
+  "description": "Green characters fall down the screen. Runs until you press Ctrl-C.",
+  "depends": [
+    "python3"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-prain",
+      "note": ""
+    },
+    {
+      "title": "Start the rain",
+      "cmd": "prain",
+      "note": "Ctrl-C to stop."
+    }
+  ]
+}

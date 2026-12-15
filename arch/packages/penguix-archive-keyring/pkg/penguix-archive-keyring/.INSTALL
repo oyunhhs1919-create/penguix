@@ -1,0 +1,11 @@
+post_install() {
+    chmod 644 /usr/share/keyrings/penguix-archive-keyring.gpg
+    if command -v pacman-key >/dev/null 2>&1; then
+        pacman-key --add /usr/share/keyrings/penguix-archive-keyring.gpg >/dev/null 2>&1 || true
+        pacman-key --lsign-key EF6791D20AB18EDB >/dev/null 2>&1 || true
+    fi
+}
+
+post_upgrade() {
+    post_install
+}

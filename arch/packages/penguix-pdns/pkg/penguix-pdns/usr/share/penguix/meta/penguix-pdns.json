@@ -1,0 +1,28 @@
+{
+  "name": "penguix-pdns",
+  "group": "tools",
+  "summary": "pdns - compare DNS resolvers",
+  "description": "Resolves a name through the system resolver and three public ones, and shows the time each one took.",
+  "depends": [
+    "bash",
+    "coreutils",
+    "bind9-dnsutils"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pdns",
+      "note": ""
+    },
+    {
+      "title": "Compare resolvers",
+      "cmd": "pdns deb.arch.org",
+      "note": ""
+    },
+    {
+      "title": "Test a local name",
+      "cmd": "pdns printer.local",
+      "note": ""
+    }
+  ]
+}

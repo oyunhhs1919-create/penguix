@@ -1,0 +1,28 @@
+{
+  "name": "penguix-pdup",
+  "group": "tools",
+  "summary": "pdup - report duplicate files",
+  "description": "Hashes files larger than 1 MiB in a directory and lists the duplicates.",
+  "depends": [
+    "bash",
+    "coreutils",
+    "findutils"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pdup",
+      "note": ""
+    },
+    {
+      "title": "Scan your home",
+      "cmd": "pdup ~",
+      "note": ""
+    },
+    {
+      "title": "Scan a photo archive",
+      "cmd": "pdup /data/photos",
+      "note": ""
+    }
+  ]
+}

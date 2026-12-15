@@ -1,0 +1,14 @@
+#!/bin/bash
+# pusb - write an ISO to a USB device with a safety prompt
+set -uo pipefail
+iso=${1:-}; dev=${2:-}
+[ -f "$iso" ] || { echo "usage: pusb image.iso /dev/sdX" >&2; exit 1; }
+[ -b "$dev" ] || { echo "pusb: not a block device: $dev" >&2; exit 1; }
+echo "pusb: about to erase $dev"
+lsblk -o NAME,SIZE,MODEL,MOUNTPOINT "$dev" 2>/dev/null
+printf 'type ERASE to continue: '
+read -r answer
+[ "$answer" = "ERASE" ] || { echo "pusb: cancelled"; exit 1; }
+sudo dd if="$iso" of="$dev" bs=4M status=progress oflag=sync conv=fsync || exit 1
+sync
+echo "pusb: done; you can remove the device"

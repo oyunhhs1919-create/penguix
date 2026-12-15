@@ -1,0 +1,35 @@
+This is a revocation certificate for the OpenPGP key:
+
+pub   rsa3072 2026-12-13 [SC]
+      39862B8C7E250998814756DCEF6791D20AB18EDB
+uid          Penguix Archive <archive@penguix.local>
+
+A revocation certificate is a kind of "kill switch" to publicly
+declare that a key shall not anymore be used.  It is not possible
+to retract such a revocation certificate once it has been published.
+
+Use it to revoke this key in case of a compromise or loss of
+the secret key.  However, if the secret key is still accessible,
+it is better to generate a new revocation certificate and give
+a reason for the revocation.  For details see the description of
+of the gpg command "--generate-revocation" in the GnuPG manual.
+
+To avoid an accidental use of this file, a colon has been inserted
+before the 5 dashes below.  Remove this colon with a text editor
+before importing and publishing this revocation certificate.
+
+:-----BEGIN PGP PUBLIC KEY BLOCK-----
+Comment: This is a revocation certificate
+
+iQG2BCABCgAgFiEEOYYrjH4lCZiBR1bc72eR0gqxjtsFAmseoC0CHQAACgkQ72eR
+0gqxjtuDRgv/VXZxwVl2PGqnNNddaHZYfUABrfLg9MRbgZPRR5pUOAeXn7+S2efC
+edAjQ7cHTDV3IAIUlk6tLbCZTkOijAZpBAx6uaMZMMoX4e94pn/d4Yo/GCLhoSWQ
+BAZy25UZmxIVJ5aDbk3oFhxUGc98BEXpBGSTvEVlXNYHJpfTMNyVXsofU/KAgU+s
+UXRfrwgol15R6VhkberjFf8+f8HPnVoGi0IQGVqMffkTOKOjdPQZ1cJkIq7v+Ks/
+JuSNGfYrn8l0b6Z8zkzjPRmOD3zCKfCujPYZP+5g3sD3apPw/vexcyuITGuwLtW1
+yigrqkr/Uh/q4lV9/z+UwTegPaaRxjulZXdPIdpEtjdrrWSMl6pIWZUGN2Rj9F/7
+oUiDLBOqJYnPcY8BQny3h9NaHS+I33VBXTJ1/5XaHZmIdmwvSsEvHpNJS6SVQWw6
+BADxjs7egEAcAOsgvbc7Q9vzhMOzBW2AUaJ4pLqvgfEzsL+OxZPDWbbKuWnMSvwl
+02QImObAcIqL
+=l18e
+-----END PGP PUBLIC KEY BLOCK-----

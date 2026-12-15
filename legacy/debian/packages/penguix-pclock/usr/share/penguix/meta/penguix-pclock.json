@@ -1,0 +1,26 @@
+{
+  "name": "penguix-pclock",
+  "group": "visual",
+  "summary": "pclock - large terminal clock",
+  "description": "A big five-row clock with the date under it. Redraws once a minute.",
+  "depends": [
+    "python3"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pclock",
+      "note": ""
+    },
+    {
+      "title": "Show the clock",
+      "cmd": "pclock",
+      "note": ""
+    },
+    {
+      "title": "Use it as a login screen toy",
+      "cmd": "pclock",
+      "note": "Ctrl-C to leave."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+#!/bin/bash
+# pdup - report duplicate files in a directory
+set -uo pipefail
+dir=${1:-.}
+[ -d "$dir" ] || { echo "pdup: not a directory: $dir" >&2; exit 1; }
+echo "pdup: scanning $dir (files larger than 1 MiB)"
+find "$dir" -xdev -type f -size +1M -exec md5sum {} + 2>/dev/null | sort |
+  awk 'p == $1 { print "  duplicate: " $2 } { p = $1 }'

@@ -1,0 +1,8 @@
+_tux() {
+  local cur="${COMP_WORDS[COMP_CWORD]}"
+  local subs="install remove purge search show list files update refresh upgrade info doctor driver profile power clean version"
+  if [ "$COMP_CWORD" -eq 1 ]; then
+    COMPREPLY=( $(compgen -W "$subs" -- "$cur") )
+  fi
+}
+complete -F _tux tux

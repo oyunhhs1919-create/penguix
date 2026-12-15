@@ -1,0 +1,3 @@
+post_install() {
+    echo "Penguix archinstall profile: archinstall --config /etc/archinstall/penguix.json"
+}

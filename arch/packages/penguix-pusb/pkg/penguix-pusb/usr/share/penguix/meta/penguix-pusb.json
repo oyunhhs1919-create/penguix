@@ -1,0 +1,22 @@
+{
+  "name": "penguix-pusb",
+  "group": "tools",
+  "summary": "pusb - write an ISO to a USB stick",
+  "description": "Shows the target device, asks you to type ERASE, writes the image with dd and flushes the cache.",
+  "depends": [
+    "bash",
+    "coreutils"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pusb",
+      "note": ""
+    },
+    {
+      "title": "Write the Penguix ISO",
+      "cmd": "pusb penguix-1.0-amd64.iso /dev/sdX",
+      "note": "Confirm the device name with lsblk first."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "penguix-desktop-settings",
+  "group": "system",
+  "summary": "Desktop defaults, fonts and theme tweaks",
+  "description": "Default settings for the supported desktops: fonts, GTK theme, icon theme and terminal defaults.",
+  "depends": [
+    "fonts-dejavu"
+  ],
+  "commands": [
+    {
+      "title": "Re-apply the defaults",
+      "cmd": "sudo pacman -S penguix-desktop-settings",
+      "note": ""
+    },
+    {
+      "title": "List the theme files",
+      "cmd": "pacman -Ql penguix-desktop-settings",
+      "note": ""
+    }
+  ]
+}

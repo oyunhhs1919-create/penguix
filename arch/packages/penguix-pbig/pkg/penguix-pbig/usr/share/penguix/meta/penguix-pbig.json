@@ -1,0 +1,33 @@
+{
+  "name": "penguix-pbig",
+  "group": "tools",
+  "summary": "pbig - find the largest files under a path",
+  "description": "Walks a directory and prints the biggest files first. Useful before a backup or when a disk is full.",
+  "depends": [
+    "bash",
+    "coreutils",
+    "findutils"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-pbig",
+      "note": ""
+    },
+    {
+      "title": "Top 20 in your home",
+      "cmd": "pbig",
+      "note": ""
+    },
+    {
+      "title": "Top 30 in /var",
+      "cmd": "pbig /var 30",
+      "note": ""
+    },
+    {
+      "title": "Find what fills the root disk",
+      "cmd": "sudo pbig / 40",
+      "note": ""
+    }
+  ]
+}

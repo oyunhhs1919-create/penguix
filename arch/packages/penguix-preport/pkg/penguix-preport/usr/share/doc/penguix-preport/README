@@ -1,0 +1,30 @@
+penguix-preport
+===============
+
+preport - collect a support bundle
+
+Packs kernel, hardware, journal and package information into one tar.gz so a bug report is easy to send.
+
+Packages installed by this meta package
+---------------------------------------
+  - bash
+  - coreutils
+  - systemd
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-preport
+
+  Create a report
+    $ preport
+
+  Write it to a chosen path
+    $ preport /tmp/my-report.tar.gz
+
+Install or remove
+-----------------
+  sudo tux install penguix-preport
+  sudo tux remove penguix-preport
+
+Maintainer: Huseyin Deger <root@penguix.local>

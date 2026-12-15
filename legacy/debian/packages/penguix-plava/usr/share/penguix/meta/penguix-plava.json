@@ -1,0 +1,21 @@
+{
+  "name": "penguix-plava",
+  "group": "visual",
+  "summary": "plava - lava lamp",
+  "description": "Slow moving blobs of colour, like the lamp on a 1970s shelf.",
+  "depends": [
+    "python3"
+  ],
+  "commands": [
+    {
+      "title": "Install",
+      "cmd": "sudo tux install penguix-plava",
+      "note": ""
+    },
+    {
+      "title": "Start the lamp",
+      "cmd": "plava",
+      "note": ""
+    }
+  ]
+}

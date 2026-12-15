@@ -1,0 +1,26 @@
+penguix-prain
+=============
+
+prain - Matrix style rain
+
+Green characters fall down the screen. Runs until you press Ctrl-C.
+
+Packages installed by this meta package
+---------------------------------------
+  - python3
+
+Usage
+-----
+  Install
+    $ sudo tux install penguix-prain
+
+  Start the rain
+    $ prain
+    Ctrl-C to stop.
+
+Install or remove
+-----------------
+  sudo tux install penguix-prain
+  sudo tux remove penguix-prain
+
+Maintainer: Huseyin Deger <root@penguix.local>

@@ -1,0 +1,21 @@
+#!/bin/bash
+# pclean - reclaim disk space safely
+set -uo pipefail
+dry=0
+[ "${1:-}" = "--dry-run" ] && dry=1
+[ "$(id -u)" -eq 0 ] || { echo "pclean: run with sudo" >&2; exit 1; }
+
+before=$(df -k / | awk 'NR==2{print $4}')
+run() {
+  if [ "$dry" = 1 ]; then echo "  would run: $*"; else "$@" >/dev/null 2>&1 || true; fi
+}
+
+echo "pclean: reclaiming space"
+echo "  apt cache";        run pacman -Sc
+echo "  journal (7 days)"; run journalctl --vacuum-time=7d
+echo "  thumbnails";       [ "$dry" = 1 ] || find /home/*/.cache/thumbnails -type f -delete 2>/dev/null
+echo "  /tmp older 7d";    [ "$dry" = 1 ] || find /tmp -maxdepth 1 -mtime +7 -exec rm -rf {} + 2>/dev/null
+echo "  unused packages";  run pacman -Rns $(pacman -Qtdq 2>/dev/null) -y
+
+after=$(df -k / | awk 'NR==2{print $4}')
+printf '  freed: %s MiB\n' "$(( (after - before) / 1024 ))"
