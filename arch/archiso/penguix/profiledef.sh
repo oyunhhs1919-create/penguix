@@ -6,6 +6,7 @@ iso_version="$(date +%Y.%m.%d)"
 install_dir="arch"
 buildmodes=('iso')
 bootmodes=('bios.syslinux' 'uefi.systemd-boot')
+cow_spaces=('/dev/disk/by-label/PENGUIX_PERSIST')
 arch="x86_64"
 pacman_conf="pacman.conf"
 airootfs_image_type="squashfs"

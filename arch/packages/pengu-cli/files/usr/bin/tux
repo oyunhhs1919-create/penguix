@@ -380,6 +380,36 @@ cmd_rescue_usb() {
   [ -n "$iso" ] || { err "no ISO found"; exit 1; }
   say "writing $iso to $dev"; dd if="$iso" of="$dev" bs=4M status=progress oflag=sync
 }
+cmd_ask() {
+  local q="$*"
+  [ -n "$q" ] || { err "usage: tux ask \"question\""; exit 1; }
+  local key="${PENGUIX_AI_KEY:-}"
+  [ -n "$key" ] || { err "set PENGUIX_AI_KEY (OpenAI-compatible API key)"; exit 1; }
+  local model="${PENGUIX_AI_MODEL:-gpt-4o-mini}"
+  curl -s https://api.openai.com/v1/chat/completions \
+    -H "Authorization: Bearer $key" -H "Content-Type: application/json" \
+    -d "{\"model\":\"$model\",\"messages\":[{\"role\":\"system\",\"content\":\"You are the Penguix Linux assistant. Answer briefly about Linux, Arch and Penguix.\"},{\"role\":\"user\",\"content\":\"$q\"}]}" \
+    | sed -n 's/.*"content": *"\(.*\)".*/\1/p' | tail -1
+}
+cmd_dual_boot() {
+  need_root dual-boot
+  say "Penguix dual-boot assistant"
+  say "Current disks:"; lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT | sed 's/^/  /'
+  say ""
+  say " 1) Install alongside Windows (keep Windows bootable)"
+  say " 2) Install alongside another Linux"
+  say " 3) Show EFI boot entries"
+  say " 0) exit"
+  printf "choice: "; read -r c
+  case "$c" in
+    1|2) say "Run: sudo penguixinstall"
+         say "In archinstall choose 'Partitioning' -> 'Use a best-effort default partition layout'"
+         say "or 'Manual partitioning', leave the other OS partitions untouched,"
+         say "and install GRUB to the existing EFI partition. archinstall keeps other entries." ;;
+    3) have efibootmgr && efibootmgr -v || err "efibootmgr not installed" ;;
+    0) exit 0 ;; *) err "invalid"; exit 1 ;;
+  esac
+}
 cmd_doctor() {
   local okc=0 warnc=0 failc=0
   local c_ok="[ ok ]" c_warn="[warn]" c_fail="[fail]"
@@ -441,6 +471,7 @@ main() {
     kernel|kern) cmd_kernel "$@" ;; tune) cmd_tune "$@" ;; backup) cmd_backup "$@" ;;
     flatpak) cmd_flatpak "$@" ;; aur) cmd_aur "$@" ;; migrate) cmd_migrate ;;
     rescue) cmd_rescue ;; rescue-usb) cmd_rescue_usb "$@" ;;
+    ask) cmd_ask "$@" ;; dual-boot) cmd_dual_boot ;;
     version) say "tux $VERSION (pengu-cli)" ;;
     *) err "unknown command: $sub"; usage; exit 1 ;;
   esac
