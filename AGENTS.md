@@ -164,7 +164,7 @@ sabit deger yok. Indirme dugmesi nav'da `a.btn-nav` (sari kapsul) ve hero'da
   yanina kur. Sonra auto/manual. Diger disklerdeki OS'ler os-prober ile GRUB'a
   eklenir (GRUB_DISABLE_OS_PROBER=false), o diskler bicimlendirilmez.
 
-- Kurulumcu v1.10: profiller XFCE (Standart), LXQt (Hafif), Patates (1 GB RAM:
+- Kurulumcu v1.11: profiller XFCE (Standart), LXQt (Hafif), Patates (1 GB RAM:
   LXQt + NetSurf + mpv + zram/earlyoom/preload/htop). Sadece ext4. LUKS, BTRFS,
   snapshot, cekirdek secimi ve Flatpak kaldirildi. BIOS: GPT + bios_grub
   varsayilan, MBR (msdos) secenegi; UEFI: shim-signed + grub-efi-amd64-signed
@@ -174,6 +174,16 @@ sabit deger yok. Indirme dugmesi nav'da `a.btn-nav` (sari kapsul) ve hero'da
   onarimi ile), apt-get update 3 deneme, taban sistem 3 deneme (temiz hedef),
   require_network on kontrolu, imzasiz grub yedegi, kritik olmayan adimlar
   (locale-gen, zram, plymouth, yazilim profili) uyari verip devam eder.
+- v1.11 kurulum arayuzu: satirlar mutlak konumlandirilir (`\033[r;1H`),
+  autowrap kapali; 24 satirin tamami kullanilir, her satir `cols-1`'e
+  kirpilir (tasma/yukari kayma yok). Log `stdbuf -oL -eL` + `tee`/`awk`
+  sayaci ile satir-satir ve 0.1 sn'de akar; tum log her turda taranmaz.
+- v1.11 hiz: `--no-install-recommends` + `APT::Install-Recommends/Suggests
+  false`, `Dpkg::Use-Pty=0`, HTTP pipeline; XFCE/LXQt cekirdek paketleri
+  acikca listelenir; mmdebstrap `--aptopt` + `--dpkgopt=force-unsafe-io`.
+- v1.11 bitis: `force_unmount_target` (swapoff + lazy umount), `sync`,
+  `reboot -f`; `apt-get clean` hatasi kurulumu durdurmaz; "device busy"
+  takilmasi giderildi.
 - v1.10 kurulum arayuzu: apt `APT::Status-Fd` ile gercek indirme/kurulum
   yuzdesi, paket sayisi ve ETA; 0.1 sn yenileme; tam ekran canli log. Tek
   paketlik adimda "1 package", onbellekten gelen adimda "no download
@@ -189,7 +199,7 @@ sabit deger yok. Indirme dugmesi nav'da `a.btn-nav` (sari kapsul) ve hero'da
 - Oyun/flatpak/snapper/btrfs referanslari tux, penguix-update, welcome, motd,
   tasks ve docs'tan temizlendi; kernel/ agaci kaldirildi.
 
-## TEST (v1.10, 2026-12-15)
+## TEST (v1.11, 2026-12-15)
 - UI kurulumu: taban sistem %66 (49/146 paket, ETA 49 sn), XFCE %100 (1061
   paket); log tam ekran ve canli.
 - AUTO potato: kurulum tamam; diskten GRUB -> LightDM -> `penguix` girisi ->
@@ -218,5 +228,5 @@ sabit deger yok. Indirme dugmesi nav'da `a.btn-nav` (sari kapsul) ve hero'da
     password/...` okur (otomatik kurulum).
 - Kalan kozmetik: LightDM greeter alt yazisi hala "Debian snapshot - Tux";
   Penguix markasiyla degistirilecek.
-- Son ISO: `out/penguix-1.0-amd64.iso`, 925,171,712 bayt, SHA256
-  `9e84266ca63ff73a02d1c3c52b287875f68af3412fc93f1d2bff2668298b508c`
+- Son ISO (1.11): `out/penguix-1.0-amd64.iso`, 925,171,712 bayt, SHA256
+  `1909531e2c0b01cd508205adcb6bdc5656e8d596ee0f6ad19a12e8d49decda4f`

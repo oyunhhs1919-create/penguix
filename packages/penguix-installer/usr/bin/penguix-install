@@ -3,7 +3,7 @@
 set -uo pipefail
 
 APP="Penguix Installer"
-VERSION="1.10"
+VERSION="1.11"
 TARGET="${PENGUIX_TARGET:-/mnt}"
 LOG="${PENGUIX_LOG:-/var/log/penguix-install.log}"
 if ! : 2>/dev/null >>"$LOG"; then LOG=/tmp/penguix-install.log; fi
@@ -481,6 +481,8 @@ UI_TAIL=""
 ui_begin() {
     [ "$AUTO" = 1 ] && return 0
     UI_ACTIVE=1
+    UI_COLS=$(tput cols 2>/dev/null || echo 80)
+    UI_ROWS=$(tput lines 2>/dev/null || echo 24)
     tput civis >/dev/tty 2>/dev/null || true
     clear >/dev/tty 2>/dev/null || true
 }
@@ -496,8 +498,9 @@ ui_end() {
 ui_draw() {
     [ "$AUTO" = 1 ] && return 0
     local title="$1" pct="$2" l2="$3" l3="$4" cur="${5:-}"
-    local cols rows barw fill i s phase barline
-    cols=$(tput cols 2>/dev/null || echo 80); rows=$(tput lines 2>/dev/null || echo 24)
+    local cols rows barw fill i s phase barline row log_rows line
+    cols=${UI_COLS:-$(tput cols 2>/dev/null || echo 80)}
+    rows=${UI_ROWS:-$(tput lines 2>/dev/null || echo 24)}
     [ "$cols" -lt 50 ] && cols=50
     [ "$rows" -lt 12 ] && rows=12
     barw=$((cols - 12)); [ "$barw" -gt 100 ] && barw=100
@@ -509,34 +512,46 @@ ui_draw() {
         done
         printf -v barline '[%s] %3d%%' "$s" "$pct"
     else
-        phase=$(( $(date +%s%N) / 100000000 % barw ))
+        phase=$(( ${EPOCHREALTIME/./} / 100000 % barw ))
         for ((i=0;i<barw;i++)); do
             if [ "$i" -ge "$phase" ] && [ "$i" -lt $((phase + 8)) ]; then s+='#'; else s+='.'; fi
         done
         printf -v barline '[%s]  --' "$s"
     fi
+    log_rows=$((rows - 7)); [ "$log_rows" -lt 1 ] && log_rows=1
+    local -a loglines=()
+    mapfile -t loglines < <(tail -n "$log_rows" "${UI_TAIL:-$LOG}" 2>/dev/null | tr -d '\r')
     {
-        printf '\033[H'
-        printf '\033[2K  Penguix kurulumu  ::  %s\n' "$(printf '%s' "$title" | cut -c1-$((cols - 30)))"
-        printf '\033[2K  %s\n' "$barline"
-        printf '\033[2K  %s\n' "$(printf '%s' "$l2" | cut -c1-$((cols - 4)))"
-        printf '\033[2K  %s\n' "$(printf '%s' "$l3" | cut -c1-$((cols - 4)))"
-        printf '\033[2K  %s\n' "$(printf '%s' "$cur" | cut -c1-$((cols - 4)))"
-        printf '\033[2K  %s\n' "$(printf '%*s' $((cols - 2)) '' | tr ' ' '-')"
-        printf '\033[J'
-        printf '  GUNLUK / LOG\n'
-        tail -n $((rows - 7)) "${UI_TAIL:-$LOG}" 2>/dev/null | cut -c1-$((cols - 2)) | sed 's/^/  /'
+        printf '\033[?7l'
+        row=1
+        printf '\033[%d;1H\033[2K  Penguix kurulumu  ::  %s' "$row" "$(printf '%s' "$title" | cut -c1-$((cols - 26)))"; row=$((row+1))
+        printf '\033[%d;1H\033[2K  %s' "$row" "$barline"; row=$((row+1))
+        printf '\033[%d;1H\033[2K  %s' "$row" "$(printf '%s' "$l2" | cut -c1-$((cols - 3)))"; row=$((row+1))
+        printf '\033[%d;1H\033[2K  %s' "$row" "$(printf '%s' "$l3" | cut -c1-$((cols - 3)))"; row=$((row+1))
+        printf '\033[%d;1H\033[2K  %s' "$row" "$(printf '%s' "$cur" | cut -c1-$((cols - 3)))"; row=$((row+1))
+        printf '\033[%d;1H\033[2K  %s' "$row" "$(printf '%*s' $((cols - 3)) '' | tr ' ' '-')"; row=$((row+1))
+        printf '\033[%d;1H\033[2K  GUNLUK / LOG' "$row"; row=$((row+1))
+        for ((i=0; i<log_rows; i++)); do
+            line=${loglines[i]:-}
+            printf '\033[%d;1H\033[2K  %s' "$row" "$(printf '%s' "$line" | cut -c1-$((cols - 3)))"
+            row=$((row+1))
+        done
+        while [ "$row" -le "$rows" ]; do
+            printf '\033[%d;1H\033[2K' "$row"; row=$((row+1))
+        done
+        printf '\033[?7h'
     } >/dev/tty 2>/dev/null || true
 }
 
 # ------------------------------------------------------------- apt with gauge
 
 APT_STATUS=/tmp/penguix-apt.status
+APT_SETUP=/tmp/penguix-apt.setup
 
 # Dry-run plan: package count and download size.
 apt_plan() {
     local sim line
-    sim=$(in_target apt-get -s install -y "$@" 2>/dev/null) || sim=""
+    sim=$(in_target apt-get -s install -y --no-install-recommends "$@" 2>/dev/null) || sim=""
     line=$(printf '%s\n' "$sim" | grep -E '^[0-9]+ upgraded, [0-9]+ newly installed' | tail -1)
     APT_TOTAL_P=$(printf '%s\n' "$line" | awk '{print ($1+0)+($3+0)}')
     APT_TOTAL_P=${APT_TOTAL_P:-0}
@@ -557,10 +572,9 @@ apt_plan() {
 
 # Live status-fd values and the log.
 apt_status_stats() {
-    local status="$1" log="$2" dl pm setup_n
+    local status="$1" log="$2" dl pm
     dl=$(grep -o '^dlstatus:[0-9.]*' "$status" 2>/dev/null | tail -1 | cut -d: -f2)
     pm=$(grep -o '^pmstatus:[^:]*:[0-9.]*' "$status" 2>/dev/null | tail -1)
-    setup_n=$(grep -c '^Setting up ' "$log" 2>/dev/null)
     APT_DL=${dl:-0}
     APT_PM=0
     APT_CUR=""
@@ -569,7 +583,7 @@ apt_status_stats() {
         APT_CUR=$(printf '%s' "$pm" | cut -d: -f4-)
         [ -z "$APT_CUR" ] && APT_CUR=$(printf '%s' "$pm" | cut -d: -f2)
     fi
-    APT_DONE_P=${setup_n:-0}
+    APT_DONE_P=$(wc -l < "${APT_SETUP:-/dev/null}" 2>/dev/null || echo 0)
 }
 
 apt_repair() {
@@ -586,9 +600,18 @@ _apt_gauge_ui() {
     local label="$1"; shift
     local pid start now elapsed pct dl_pct pm_pct got left speed eta etas l2 l3 st
     UI_TAIL="$APTLOG"
-    : > "$APTLOG"; : > "$APT_STATUS"
+    : > "$APTLOG"; : > "$APT_STATUS"; : > "$APT_SETUP"
     apt_plan "$@"
-    in_target apt-get install -y -o APT::Status-Fd=3 "$@" 3>>"$APT_STATUS" >>"$APTLOG" 2>&1 &
+    local -a aptcmd=(apt-get)
+    if in_target sh -c 'command -v stdbuf >/dev/null 2>&1'; then
+        aptcmd=(stdbuf -oL -eL apt-get)
+    fi
+    local had_pipefail=0
+    shopt -qo pipefail && had_pipefail=1
+    set -o pipefail
+    in_target "${aptcmd[@]}" install -y --no-install-recommends \
+        -o APT::Status-Fd=3 -o Dpkg::Use-Pty=0 "$@" \
+        3>>"$APT_STATUS" 2>&1 | tee -a "$APTLOG" | awk '/^Setting up /{print}' > "$APT_SETUP" &
     pid=$!
     start=$(date +%s%N)
     while kill -0 "$pid" 2>/dev/null; do
@@ -637,6 +660,7 @@ _apt_gauge_ui() {
         sleep 0.1
     done
     wait "$pid"; st=$?
+    [ "$had_pipefail" -eq 0 ] && set +o pipefail
     ui_draw "$label" 100 "$(t prog_done)" "" ""
     UI_TAIL=""
     return "$st"
@@ -646,9 +670,18 @@ _apt_gauge_ui() {
 _apt_gauge_whiptail() {
     local label="$1"; shift
     local pid start pct last etas ptxt st
-    : > "$APTLOG"; : > "$APT_STATUS"
+    : > "$APTLOG"; : > "$APT_STATUS"; : > "$APT_SETUP"
     apt_plan "$@"
-    in_target apt-get install -y -o APT::Status-Fd=3 "$@" 3>>"$APT_STATUS" >>"$APTLOG" 2>&1 &
+    local -a aptcmd=(apt-get)
+    if in_target sh -c 'command -v stdbuf >/dev/null 2>&1'; then
+        aptcmd=(stdbuf -oL -eL apt-get)
+    fi
+    local had_pipefail=0
+    shopt -qo pipefail && had_pipefail=1
+    set -o pipefail
+    in_target "${aptcmd[@]}" install -y --no-install-recommends \
+        -o APT::Status-Fd=3 -o Dpkg::Use-Pty=0 "$@" \
+        3>>"$APT_STATUS" 2>&1 | tee -a "$APTLOG" | awk '/^Setting up /{print}' > "$APT_SETUP" &
     pid=$!
     start=$(date +%s%N)
     (
@@ -680,13 +713,14 @@ _apt_gauge_whiptail() {
             pk="$APT_DONE_P"; [ "$APT_TOTAL_P" -eq 0 ] && pk="--"
             tot="$APT_TOTAL_P"; [ "$APT_TOTAL_P" -eq 0 ] && tot="--"
             printf -v ptxt "$(t prog_fmt)" "$pct" "$mb" "$total_mb" "$left" "$pk" "$tot" "$etas"
-            [ -n "$APT_CUR" ] && ptxt="$ptxt"$'\n'"$APT_CUR"
+            [ -n "$APT_CUR" ] && ptxt="$ptxt"$'\n'"$(printf '%s' "$APT_CUR" | cut -c1-74)"
             printf '%d\n%s\n' "$pct" "$ptxt"
-            sleep 0.5
+            sleep 0.1
         done
         printf '100\n%s\n' "$(t prog_done)"
     ) | whiptail --title "$(t title)" --gauge "$label" 11 78 0
     wait "$pid"; st=$?
+    [ "$had_pipefail" -eq 0 ] && set +o pipefail
     return "$st"
 }
 
@@ -1088,12 +1122,12 @@ desktop_packages() {
     case "$1" in
         lxqt)
             printf '%s\n' "task-lxqt-desktop" \
-                "lxqt-core pcmanfm-qt qterminal featherpad lximage-qt lightdm lightdm-gtk-greeter xorg" ;;
+                "lxqt-core pcmanfm-qt qterminal featherpad lximage-qt network-manager nm-tray lightdm lightdm-gtk-greeter xorg xserver-xorg-video-all xserver-xorg-input-all fonts-dejavu-core fonts-liberation pipewire pipewire-pulse wireplumber" ;;
         potato)
-            printf '%s\n' "lxqt-core pcmanfm-qt qterminal featherpad lximage-qt mpv netsurf-gtk network-manager lightdm lightdm-gtk-greeter xorg zram-tools earlyoom htop" ;;
+            printf '%s\n' "lxqt-core pcmanfm-qt qterminal featherpad lximage-qt mpv netsurf-gtk network-manager nm-tray lightdm lightdm-gtk-greeter xorg xserver-xorg-video-all xserver-xorg-input-all zram-tools earlyoom htop fonts-dejavu-core fonts-liberation pipewire pipewire-pulse wireplumber" ;;
         *)
             printf '%s\n' "task-xfce-desktop" \
-                "xfce4 xfce4-terminal lightdm lightdm-gtk-greeter xorg" ;;
+                "xfce4 xfce4-terminal thunar thunar-volman xfce4-power-manager xfce4-notifyd xfce4-pulseaudio-plugin network-manager-gnome lightdm lightdm-gtk-greeter xorg xserver-xorg-video-all xserver-xorg-input-all fonts-dejavu-core fonts-liberation pipewire pipewire-pulse wireplumber" ;;
     esac
 }
 
@@ -1212,8 +1246,19 @@ fix_resolv() {
 cleanup_mounts() {
     local m
     for m in run sys proc dev; do
-        umount -R "$TARGET/$m" >>"$LOG" 2>&1 || true
+        umount -R "$TARGET/$m" >>"$LOG" 2>&1 || \
+            umount -R -l "$TARGET/$m" >>"$LOG" 2>&1 || true
     done
+}
+
+force_unmount_target() {
+    local m
+    swapoff "$TARGET/swapfile" 2>/dev/null || true
+    for m in boot/efi run sys proc dev; do
+        umount -R "$TARGET/$m" 2>/dev/null || \
+            umount -R -l "$TARGET/$m" 2>/dev/null || true
+    done
+    umount -R "$TARGET" 2>/dev/null || umount -R -l "$TARGET" 2>/dev/null || true
 }
 
 in_target() {
@@ -1233,7 +1278,11 @@ EOF
         if command -v mmdebstrap >/dev/null 2>&1; then
             run_step_status "$(t lbl_deboot)" env DEBIAN_FRONTEND=noninteractive \
                 mmdebstrap --arch=amd64 --variant=minbase --include="$base" \
-                --aptopt='Acquire::Retries "5"' "$SUITE" "$TARGET" "$MIRROR"; st=$?
+                --aptopt='Acquire::Retries "5"' \
+                --aptopt='APT::Install-Recommends "false"' \
+                --aptopt='APT::Install-Suggests "false"' \
+                --dpkgopt=force-unsafe-io \
+                "$SUITE" "$TARGET" "$MIRROR"; st=$?
         else
             APT_CONFIG=/tmp/penguix-apt-retries.conf run_step_status "$(t lbl_deboot)" \
                 env DEBIAN_FRONTEND=noninteractive debootstrap --arch=amd64 \
@@ -1274,6 +1323,11 @@ step_sources() {
     cat > "$TARGET/etc/apt/apt.conf.d/99penguix" <<'EOF'
 DPkg::Options { "--force-unsafe-io"; };
 Acquire::Languages "none";
+APT::Install-Recommends "false";
+APT::Install-Suggests "false";
+Dpkg::Use-Pty "0";
+Acquire::http::Pipeline-Depth "10";
+Acquire::Queue-Mode "access";
 Acquire::Retries "5";
 Acquire::http::Timeout "30";
 Acquire::https::Timeout "30";
@@ -1599,19 +1653,20 @@ step_bootloader() {
 }
 
 step_finish() {
-    run_step "$(t lbl_cleanup)" in_target apt-get clean
+    run_step_try "$(t lbl_cleanup)" in_target apt-get clean || true
     cleanup_mounts
     if [ "$EXISTING_ROOT" = 0 ]; then
-        umount -R "$TARGET/boot/efi" >>"$LOG" 2>&1 || true
-        umount -R "$TARGET" >>"$LOG" 2>&1 || true
+        force_unmount_target
     fi
+    sync
     say "installation complete"
     if [ "$AUTO" = 1 ]; then
         printf 'Installation complete.\n'
         return 0
     fi
     if whiptail --title "$(t ok_title)" --yesno "$(t ok_msg)" 14 78; then
-        reboot
+        sync
+        reboot -f 2>/dev/null || reboot
     fi
 }
 
