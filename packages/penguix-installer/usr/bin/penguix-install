@@ -3,7 +3,7 @@
 set -uo pipefail
 
 APP="Penguix Installer"
-VERSION="1.9"
+VERSION="1.10"
 TARGET="${PENGUIX_TARGET:-/mnt}"
 LOG="${PENGUIX_LOG:-/var/log/penguix-install.log}"
 if ! : 2>/dev/null >>"$LOG"; then LOG=/tmp/penguix-install.log; fi
@@ -152,13 +152,17 @@ _en() {
     err_body)         printf 'Step: %s\n\n%s\n\nLog: %s' "$1" "$2" "$3" ;;
     err_retry)        printf 'The installer tried every fallback for this step.\n\nLast lines of the log:\n\n%s' "$1" ;;
     ok_title)         printf 'Installation complete' ;;
-    ok_msg)           printf 'Penguix is installed.\n\nRemove the installation media and press OK to reboot.' ;;
+    ok_msg)           printf 'Penguix is installed.\n\nRemove the USB/CD, then press OK to reboot.\nIf the installer menu appears again, choose the internal disk in the firmware boot menu.' ;;
     working)          printf 'Working: %s\n\nThis can take a few minutes.' "$1" ;;
     prog_fmt)         printf '%s' '%s%%   %s / %s MB   %s MB left   %s / %s packages   ETA %s' ;;
     prog_done)        printf 'Finishing up...' ;;
     ui_running)       printf 'working...' ;;
     ui_mb)            printf '%s' '%s / %s MB   %s MB/s   %s MB left' ;;
     ui_pk)            printf '%s' '%s / %s packages   ETA %s' ;;
+    ui_calc)          printf 'Calculating...' ;;
+    ui_nodl)          printf 'no download (package cache)' ;;
+    ui_one)           printf '1 package' ;;
+    ui_nothing)       printf 'nothing to install' ;;
     ui_retry)         printf 'retry' ;;
     err_menu)         printf 'Step: %s\n\n%s\n\nLog: %s\n\nWhat do you want to do?' "$1" "$2" "$3" ;;
     err_viewlog)      printf 'Show the full log' ;;
@@ -317,13 +321,17 @@ _tr() {
     err_body)         printf 'Adim: %s\n\n%s\n\nKayit: %s' "$1" "$2" "$3" ;;
     err_retry)        printf 'Kurulum bu adim icin tum yedekleri denedi.\n\nKaydin son satirlari:\n\n%s' "$1" ;;
     ok_title)         printf 'Kurulum tamamlandi' ;;
-    ok_msg)           printf 'Penguix kuruldu.\n\nKurulum ortamini cikar ve yeniden baslatmak icin Tamam tusuna bas.' ;;
+    ok_msg)           printf 'Penguix kuruldu.\n\nUSB/CD yi cikar, sonra yeniden baslatmak icin Tamam a bas.\nKurulum menusu tekrar gelirse, BIOS/UEFI acilis menusunden dahili diski sec.' ;;
     working)          printf 'Calisiyor: %s\n\nBu birkac dakika surebilir.' "$1" ;;
     prog_fmt)         printf '%s' '%s%%   %s / %s MB   %s MB kaldi   %s / %s paket   kalan sure %s' ;;
     prog_done)        printf 'Son islemler...' ;;
     ui_running)       printf 'islem suruyor...' ;;
     ui_mb)            printf '%s' '%s / %s MB   %s MB/sn   %s MB kaldi' ;;
     ui_pk)            printf '%s' '%s / %s paket   kalan sure %s' ;;
+    ui_calc)          printf 'Hesaplaniyor...' ;;
+    ui_nodl)          printf 'indirme yok (paket onbellegi)' ;;
+    ui_one)           printf '1 paket' ;;
+    ui_nothing)       printf 'kurulacak paket yok' ;;
     ui_retry)         printf 'yeniden' ;;
     err_menu)         printf 'Adim: %s\n\n%s\n\nKayit: %s\n\nNe yapmak istiyorsun?' "$1" "$2" "$3" ;;
     err_viewlog)      printf 'Tum kaydi goster' ;;
@@ -484,15 +492,15 @@ ui_end() {
     clear >/dev/tty 2>/dev/null || true
 }
 
-# ui_draw <title> <pct|-1> <line2> <line3>
+# ui_draw <title> <pct|-1> <line2> <line3> [current]
 ui_draw() {
     [ "$AUTO" = 1 ] && return 0
-    local title="$1" pct="$2" l2="$3" l3="$4"
+    local title="$1" pct="$2" l2="$3" l3="$4" cur="${5:-}"
     local cols rows barw fill i s phase barline
     cols=$(tput cols 2>/dev/null || echo 80); rows=$(tput lines 2>/dev/null || echo 24)
     [ "$cols" -lt 50 ] && cols=50
     [ "$rows" -lt 12 ] && rows=12
-    barw=$((cols - 16)); [ "$barw" -gt 60 ] && barw=60
+    barw=$((cols - 12)); [ "$barw" -gt 100 ] && barw=100
     s=""
     if [ "$pct" -ge 0 ]; then
         fill=$((pct * barw / 100))
@@ -501,9 +509,9 @@ ui_draw() {
         done
         printf -v barline '[%s] %3d%%' "$s" "$pct"
     else
-        phase=$(( $(date +%s) % barw ))
+        phase=$(( $(date +%s%N) / 100000000 % barw ))
         for ((i=0;i<barw;i++)); do
-            if [ "$i" -ge "$phase" ] && [ "$i" -lt $((phase + 6)) ]; then s+='#'; else s+='.'; fi
+            if [ "$i" -ge "$phase" ] && [ "$i" -lt $((phase + 8)) ]; then s+='#'; else s+='.'; fi
         done
         printf -v barline '[%s]  --' "$s"
     fi
@@ -513,26 +521,55 @@ ui_draw() {
         printf '\033[2K  %s\n' "$barline"
         printf '\033[2K  %s\n' "$(printf '%s' "$l2" | cut -c1-$((cols - 4)))"
         printf '\033[2K  %s\n' "$(printf '%s' "$l3" | cut -c1-$((cols - 4)))"
+        printf '\033[2K  %s\n' "$(printf '%s' "$cur" | cut -c1-$((cols - 4)))"
         printf '\033[2K  %s\n' "$(printf '%*s' $((cols - 2)) '' | tr ' ' '-')"
         printf '\033[J'
         printf '  GUNLUK / LOG\n'
-        tail -n $((rows - 8)) "${UI_TAIL:-$LOG}" 2>/dev/null | cut -c1-$((cols - 2)) | sed 's/^/  /'
+        tail -n $((rows - 7)) "${UI_TAIL:-$LOG}" 2>/dev/null | cut -c1-$((cols - 2)) | sed 's/^/  /'
     } >/dev/tty 2>/dev/null || true
 }
 
 # ------------------------------------------------------------- apt with gauge
 
-apt_total_bytes() {
-    local sum
-    sum=$(in_target apt-get --print-uris -y "$@" 2>/dev/null |
-          awk '$3 ~ /^[0-9]+$/ { s += $3 } END { printf "%d", s + 0 }')
-    printf '%s\n' "${sum:-0}"
+APT_STATUS=/tmp/penguix-apt.status
+
+# Dry-run plan: package count and download size.
+apt_plan() {
+    local sim line
+    sim=$(in_target apt-get -s install -y "$@" 2>/dev/null) || sim=""
+    line=$(printf '%s\n' "$sim" | grep -E '^[0-9]+ upgraded, [0-9]+ newly installed' | tail -1)
+    APT_TOTAL_P=$(printf '%s\n' "$line" | awk '{print ($1+0)+($3+0)}')
+    APT_TOTAL_P=${APT_TOTAL_P:-0}
+    APT_TOTAL_B=$(printf '%s\n' "$sim" | awk '
+        /^Need to get / {
+            for (i=1;i<=NF;i++) {
+                if ($i ~ /^[0-9.]+$/ && $(i+1) ~ /^(kB|MB|GB)/) {
+                    v=$i+0; u=$(i+1)
+                    if (u ~ /^GB/) v*=1073741824
+                    else if (u ~ /^MB/) v*=1048576
+                    else v*=1024
+                    printf "%d", v; exit
+                }
+            }
+        }')
+    APT_TOTAL_B=${APT_TOTAL_B:-0}
 }
 
-apt_total_pkgs() {
-    local n
-    n=$(in_target apt-get -s -y "$@" 2>/dev/null | grep -c '^Inst ')
-    printf '%s\n' "${n:-0}"
+# Live status-fd values and the log.
+apt_status_stats() {
+    local status="$1" log="$2" dl pm setup_n
+    dl=$(grep -o '^dlstatus:[0-9.]*' "$status" 2>/dev/null | tail -1 | cut -d: -f2)
+    pm=$(grep -o '^pmstatus:[^:]*:[0-9.]*' "$status" 2>/dev/null | tail -1)
+    setup_n=$(grep -c '^Setting up ' "$log" 2>/dev/null)
+    APT_DL=${dl:-0}
+    APT_PM=0
+    APT_CUR=""
+    if [ -n "$pm" ]; then
+        APT_PM=$(printf '%s' "$pm" | awk -F: '{print $3+0}')
+        APT_CUR=$(printf '%s' "$pm" | cut -d: -f4-)
+        [ -z "$APT_CUR" ] && APT_CUR=$(printf '%s' "$pm" | cut -d: -f2)
+    fi
+    APT_DONE_P=${setup_n:-0}
 }
 
 apt_repair() {
@@ -544,42 +581,63 @@ apt_needs_repair() {
     [ -n "$(in_target dpkg --audit 2>/dev/null)" ]
 }
 
-_apt_totals() {
-    APT_TOTAL_B=$(apt_total_bytes "$@")
-    APT_TOTAL_P=$(apt_total_pkgs "$@")
-    [ "$APT_TOTAL_P" -gt 0 ] || APT_TOTAL_P=1
-}
-
-# Full-screen progress with a live MB counter and a log pane.
+# Full-screen progress with real download/install percentages and a log pane.
 _apt_gauge_ui() {
     local label="$1"; shift
-    local pid start got0 now got speed eta etas pct done_p left elapsed l2 l3 st
+    local pid start now elapsed pct dl_pct pm_pct got left speed eta etas l2 l3 st
     UI_TAIL="$APTLOG"
-    : > "$APTLOG"
-    got0=$(du -sb "$TARGET/var/cache/apt/archives" 2>/dev/null | cut -f1); got0=${got0:-0}
-    in_target apt-get install -y "$@" >>"$APTLOG" 2>&1 &
+    : > "$APTLOG"; : > "$APT_STATUS"
+    apt_plan "$@"
+    in_target apt-get install -y -o APT::Status-Fd=3 "$@" 3>>"$APT_STATUS" >>"$APTLOG" 2>&1 &
     pid=$!
-    start=$(date +%s)
+    start=$(date +%s%N)
     while kill -0 "$pid" 2>/dev/null; do
-        now=$(du -sb "$TARGET/var/cache/apt/archives" 2>/dev/null | cut -f1); now=${now:-0}
-        got=$(( now - got0 )); [ "$got" -lt 0 ] && got=0
-        done_p=$(grep -c '^Unpacking ' "$APTLOG" 2>/dev/null); done_p=${done_p:-0}
-        pct=0
-        if [ "$APT_TOTAL_B" -gt 0 ]; then
-            pct=$(( got * 85 / APT_TOTAL_B )); [ "$pct" -gt 85 ] && pct=85
+        apt_status_stats "$APT_STATUS" "$APTLOG"
+        dl_pct=${APT_DL%%.*}; [ -z "$dl_pct" ] && dl_pct=0
+        now=$(date +%s%N)
+        elapsed=$(( (now - start) / 1000000000 )); [ "$elapsed" -lt 1 ] && elapsed=1
+        if [ "$APT_TOTAL_P" -gt 0 ]; then
+            pm_pct=$(( APT_DONE_P * 100 / APT_TOTAL_P ))
+        else
+            pm_pct=0
         fi
-        pct=$(( pct + done_p * 15 / APT_TOTAL_P )); [ "$pct" -gt 99 ] && pct=99
-        left=$(( (APT_TOTAL_B - got) / 1048576 )); [ "$left" -lt 0 ] && left=0
-        elapsed=$(( $(date +%s) - start )); [ "$elapsed" -lt 1 ] && elapsed=1
-        speed=$(( got / elapsed / 1048576 ))
-        if [ "$pct" -gt 3 ]; then eta=$(( elapsed * (100 - pct) / pct )); etas=$(fmt_eta "$eta"); else etas="--"; fi
-        printf -v l2 "$(t ui_mb)" "$((got / 1048576))" "$((APT_TOTAL_B / 1048576))" "$speed" "$left"
-        printf -v l3 "$(t ui_pk)" "$done_p" "$APT_TOTAL_P" "$etas"
-        ui_draw "$label" "$pct" "$l2" "$l3"
-        sleep 1
+        if [ "$APT_TOTAL_P" -eq 0 ]; then
+            pct=$(( dl_pct * 90 / 100 ))
+        else
+            pct=$(( dl_pct / 2 ))
+            if [ "$APT_DONE_P" -gt 0 ]; then
+                pm_pct=$(( 50 + pm_pct / 2 ))
+                [ "$pm_pct" -gt "$pct" ] && pct=$pm_pct
+            fi
+        fi
+        [ "$pct" -gt 99 ] && pct=99
+        if [ "$APT_TOTAL_B" -gt 0 ]; then
+            got=$(( APT_TOTAL_B * dl_pct / 100 ))
+            left=$(( (APT_TOTAL_B - got) / 1048576 )); [ "$left" -lt 0 ] && left=0
+            speed=$(( got / elapsed / 1048576 ))
+            printf -v l2 "$(t ui_mb)" "$((got / 1048576))" "$((APT_TOTAL_B / 1048576))" "$speed" "$left"
+        elif [ "$APT_TOTAL_P" -gt 0 ]; then
+            printf -v l2 "%s" "$(t ui_nodl)"
+        else
+            printf -v l2 "%s" "$(t ui_nothing)"
+        fi
+        if [ "$APT_TOTAL_P" -gt 1 ]; then
+            if [ "$pct" -gt 3 ]; then
+                eta=$(( elapsed * (100 - pct) / pct )); etas=$(fmt_eta "$eta")
+            else
+                etas="--"
+            fi
+            printf -v l3 "$(t ui_pk)" "$APT_DONE_P" "$APT_TOTAL_P" "$etas"
+        elif [ "$APT_TOTAL_P" -eq 1 ]; then
+            printf -v l3 "%s" "$(t ui_one)"
+        else
+            printf -v l3 "%s" "$(t ui_nothing)"
+        fi
+        ui_draw "$label" "$pct" "$l2" "$l3" "${APT_CUR:-}"
+        sleep 0.1
     done
     wait "$pid"; st=$?
-    ui_draw "$label" 100 "$(t prog_done)" ""
+    ui_draw "$label" 100 "$(t prog_done)" "" ""
     UI_TAIL=""
     return "$st"
 }
@@ -587,46 +645,59 @@ _apt_gauge_ui() {
 # Classic whiptail gauge (used outside the full-screen UI).
 _apt_gauge_whiptail() {
     local label="$1"; shift
-    local pid start got done_p pct last left elapsed eta etas ptxt cur errline
-    : > "$APTLOG"
-    in_target apt-get install -y "$@" >>"$APTLOG" 2>&1 &
+    local pid start pct last etas ptxt st
+    : > "$APTLOG"; : > "$APT_STATUS"
+    apt_plan "$@"
+    in_target apt-get install -y -o APT::Status-Fd=3 "$@" 3>>"$APT_STATUS" >>"$APTLOG" 2>&1 &
     pid=$!
-    start=$(date +%s)
+    start=$(date +%s%N)
     (
         last=0
         while kill -0 "$pid" 2>/dev/null; do
-            got=$(du -sb "$TARGET/var/cache/apt/archives/partial" 2>/dev/null | cut -f1); got=${got:-0}
-            done_p=$(grep -c '^Unpacking ' "$APTLOG" 2>/dev/null); done_p=${done_p:-0}
-            pct=0
-            if [ "$APT_TOTAL_B" -gt 0 ]; then pct=$((got * 60 / APT_TOTAL_B)); [ "$pct" -gt 60 ] && pct=60; fi
-            pct=$((pct + done_p * 40 / APT_TOTAL_P)); [ "$pct" -gt 99 ] && pct=99
+            apt_status_stats "$APT_STATUS" "$APTLOG"
+            dl_pct=${APT_DL%%.*}; [ -z "$dl_pct" ] && dl_pct=0
+            pm_pct=0
+            [ "$APT_TOTAL_P" -gt 0 ] && pm_pct=$(( APT_DONE_P * 100 / APT_TOTAL_P ))
+            if [ "$APT_TOTAL_P" -eq 0 ]; then
+                pct=$(( dl_pct * 90 / 100 ))
+            else
+                pct=$(( dl_pct / 2 ))
+                if [ "$APT_DONE_P" -gt 0 ]; then
+                    pm_pct=$(( 50 + pm_pct / 2 ))
+                    [ "$pm_pct" -gt "$pct" ] && pct=$pm_pct
+                fi
+            fi
+            [ "$pct" -gt 99 ] && pct=99
             [ "$pct" -lt "$last" ] && pct=$last; last=$pct
-            elapsed=$(( $(date +%s) - start ))
-            if [ "$pct" -gt 3 ]; then eta=$((elapsed * (100 - pct) / pct)); etas=$(fmt_eta "$eta"); else etas="--"; fi
-            left=$(( (APT_TOTAL_B - got) / 1048576 )); [ "$left" -lt 0 ] && left=0
-            printf -v ptxt "$(t prog_fmt)" "$pct" "$((got / 1048576))" "$((APT_TOTAL_B / 1048576))" "$left" "$done_p" "$APT_TOTAL_P" "$etas"
-            cur=$(grep -E '^(Unpacking|Setting up|Preparing to unpack) ' "$APTLOG" 2>/dev/null | tail -1 | cut -c1-68)
-            [ -n "$cur" ] && ptxt="$ptxt"$'\n'"$cur"
-            errline=$(grep -m1 -E '^(E: |dpkg: error)' "$APTLOG" 2>/dev/null | cut -c1-68)
-            [ -n "$errline" ] && ptxt="$ptxt"$'\n'"!! $errline"
+            elapsed=$(( ($(date +%s%N) - start) / 1000000000 )); [ "$elapsed" -lt 1 ] && elapsed=1
+            if [ "$pct" -gt 3 ]; then etas=$(fmt_eta $(( elapsed * (100 - pct) / pct ))); else etas="--"; fi
+            mb="--"; total_mb="--"; left="--"
+            if [ "$APT_TOTAL_B" -gt 0 ]; then
+                got=$(( APT_TOTAL_B * dl_pct / 100 ))
+                mb=$(( got / 1048576 )); total_mb=$(( APT_TOTAL_B / 1048576 ))
+                left=$(( (APT_TOTAL_B - got) / 1048576 )); [ "$left" -lt 0 ] && left=0
+            fi
+            pk="$APT_DONE_P"; [ "$APT_TOTAL_P" -eq 0 ] && pk="--"
+            tot="$APT_TOTAL_P"; [ "$APT_TOTAL_P" -eq 0 ] && tot="--"
+            printf -v ptxt "$(t prog_fmt)" "$pct" "$mb" "$total_mb" "$left" "$pk" "$tot" "$etas"
+            [ -n "$APT_CUR" ] && ptxt="$ptxt"$'\n'"$APT_CUR"
             printf '%d\n%s\n' "$pct" "$ptxt"
-            sleep 1
+            sleep 0.5
         done
         printf '100\n%s\n' "$(t prog_done)"
     ) | whiptail --title "$(t title)" --gauge "$label" 11 78 0
-    wait "$pid"; local st=$?
+    wait "$pid"; st=$?
     return "$st"
 }
 
 # apt_install <label> <package...>
-# Repairs a half-configured dpkg state, installs, and retries once after a repair.
+# Repairs a half-configured dpkg state, installs, and retries after a repair.
 apt_install() {
     local label="$1"; shift
     local st attempt
     say "== $label :: $*"
     for attempt in 1 2 3; do
         if apt_needs_repair; then apt_repair; fi
-        _apt_totals "$@"
         if [ "$AUTO" = 1 ] || [ "$UI_ACTIVE" != 1 ]; then
             _apt_gauge_whiptail "$label" "$@"; st=$?
         else
@@ -658,7 +729,7 @@ run_step() {
     while kill -0 "$pid" 2>/dev/null; do
         i=$(( (i + 1) % 4 ))
         ui_draw "$label" -1 "${spin:$i:1}  $(t ui_running)" ""
-        sleep 1
+        sleep 0.1
     done
     wait "$pid"; st=$?
     [ "$st" -eq 0 ] || die "$label" "$(tail -n 6 "$LOG")"
@@ -680,7 +751,7 @@ run_step_status() {
     while kill -0 "$pid" 2>/dev/null; do
         i=$(( (i + 1) % 4 ))
         ui_draw "$label" -1 "${spin:$i:1}  $(t ui_running)" ""
-        sleep 1
+        sleep 0.1
     done
     wait "$pid"; st=$?
     return "$st"
@@ -1118,6 +1189,10 @@ mount_chroot() {
     mount -t devpts devpts "$TARGET/dev/pts" >>"$LOG" 2>&1 || true
     mount -t proc proc "$TARGET/proc" >>"$LOG" 2>&1 || true
     mount -t sysfs sysfs "$TARGET/sys" >>"$LOG" 2>&1 || true
+    if [ "$UEFI" = 1 ] && [ -d /sys/firmware/efi/efivars ]; then
+        mkdir -p "$TARGET/sys/firmware/efi/efivars"
+        mount -t efivarfs efivarfs "$TARGET/sys/firmware/efi/efivars" >>"$LOG" 2>&1 || true
+    fi
     mount --bind /run "$TARGET/run" >>"$LOG" 2>&1 || true
     fix_resolv
 }
@@ -1315,6 +1390,8 @@ step_desktop() {
         [ -n "$pkgset" ] || continue
         if apt_install "$(t lbl_desktop "$PROFILE")" $pkgset; then
             in_target apt-get clean >>"$LOG" 2>&1 || true
+            in_target systemctl enable lightdm >>"$LOG" 2>&1 || true
+            in_target systemctl set-default graphical.target >>"$LOG" 2>&1 || true
             return 0
         fi
         say "$(t retry_hint)"
@@ -1485,6 +1562,29 @@ step_bootloader() {
         run_step "$(t lbl_grub BIOS)" in_target grub-install "$DISK"
     fi
 
+    if [ "$UEFI" = 1 ]; then
+        local efidir="$TARGET/boot/efi/EFI/Penguix"
+        if [ -f "$efidir/shimx64.efi" ]; then
+            mkdir -p "$TARGET/boot/efi/EFI/BOOT"
+            cp "$efidir/shimx64.efi" "$TARGET/boot/efi/EFI/BOOT/BOOTX64.EFI" >>"$LOG" 2>&1 || true
+            cp "$efidir/grubx64.efi" "$TARGET/boot/efi/EFI/BOOT/grubx64.efi" >>"$LOG" 2>&1 || true
+        elif [ -f "$efidir/grubx64.efi" ]; then
+            mkdir -p "$TARGET/boot/efi/EFI/BOOT"
+            cp "$efidir/grubx64.efi" "$TARGET/boot/efi/EFI/BOOT/BOOTX64.EFI" >>"$LOG" 2>&1 || true
+        fi
+        if in_target command -v efibootmgr >/dev/null 2>&1; then
+            local entry order
+            entry=$(in_target efibootmgr 2>/dev/null | awk '/Penguix/ {gsub(/^Boot/,""); gsub(/\*/,""); print $1; exit}')
+            if [ -n "$entry" ]; then
+                order=$(in_target efibootmgr 2>/dev/null | awk '/^BootOrder:/ {print $2}')
+                if [ -n "$order" ]; then
+                    order=$(printf '%s' "$order" | tr ',' '\n' | grep -v "^$entry$" | paste -sd, -)
+                fi
+                in_target efibootmgr -o "${entry}${order:+,$order}" >>"$LOG" 2>&1 || true
+            fi
+        fi
+    fi
+
     if [ "$DUAL_BOOT" = 1 ] || [ -n "$(other_disks_os "$DISK")" ]; then
         say "== os-prober"
         in_target os-prober >>"$LOG" 2>&1 || true
@@ -1510,7 +1610,7 @@ step_finish() {
         printf 'Installation complete.\n'
         return 0
     fi
-    if whiptail --title "$(t ok_title)" --yesno "$(t ok_msg)" 12 66; then
+    if whiptail --title "$(t ok_title)" --yesno "$(t ok_msg)" 14 78; then
         reboot
     fi
 }
