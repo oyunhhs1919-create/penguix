@@ -1,8 +1,0 @@
-[Plymouth Theme]
-Name=Penguix
-Description=Penguix boot screen: Tux, spinner and progress bar
-ModuleName=script
-
-[script]
-ImageDir=/usr/share/plymouth/themes/penguix
-ScriptFile=/usr/share/plymouth/themes/penguix/penguix.script
