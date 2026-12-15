@@ -297,21 +297,16 @@ cmd_profile() {
       cur=$(cat "$PROFILE_FILE" 2>/dev/null || echo "not set")
       say "system profile: $cur"
       say ""
-      say "available: minimal  standard  developer  gamer"
+      say "available: minimal  standard  developer"
       return 0 ;;
-    minimal|standard|developer|gamer) ;;
-    *) err "unknown profile: $p (minimal|standard|developer|gamer|show)"; exit 1 ;;
+    minimal|standard|developer) ;;
+    *) err "unknown profile: $p (minimal|standard|developer|show)"; exit 1 ;;
   esac
 
   need_root profile "$p"
   local pkgs
   pkgs=$(profile_packages "$p") || { err "profile file missing: $PROFILE_DIR/$p.list"; exit 1; }
   [ -n "$pkgs" ] || { err "profile $p has no packages"; exit 1; }
-
-  if [ "$p" = "gamer" ]; then
-    dpkg --add-architecture i386 >/dev/null 2>&1 || true
-    apt-get update -qq >/dev/null 2>&1 || true
-  fi
 
   info "applying profile: $p"
   # shellcheck disable=SC2086

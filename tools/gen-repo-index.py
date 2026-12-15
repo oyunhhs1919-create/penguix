@@ -451,6 +451,21 @@ def command_box(cmd):
 </div>"""
 
 
+def dedupe_packages(packages):
+    def vkey(v):
+        return tuple((0, int(x)) if x.isdigit() else (1, x)
+                     for x in re.split(r"(\d+)", v or "") if x)
+    best = {}
+    for p in packages:
+        name = p.get("Package", "")
+        if not name:
+            continue
+        cur = best.get(name)
+        if cur is None or vkey(p.get("Version")) > vkey(cur.get("Version")):
+            best[name] = p
+    return list(best.values())
+
+
 def package_sections(packages, meta):
     groups = [("system", "System"), ("tools", "Helper tools"), ("visual", "Terminal animations")]
     by_group = {key: [] for key, _ in groups}
@@ -618,10 +633,11 @@ def build_download_page(head, args):
     pkg_file = Path(args.pool) / "Packages"
     pkg_count = 0
     if pkg_file.is_file():
-        pkg_count = sum(
-            1 for line in pkg_file.read_text(errors="ignore").splitlines()
+        pkg_count = len({
+            line.split(":", 1)[1].strip()
+            for line in pkg_file.read_text(errors="ignore").splitlines()
             if line.startswith("Package: ")
-        )
+        })
     page = head + f"""<body>
 <nav class="toc">
   <div class="wrap">
@@ -677,7 +693,7 @@ def build_download_page(head, args):
           <tr><td>Desktops</td><td>XFCE (Standard), LXQt (Light) and Patates (1 GB RAM: LXQt + NetSurf) &mdash; pick one during setup</td></tr>
           <tr><td>Dual boot</td><td>Install alongside Windows or another Linux; the EFI partition is reused, never formatted, and GRUB lists the other systems. BIOS (GPT + bios_grub or MBR) and UEFI/Secure Boot are supported.</td></tr>
           <tr><td>Filesystem</td><td>ext4 only &mdash; simple, fast and reliable</td></tr>
-          <tr><td>Install profile</td><td>Standard (XFCE), Light (LXQt), Patates (1 GB RAM)</td></tr>
+          <tr><td>Install profile</td><td>Software: Minimal, Standard, Developer &middot; desktop: Standard (XFCE), Light (LXQt), Patates (1 GB RAM)</td></tr>
           <tr><td>Extras</td><td>Multimedia codecs, ufw firewall, SSD TRIM &mdash; chosen with a checklist</td></tr>
           <tr><td>Installer</td><td>English or Turkish interface, disk preview with detected systems, erase or alongside, real progress with package count and time left</td></tr>
           <tr><td>Package manager</td><td><code>tux</code> &mdash; install, driver, profile, power, doctor</td></tr>
@@ -731,7 +747,7 @@ def main():
     head = html_main.split("<body>")[0].replace("<title>Penguix APT deposu</title>",
                                                  "<title>Penguix - packages</title>")
     pool = Path(args.pool)
-    packages = parse_stanzas((pool / "Packages").read_text())
+    packages = dedupe_packages(parse_stanzas((pool / "Packages").read_text()))
     packages.sort(key=lambda x: x.get("Package", ""))
     meta = load_meta(pool)
     documented = sum(1 for p in packages if p.get("Package") in meta)

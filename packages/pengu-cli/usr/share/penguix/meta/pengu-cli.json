@@ -1,8 +1,8 @@
 {
   "name": "pengu-cli",
   "group": "system",
-  "summary": "The tux command: packages, updates, doctor, profiles and snapshots",
-  "description": "One command for daily work. tux wraps apt with short names, suggestions for typos, a health check, software profiles and btrfs snapshots.",
+  "summary": "The tux command: packages, updates, drivers, profiles and power",
+  "description": "One command for daily work. tux wraps apt with short names, typo suggestions, a health check, software profiles, the Driver Hub and power management.",
   "depends": [
     "apt",
     "bash"
@@ -21,7 +21,7 @@
     {
       "title": "Full system update",
       "cmd": "sudo tux update",
-      "note": "Refreshes lists, upgrades packages and updates Flatpaks."
+      "note": "Refreshes lists and upgrades packages."
     },
     {
       "title": "Health check",
@@ -30,13 +30,18 @@
     },
     {
       "title": "Switch software profile",
-      "cmd": "sudo tux profile gamer",
-      "note": "minimal | standard | developer | gamer"
+      "cmd": "sudo tux profile standard",
+      "note": "minimal | standard | developer"
     },
     {
-      "title": "Take a btrfs snapshot",
-      "cmd": "sudo tux snapshot create before-upgrade",
-      "note": "btrfs root only."
+      "title": "Install hardware drivers",
+      "cmd": "sudo tux driver",
+      "note": "Detects NVIDIA, AMD and Intel hardware."
+    },
+    {
+      "title": "Power profile",
+      "cmd": "sudo tux power balanced",
+      "note": "powersave | balanced"
     }
   ]
 }
