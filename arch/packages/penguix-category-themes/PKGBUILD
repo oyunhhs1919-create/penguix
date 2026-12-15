@@ -1,0 +1,13 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-category-themes
+pkgver=1.0
+pkgrel=1
+pkgdesc="Penguix package category: themes"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('papirus-icon-theme' 'arc-gtk-theme' 'breeze' 'adwaita-icon-theme' 'gnome-themes-extra')
+options=('!strip')
+source=()
+
+package() { :; }

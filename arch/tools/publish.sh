@@ -1,16 +1,16 @@
 #!/bin/bash
+# Publish the pacman repo into gh-pages without touching the site pages.
 set -euo pipefail
 git config --global --add safe.directory '*' 2>/dev/null || true
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-python3 "$ROOT/arch/tools/build-arch-pool.py"
-python3 "$ROOT/arch/tools/gen-repo-index.py" \
-    --pool "$ROOT/out/archpool" \
-    --out "$ROOT/out/ghpages/index.html" \
-    --repo-url "https://oyunhhs1919-create.github.io/penguix/arch/x86_64" \
-    --logo "$ROOT/out/archpool/logo.svg"
-cd "$ROOT/out/ghpages"
-git init -q
-git checkout -q -B gh-pages
+SITE="$ROOT/out/site"
+rm -rf "$SITE"
+git clone -q --depth 1 -b gh-pages \
+    "https://x-access-token:${GITHUB_TOKEN}@github.com/oyunhhs1919-create/penguix.git" "$SITE"
+mkdir -p "$SITE/arch/x86_64"
+cp -a "$ROOT/out/repo/arch/x86_64/." "$SITE/arch/x86_64/"
+cd "$SITE"
 git add -A
-git -c user.name=openhands -c user.email=openhands@all-hands.dev commit -qm "site: Arch repo and ISO"
-git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/oyunhhs1919-create/penguix.git" gh-pages
+git -c user.name=openhands -c user.email=openhands@all-hands.dev \
+    commit -qm "repo: update [penguix] arch/x86_64" || true
+git push origin gh-pages

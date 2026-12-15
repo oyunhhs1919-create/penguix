@@ -1,0 +1,13 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-category-dev
+pkgver=1.0
+pkgrel=1
+pkgdesc="Penguix package category: dev"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('git' 'base-devel' 'python' 'python-pip' 'nodejs' 'npm' 'go' 'rust' 'jdk-openjdk' 'docker' 'podman' 'gdb' 'strace' 'jq' 'neovim' 'code')
+options=('!strip')
+source=()
+
+package() { :; }

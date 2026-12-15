@@ -1,0 +1,13 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-category-privacy
+pkgver=1.0
+pkgrel=1
+pkgdesc="Penguix package category: privacy"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('firejail' 'tor' 'torbrowser-launcher' 'keepassxc' 'gnupg' 'macchanger' 'bleachbit')
+options=('!strip')
+source=()
+
+package() { :; }

@@ -1,0 +1,13 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-category-kids
+pkgver=1.0
+pkgrel=1
+pkgdesc="Penguix package category: kids"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('gcompris' 'tuxpaint' 'scratch' 'sugar' 'childsplay' 'tuxmath' 'tuxtype')
+options=('!strip')
+source=()
+
+package() { :; }

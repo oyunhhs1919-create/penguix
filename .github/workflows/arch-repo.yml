@@ -25,4 +25,4 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cd /__w/penguix/penguix
-          echo 'site is maintained separately'
+          ./arch/tools/publish.sh

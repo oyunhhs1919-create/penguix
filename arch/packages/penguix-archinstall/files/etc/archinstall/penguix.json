@@ -8,14 +8,14 @@
     "pacman-key --populate archlinux",
     "pacman-key --add /usr/share/keyrings/penguix-archive-keyring.gpg",
     "pacman-key --lsign-key EF6791D20AB18EDB",
-    "printf '\\n[penguix]\\nSigLevel = Required DatabaseOptional\\nServer = https://oyunhhs1919-create.github.io/penguix/arch/x86_64\\n' >> /etc/pacman.conf",
     "pacman -Sy --noconfirm",
     "pacman -S --noconfirm --needed penguix-archive-keyring penguix-base-files penguix-desktop-settings pengu-cli penguix-update penguix-welcome fastfetch",
-    "pacman -S --noconfirm --needed penguix-pmotd penguix-pupd penguix-pinfo penguix-pclean penguix-pwhy penguix-preport penguix-pfind penguix-pfree penguix-psvc penguix-pnet penguix-pports penguix-ptemp penguix-pclock penguix-pbat penguix-pbig penguix-pbounce penguix-pdup penguix-pfire penguix-pkey penguix-plava penguix-prain penguix-psnake penguix-pstars penguix-pusb penguix-pwho penguix-paqua penguix-pbackup penguix-pdns penguix-ppipes penguix-pplasma",
     "mkinitcpio -P"
   ],
   "hostname": "penguix",
-  "kernels": ["linux"],
+  "kernels": [
+    "linux"
+  ],
   "locale_config": {
     "kb_layout": "us",
     "sys_enc": "UTF-8",
@@ -29,7 +29,32 @@
     "type": "iso"
   },
   "ntp": true,
-  "packages": ["fastfetch"],
+  "packages": [
+    "fastfetch",
+    "dialog",
+    "snapper",
+    "btrfs-progs",
+    "grub-btrfs",
+    "pacman-contrib",
+    "reflector",
+    "networkmanager",
+    "pipewire",
+    "pipewire-pulse",
+    "wireplumber",
+    "firefox",
+    "nano",
+    "vim",
+    "git",
+    "htop",
+    "curl",
+    "wget",
+    "unzip",
+    "p7zip",
+    "less",
+    "man-db",
+    "sudo",
+    "zram-generator"
+  ],
   "profile_config": {
     "gfx_driver": "All open-source",
     "profile": {
@@ -45,7 +70,9 @@
         "username": "penguix",
         "password": "penguix",
         "sudo": true,
-        "groups": ["wheel"]
+        "groups": [
+          "wheel"
+        ]
       }
     ]
   }

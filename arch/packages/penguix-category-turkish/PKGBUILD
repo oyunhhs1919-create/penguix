@@ -1,0 +1,13 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-category-turkish
+pkgver=1.0
+pkgrel=1
+pkgdesc="Penguix package category: turkish"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('hunspell-tr' 'hyphen-tr' 'mythes-tr' 'noto-fonts' 'ttf-dejavu')
+options=('!strip')
+source=()
+
+package() { :; }

@@ -1,0 +1,13 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-category-office
+pkgver=1.0
+pkgrel=1
+pkgdesc="Penguix package category: office"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('libreoffice-fresh' 'thunderbird' 'firefox' 'onlyoffice-bin' 'hunspell-tr' 'hyphen-tr' 'mythes-tr')
+options=('!strip')
+source=()
+
+package() { :; }

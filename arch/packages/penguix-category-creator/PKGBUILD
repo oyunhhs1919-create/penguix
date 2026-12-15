@@ -1,0 +1,13 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-category-creator
+pkgver=1.0
+pkgrel=1
+pkgdesc="Penguix package category: creator"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('obs-studio' 'kdenlive' 'blender' 'ardour' 'inkscape' 'gimp' 'krita' 'darktable' 'shotcut')
+options=('!strip')
+source=()
+
+package() { :; }

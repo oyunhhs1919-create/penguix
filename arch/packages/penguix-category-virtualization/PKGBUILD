@@ -1,0 +1,13 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-category-virtualization
+pkgver=1.0
+pkgrel=1
+pkgdesc="Penguix package category: virtualization"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('qemu-full' 'virt-manager' 'libvirt' 'edk2-ovmf' 'docker' 'podman' 'virtualbox')
+options=('!strip')
+source=()
+
+package() { :; }

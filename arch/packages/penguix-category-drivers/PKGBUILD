@@ -1,0 +1,13 @@
+# Maintainer: Penguix <root@penguix.local>
+pkgname=penguix-category-drivers
+pkgver=1.0
+pkgrel=1
+pkgdesc="Penguix package category: drivers"
+arch=('any')
+url="https://oyunhhs1919-create.github.io/penguix"
+license=('MIT')
+depends=('mesa' 'vulkan-radeon' 'vulkan-intel' 'nvidia' 'nvidia-utils' 'linux-firmware' 'fwupd')
+options=('!strip')
+source=()
+
+package() { :; }
