@@ -16,7 +16,7 @@ jobs:
           pacman -Syu --noconfirm
           pacman -S --noconfirm --needed base-devel git gnupg
           useradd -m builder || true
-          chown -R builder /__w
+          chown -R builder /__w/penguix
           su builder -c 'cd /__w/penguix/penguix && ./arch/repo/build-repo.sh'
       - name: Publish site
         env:
