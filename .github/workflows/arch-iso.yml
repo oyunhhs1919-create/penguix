@@ -27,6 +27,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          git config --global --add safe.directory '*'
           gh release view iso-latest >/dev/null 2>&1 || gh release create iso-latest
           gh release upload iso-latest out/penguix-*.iso --clobber
           ./arch/tools/publish.sh
