@@ -4,6 +4,7 @@ set -euo pipefail
 git config --global --add safe.directory '*' 2>/dev/null || true
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 
+mkdir -p "$ROOT/out/ghpages"
 python3 "$ROOT/arch/tools/build-arch-pool.py"
 python3 "$ROOT/arch/tools/gen-repo-index.py" \
     --pool "$ROOT/out/archpool" \
