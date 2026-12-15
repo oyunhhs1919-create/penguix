@@ -107,7 +107,8 @@ Kurulumda disk adimi iki mod sunar: `erase` ve `alongside`.
 
 ## Site uretimi
 
-`tools/gen-repo-index.py` ISO boyutunu ve SHA256'yı `out/` altindan okur; sayfada
+`tools/gen-repo-index.py` ISO boyutunu ve SHA256'yi `out/` altindan okur (yoksa
+`.sha256`/`.size` dosyalarindan); repo-publish workflow'u bunlari release'ten indirir; sayfada
 sabit deger yok. Indirme dugmesi nav'da `a.btn-nav` (sari kapsul) ve hero'da
 `.hero-cta` olarak durur; kaldirma.
 
@@ -163,7 +164,7 @@ sabit deger yok. Indirme dugmesi nav'da `a.btn-nav` (sari kapsul) ve hero'da
   yanina kur. Sonra auto/manual. Diger disklerdeki OS'ler os-prober ile GRUB'a
   eklenir (GRUB_DISABLE_OS_PROBER=false), o diskler bicimlendirilmez.
 
-- Kurulumcu v1.9: profiller XFCE (Standart), LXQt (Hafif), Patates (1 GB RAM:
+- Kurulumcu v1.10: profiller XFCE (Standart), LXQt (Hafif), Patates (1 GB RAM:
   LXQt + NetSurf + mpv + zram/earlyoom/preload/htop). Sadece ext4. LUKS, BTRFS,
   snapshot, cekirdek secimi ve Flatpak kaldirildi. BIOS: GPT + bios_grub
   varsayilan, MBR (msdos) secenegi; UEFI: shim-signed + grub-efi-amd64-signed
@@ -173,8 +174,26 @@ sabit deger yok. Indirme dugmesi nav'da `a.btn-nav` (sari kapsul) ve hero'da
   onarimi ile), apt-get update 3 deneme, taban sistem 3 deneme (temiz hedef),
   require_network on kontrolu, imzasiz grub yedegi, kritik olmayan adimlar
   (locale-gen, zram, plymouth, yazilim profili) uyari verip devam eder.
+- v1.10 kurulum arayuzu: apt `APT::Status-Fd` ile gercek indirme/kurulum
+  yuzdesi, paket sayisi ve ETA; 0.1 sn yenileme; tam ekran canli log. Tek
+  paketlik adimda "1 package", onbellekten gelen adimda "no download
+  (package cache)", bos adimda "nothing to install" yazar.
+- v1.10 acilis: UEFI'de efivarfs baglanir, `BOOTX64.EFI` yedegi kopyalanir ve
+  Penguix NVRAM girdisi basa alinir; BIOS'ta GPT+bios_grub. Kurulum sonu
+  "USB/CD'yi cikar, OK" uyarisi ve firmware boot menusu ipucu verilir.
+- v1.10 masaustu: masaustu kurulumundan sonra `lightdm` etkinlestirilir ve
+  `graphical.target` varsayilan yapilir (metin girisi yerine LightDM).
+- ISO derleme: konteynerde `lb build` mount izni vermedigi icin mevcut
+  squashfs'e yeni `penguix-install` kopyalanip `mksquashfs` + `xorriso
+  -boot_image any replay` ile yeniden paketlendi.
 - Oyun/flatpak/snapper/btrfs referanslari tux, penguix-update, welcome, motd,
   tasks ve docs'tan temizlendi; kernel/ agaci kaldirildi.
+
+## TEST (v1.10, 2026-12-15)
+- UI kurulumu: taban sistem %66 (49/146 paket, ETA 49 sn), XFCE %100 (1061
+  paket); log tam ekran ve canli.
+- AUTO potato: kurulum tamam; diskten GRUB -> LightDM -> `penguix` girisi ->
+  LXQt masaustu.
 
 ## TEST (tam kurulum, 2026-12-13)
 - QEMU BIOS/GPT, 16 GB disk, `penguix.auto=1 penguix.disk=/dev/vda
@@ -199,4 +218,5 @@ sabit deger yok. Indirme dugmesi nav'da `a.btn-nav` (sari kapsul) ve hero'da
     password/...` okur (otomatik kurulum).
 - Kalan kozmetik: LightDM greeter alt yazisi hala "Debian snapshot - Tux";
   Penguix markasiyla degistirilecek.
-- Son ISO SHA256: aabbc17f0308bae843fecc784874d0e2005241c767c75c55bd095b9e55692ec5
+- Son ISO: `out/penguix-1.0-amd64.iso`, 925,171,712 bayt, SHA256
+  `9e84266ca63ff73a02d1c3c52b287875f68af3412fc93f1d2bff2668298b508c`
