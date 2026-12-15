@@ -45,6 +45,18 @@ jobs:
           ./packages/build-debs.sh
           ./repo/setup-repo.sh
 
+      - name: Fetch ISO metadata from the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p out
+          if gh release view iso-latest >/dev/null 2>&1; then
+            gh release download iso-latest -p penguix-1.0-amd64.iso.sha256 -D out --clobber || true
+            size=$(gh release view iso-latest --json assets -q '.assets[] | select(.name=="penguix-1.0-amd64.iso") | .size')
+            [ -n "$size" ] && printf '%s\n' "$size" > out/penguix-1.0-amd64.iso.size
+          fi
+          ls -l out/penguix-1.0-amd64.iso.sha256 out/penguix-1.0-amd64.iso.size 2>/dev/null || true
+
       - name: Publish to gh-pages
         env:
           REMOTE: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}

@@ -622,13 +622,21 @@ def iso_sha256(root=Path("out")):
 def iso_size_text(root=Path("out")):
     path = root / "penguix-1.0-amd64.iso"
     if path.is_file():
-        mb = path.stat().st_size / 1048576
-        return f"{mb / 1024:.1f} GB" if mb >= 1024 else f"{mb:.0f} MB"
-    return "898 MB"
+        size = path.stat().st_size
+    else:
+        size_file = root / "penguix-1.0-amd64.iso.size"
+        try:
+            size = int(size_file.read_text().strip()) if size_file.is_file() else 0
+        except ValueError:
+            size = 0
+    if size <= 0:
+        return "unknown"
+    mb = size / 1048576
+    return f"{mb / 1024:.1f} GB" if mb >= 1024 else f"{mb:.0f} MB"
 
 
 def build_download_page(head, args):
-    digest = iso_sha256() or "aabbc17f0308bae843fecc784874d0e2005241c767c75c55bd095b9e55692ec5"
+    digest = iso_sha256() or "unknown"
     size = iso_size_text()
     pkg_file = Path(args.pool) / "Packages"
     pkg_count = 0
