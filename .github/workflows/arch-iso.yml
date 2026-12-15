@@ -35,5 +35,5 @@ jobs:
         run: |
           git config --global --add safe.directory '*'
           gh release view iso-latest --repo oyunhhs1919-create/penguix >/dev/null 2>&1 || gh release create iso-latest --repo oyunhhs1919-create/penguix
-          gh release upload iso-latest out/penguix-*.iso --clobber --repo oyunhhs1919-create/penguix
+          gh release upload iso-latest out/penguix-*.iso out/penguix-*.iso.sha256 --clobber --repo oyunhhs1919-create/penguix
           ./arch/tools/publish.sh

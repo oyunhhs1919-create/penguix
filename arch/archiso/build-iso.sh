@@ -17,3 +17,5 @@ fi
 # The live system always uses the public HTTPS repo (never the build path).
 cat "$ROOT/arch/archiso/penguix/pacman.extra" >> "$PROFILE/airootfs/etc/pacman.conf"
 mkarchiso -v -w /tmp/penguix-work -o "$OUT" "$PROFILE"
+iso=$(ls -1 "$OUT"/penguix-*.iso | head -1)
+sha256sum "$iso" | awk '{print $1}' > "$iso.sha256"
