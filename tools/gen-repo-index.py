@@ -302,8 +302,8 @@ tr.detail>td{{padding:0;border-bottom:1px solid var(--line);background:#0b0d12}}
         <div class="meta">this page &middot; GPG signed</div>
       </div>
       <div class="card">
-        <h4>Flathub</h4>
-        <p>Flatpak source for desktop applications. Added with <code>tux flatpak-setup</code>.</p>
+        <h4>Driver Hub</h4>
+        <p>Detects NVIDIA, AMD and Intel hardware and installs the matching driver with <code>sudo tux driver</code>.</p>
         <div class="meta">optional</div>
       </div>
     </div>
@@ -615,6 +615,13 @@ def iso_size_text(root=Path("out")):
 def build_download_page(head, args):
     digest = iso_sha256() or "aabbc17f0308bae843fecc784874d0e2005241c767c75c55bd095b9e55692ec5"
     size = iso_size_text()
+    pkg_file = Path(args.pool) / "Packages"
+    pkg_count = 0
+    if pkg_file.is_file():
+        pkg_count = sum(
+            1 for line in pkg_file.read_text(errors="ignore").splitlines()
+            if line.startswith("Package: ")
+        )
     page = head + f"""<body>
 <nav class="toc">
   <div class="wrap">
@@ -633,7 +640,7 @@ def build_download_page(head, args):
 <section id="indir">
   <div class="wrap">
     <h2><span class="n">01</span>Download</h2>
-    <p class="lead">Penguix 1.0 live ISO. Built on Debian Testing (forky), with its own package repository and the <code>tux</code> command.</p>
+    <p class="lead">Penguix 1.0 installer ISO. Built on Debian Testing (forky), with its own package repository and the <code>tux</code> command. It boots straight into the guided installer; there is no live session.</p>
 
     <div class="card hl">
       <div class="grid" style="grid-template-columns:1fr auto;align-items:center;gap:1rem">
@@ -643,7 +650,7 @@ def build_download_page(head, args):
         </div>
         <div><a class="btn big" href="{html.escape(ISO_URL)}">Download ISO &darr;</a></div>
       </div>
-      <div class="meta">Served as a GitHub Release asset, because GitHub Pages caps a file at 100&nbsp;MB. Mirror: <a href="{html.escape(ISO_MIRROR)}">build host</a>.</div>
+      <div class="meta">Served as a GitHub Release asset, because GitHub Pages caps a file at 100&nbsp;MB.</div>
     </div>
 
     <h4 style="margin:1.6rem 0 .6rem">SHA256</h4>
@@ -667,14 +674,14 @@ def build_download_page(head, args):
       <table>
         <thead><tr><th>Item</th><th>Detail</th></tr></thead>
         <tbody>
-          <tr><td>Desktops</td><td>XFCE, GNOME, KDE Plasma, Cinnamon, MATE, LXQt, Budgie, COSMIC, Hyprland, i3 &mdash; pick one during setup</td></tr>
-          <tr><td>Dual boot</td><td>Install alongside Windows or another Linux; the EFI partition is reused, never formatted, and GRUB lists the other systems</td></tr>
-          <tr><td>Filesystem</td><td>ext4, or btrfs with <code>@</code> and <code>@home</code> subvolumes plus snapper</td></tr>
-          <tr><td>Install profile</td><td>Minimal, Standard, Developer, Gamer</td></tr>
-          <tr><td>Extras</td><td>Flatpak, multimedia codecs, SSH server, ufw firewall, printing, LibreOffice, SSD TRIM &mdash; chosen with a checklist</td></tr>
+          <tr><td>Desktops</td><td>XFCE (Standard), LXQt (Light) and Patates (1 GB RAM: LXQt + NetSurf) &mdash; pick one during setup</td></tr>
+          <tr><td>Dual boot</td><td>Install alongside Windows or another Linux; the EFI partition is reused, never formatted, and GRUB lists the other systems. BIOS (GPT + bios_grub or MBR) and UEFI/Secure Boot are supported.</td></tr>
+          <tr><td>Filesystem</td><td>ext4 only &mdash; simple, fast and reliable</td></tr>
+          <tr><td>Install profile</td><td>Standard (XFCE), Light (LXQt), Patates (1 GB RAM)</td></tr>
+          <tr><td>Extras</td><td>Multimedia codecs, ufw firewall, SSD TRIM &mdash; chosen with a checklist</td></tr>
           <tr><td>Installer</td><td>English or Turkish interface, disk preview with detected systems, erase or alongside, real progress with package count and time left</td></tr>
-          <tr><td>Package manager</td><td><code>tux</code> &mdash; install, doctor, profile, snapshot, power</td></tr>
-          <tr><td>Our repository</td><td>37 packages &mdash; see <a href="paketler.html">packages</a></td></tr>
+          <tr><td>Package manager</td><td><code>tux</code> &mdash; install, driver, profile, power, doctor</td></tr>
+          <tr><td>Our repository</td><td>{pkg_count} packages &mdash; see <a href="paketler.html">packages</a></td></tr>
         </tbody>
       </table>
     </div>
