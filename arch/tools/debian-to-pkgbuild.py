@@ -39,6 +39,11 @@ DEP_MAP = {
     "systemd-sysv": "systemd",
     "net-tools": "iproute2",
     "preload": None,
+    "openssh-client": "openssh",
+    "openssh-server": "openssh",
+    "bind9-dnsutils": "bind",
+    "dnsutils": "bind",
+    "netcat-openbsd": "openbsd-netcat",
 }
 
 # The Debian package Replaces values that must not become pacman replaces

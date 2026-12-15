@@ -3,6 +3,8 @@ on:
   push:
     paths: ['arch/packages/**', 'arch/repo/**', 'arch/tools/**', 'arch/site/**', '.github/workflows/arch-repo.yml']
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   repo:
     runs-on: ubuntu-latest

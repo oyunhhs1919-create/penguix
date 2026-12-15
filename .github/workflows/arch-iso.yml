@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     paths: ['arch/archiso/**', '.github/workflows/arch-iso.yml']
+permissions:
+  contents: write
 jobs:
   iso:
     runs-on: ubuntu-latest

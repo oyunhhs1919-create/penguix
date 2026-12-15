@@ -6,7 +6,7 @@ pkgdesc="pkey - create and show an SSH key"
 arch=('any')
 url="https://oyunhhs1919-create.github.io/penguix"
 license=('MIT')
-depends=('bash' 'openssh-client')
+depends=('bash' 'openssh')
 options=('!strip')
 source=()
 
