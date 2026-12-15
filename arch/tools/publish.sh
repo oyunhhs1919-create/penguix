@@ -1,7 +1,12 @@
 #!/bin/bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-python3 "$ROOT/arch/tools/gen-repo-index.py"
+python3 "$ROOT/arch/tools/build-arch-pool.py"
+python3 "$ROOT/arch/tools/gen-repo-index.py" \
+    --pool "$ROOT/out/archpool" \
+    --out "$ROOT/out/ghpages/index.html" \
+    --repo-url "https://oyunhhs1919-create.github.io/penguix/arch/x86_64" \
+    --logo "$ROOT/out/archpool/logo.svg"
 cd "$ROOT/out/ghpages"
 git init -q
 git checkout -q -B gh-pages
