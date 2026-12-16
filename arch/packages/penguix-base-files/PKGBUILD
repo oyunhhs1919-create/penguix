@@ -1,6 +1,6 @@
 # Maintainer: Penguix <root@penguix.local>
 pkgname=penguix-base-files
-pkgver=1.6
+pkgver=1.7
 pkgrel=1
 pkgdesc="Penguix identity, branding and default themes"
 arch=('any')
