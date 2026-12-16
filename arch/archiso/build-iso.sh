@@ -14,7 +14,8 @@ if [ -d "$ROOT/out/repo/arch/x86_64" ]; then
 else
     cat "$ROOT/arch/archiso/penguix/pacman.extra" >> "$PROFILE/pacman.conf"
 fi
-# The live system always uses the public HTTPS repo (never the build path).
+# The live system needs the full repos (core/extra/multilib) plus [penguix].
+cp "$ROOT/arch/archiso/penguix/pacman.conf.live" "$PROFILE/airootfs/etc/pacman.conf"
 cat "$ROOT/arch/archiso/penguix/pacman.extra" >> "$PROFILE/airootfs/etc/pacman.conf"
 [ -f "$PROFILE/airootfs/root/customize_airootfs.sh" ] || printf '#!/usr/bin/env bash\nset -e\n' > "$PROFILE/airootfs/root/customize_airootfs.sh"
 chmod +x "$PROFILE/airootfs/root/customize_airootfs.sh"

@@ -15,21 +15,28 @@
     "mkinitcpio -P"
   ],
   "hostname": "penguix",
-  "kernels": ["linux"],
+  "kernels": [
+    "linux"
+  ],
   "locale_config": {
     "kb_layout": "us",
     "sys_enc": "UTF-8",
     "sys_lang": "en_US.UTF-8"
   },
   "mirror_config": {
-    "custom_servers": [],
+    "custom_servers": [
+      "https://geo.mirror.pkgbuild.com/$repo/os/$arch",
+      "https://fastly.mirror.pkgbuild.com/$repo/os/$arch"
+    ],
     "mirror_regions": {}
   },
   "network_config": {
     "type": "iso"
   },
   "ntp": true,
-  "packages": ["fastfetch"],
+  "packages": [
+    "fastfetch"
+  ],
   "profile_config": {
     "gfx_driver": "All open-source",
     "profile": {
@@ -45,7 +52,9 @@
         "username": "penguix",
         "password": "penguix",
         "sudo": true,
-        "groups": ["wheel"]
+        "groups": [
+          "wheel"
+        ]
       }
     ]
   }
