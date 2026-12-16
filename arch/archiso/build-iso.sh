@@ -33,6 +33,7 @@ for f in /usr/lib/python*/site-packages/archinstall/**/*.py; do
 done
 PENGUIX_PATCH
 
+export PENGUIX_BUILD="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo r0)"
 mkarchiso -v -w /tmp/penguix-work -o "$OUT" "$PROFILE"
 iso=$(ls -1 "$OUT"/penguix-*.iso | head -1)
 sha256sum "$iso" | awk '{print $1}' > "$iso.sha256"
