@@ -5,7 +5,7 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 shopt -s globstar nullglob
 for f in /usr/lib/python*/site-packages/archinstall/**/*.py; do
-  [ -f "$f" ] && sed -i 's/Arch Linux/Penguix/g; s/ArchLinux/Penguix/g' "$f" 2>/dev/null || true
+  [ -f "$f" ] && sed -i 's/Arch Linux/Penguix/g; s/ArchLinux/Penguix/g; s/Exit archinstall/Exit penguixinstall/g' "$f" 2>/dev/null || true
 done
 for f in /usr/lib/python*/site-packages/archinstall/**/*.po; do
   [ -f "$f" ] && sed -i 's/Arch Linux/Penguix/g' "$f" 2>/dev/null || true

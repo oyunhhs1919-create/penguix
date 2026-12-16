@@ -27,6 +27,7 @@ for f in /usr/lib/python*/site-packages/archinstall/**/*.py; do
   sed -i \
     -e 's/Arch Linux/Penguix/g' \
     -e 's/ArchLinux/Penguix/g' \
+    -e 's/Exit archinstall/Exit penguixinstall/g' \
     -e "s/'archinstall language'/'Penguix language'/g" \
     -e 's/"archinstall language"/"Penguix language"/g' \
     "$f" || true
