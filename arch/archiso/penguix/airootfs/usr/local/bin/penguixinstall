@@ -14,4 +14,9 @@ if ! command -v archinstall >/dev/null 2>&1; then
   echo "archinstall not found. Run: pacman -S archinstall" >&2; exit 1
 fi
 if [ "${1:-}" = "--rescue" ]; then exec tux rescue; fi
-exec archinstall --config /root/penguix.json "$@"
+archinstall --config /root/penguix.json "$@" || {
+  echo ""
+  echo "Kurulum basarisiz oldu. Ayrintilar: /var/log/archinstall/install.log"
+  echo "Yeniden denemek icin: penguixinstall"
+  read -r -p "Devam etmek icin Enter..." _ || true
+}
