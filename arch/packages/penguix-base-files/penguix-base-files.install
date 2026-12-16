@@ -7,7 +7,7 @@ post_install() {
     mkdir -p /etc/fastfetch
     cp /usr/share/penguix/fastfetch/config.jsonc /etc/fastfetch/config.jsonc
     if ! grep -q '^\[penguix\]' /etc/pacman.conf 2>/dev/null; then
-        printf '\n[penguix]\nSigLevel = Required DatabaseOptional\nServer = https://oyunhhs1919-create.github.io/penguix/arch/x86_64\n' >> /etc/pacman.conf
+        printf '\n[penguix]\nSigLevel = Never\nServer = https://oyunhhs1919-create.github.io/penguix/arch/x86_64\n' >> /etc/pacman.conf
     fi
     if grep -q '^#\[multilib\]' /etc/pacman.conf 2>/dev/null; then
         sed -i 's/^#\[multilib\]/[multilib]/' /etc/pacman.conf
