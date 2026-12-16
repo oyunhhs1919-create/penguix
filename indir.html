@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penguix Repository</title>
+<meta name="description" content="Penguix package repository: signed, HTTPS served, Arch based.">
+<style>
+:root{--bg:#0f1116;--panel:#161922;--panel2:#1c202b;--line:#262b38;--fg:#e9ebf0;--muted:#9aa3b2;--accent:#fac81e;--ok:#4ade80}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:64rem;margin:0 auto;padding:0 1.25rem}
+header.hero{padding:3.5rem 0 2.5rem;border-bottom:1px solid var(--line);background:radial-gradient(60rem 24rem at 50% -30%,rgba(250,200,30,.10),transparent)}
+.brand{display:flex;gap:1.25rem;align-items:center;flex-wrap:wrap}
+.brand svg,.brand img{height:96px;width:auto;max-width:96px;flex:0 0 auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
+h1{margin:0;font-size:2.1rem;letter-spacing:-.02em}
+.tag{color:var(--muted);margin:.35rem 0 0;max-width:38rem}
+.badges{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
+.badge{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.3rem .8rem;font-size:.82rem;color:var(--muted)}
+.badge b{color:var(--fg);font-weight:600}
+.badge.ok{border-color:rgba(74,222,128,.35);color:var(--ok)}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(15,17,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc ul{display:flex;gap:1.25rem;list-style:none;margin:0;padding:.85rem 0;overflow-x:auto;font-size:.9rem}
+nav.toc a{color:var(--muted)}
+nav.toc a:hover{color:var(--accent)}
+nav.toc li.spacer{margin-left:auto}
+nav.toc a.btn-nav{background:var(--accent);color:#161922;font-weight:700;padding:.35rem .9rem;border-radius:999px}
+nav.toc a.btn-nav:hover{color:#161922;filter:brightness(1.08)}
+.hero-cta{margin-top:1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.btn.big{padding:.75rem 1.35rem;font-size:1.02rem;font-weight:700}
+.hero-cta .meta{font-size:.9rem}
+section{padding:2.75rem 0;border-bottom:1px solid var(--line)}
+h2{font-size:1.35rem;margin:0 0 1rem;letter-spacing:-.01em}
+h2 .n{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:.5rem}
+h3{font-size:1rem;margin:1.75rem 0 .6rem}
+p.lead{color:var(--muted);margin:.25rem 0 1.25rem}
+.grid{display:grid;gap:1rem}
+@media(min-width:52rem){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem}
+.card h4{margin:0 0 .4rem;font-size:.95rem}
+.card p{margin:0;color:var(--muted);font-size:.9rem}
+.card .meta{margin-top:.6rem;font-size:.78rem;color:var(--muted)}
+.card.hl{border-color:rgba(250,200,30,.35);background:linear-gradient(180deg,rgba(250,200,30,.06),transparent 60%)}
+.code{position:relative}
+.code pre{margin:0;background:#0b0d12;border:1px solid var(--line);border-radius:12px;padding:1rem 3.6rem 1rem 1rem;overflow:auto;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+.code code{color:#dfe3ea}
+.copy{position:absolute;top:.55rem;right:.55rem;background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:.25rem .6rem;font-size:.75rem;cursor:pointer}
+.copy:hover{color:var(--accent);border-color:rgba(250,200,30,.4)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+td code{background:var(--panel2);padding:.1rem .4rem;border-radius:6px;font-size:.85em}
+.muted{color:var(--muted)}
+.num{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.fpr{font:14px ui-monospace,Menlo,monospace;background:#0b0d12;border:1px dashed rgba(250,200,30,.35);border-radius:12px;padding:1rem;word-break:break-all;color:var(--accent)}
+.warn{border-left:3px solid #f87171;background:rgba(248,113,113,.07);padding:.85rem 1rem;border-radius:0 10px 10px 0;font-size:.9rem;color:#f3d6d6}
+.note{border-left:3px solid var(--accent);background:rgba(250,200,30,.07);padding:.85rem 1rem;border-radius:0 10px 10px 0;font-size:.9rem}
+ul.checks{list-style:none;padding:0;margin:.5rem 0 0}
+ul.checks li{padding:.35rem 0 .35rem 1.7rem;position:relative;color:var(--muted);font-size:.92rem}
+ul.checks li::before{content:"¹3";position:absolute;left:0;color:var(--ok)}
+footer{padding:2.5rem 0 3.5rem;color:var(--muted);font-size:.88rem}
+footer .links{display:flex;gap:1.25rem;flex-wrap:wrap;margin-bottom:.75rem}
+.btn{display:inline-block;background:var(--accent);color:#161922;font-weight:700;padding:.7rem 1.3rem;border-radius:10px}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}
+kbd{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:.05rem .35rem;font-size:.85em}
+.filter{width:100%;margin:1.1rem 0 1.3rem;padding:.65rem .9rem;border-radius:10px;border:1px solid var(--line);background:#0b0d12;color:var(--fg);font:15px ui-sans-serif,system-ui,sans-serif}
+.filter:focus{outline:none;border-color:rgba(250,200,30,.5)}
+.exp{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:6px;width:22px;height:22px;margin-right:.55rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;transition:transform .15s,color .15s,border-color .15s}
+.exp:hover{color:var(--accent);border-color:rgba(250,200,30,.45)}
+.exp.open{transform:rotate(90deg);color:var(--accent)}
+tr.detail>td{padding:0;border-bottom:1px solid var(--line);background:#0b0d12}
+.panel{padding:1rem 1.1rem 1.25rem}
+.pdesc{margin:0 0 .85rem;color:var(--muted);font-size:.92rem;max-width:60rem}
+.deps{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-bottom:1rem}
+.deps .lbl{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-right:.25rem}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:.15rem .6rem;font:12px ui-monospace,Menlo,monospace;color:#cfd5e0}
+.cmdgrid{display:grid;gap:.7rem}
+@media(min-width:60rem){.cmdgrid{grid-template-columns:1fr 1fr}}
+.cmd{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.85rem 2.7rem .85rem .9rem}
+.cmdtitle{display:block;font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:.45rem}
+.cmd pre{margin:0;background:#0b0d12;border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;overflow:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+.cmd code{color:#dfe3ea;white-space:pre}
+.cmdcopy{position:absolute;top:.5rem;right:.5rem;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--muted);cursor:pointer;transition:color .15s,border-color .15s}
+.cmdcopy:hover{color:var(--accent);border-color:rgba(250,200,30,.45)}
+.cmdcopy.copied{color:var(--ok);border-color:rgba(74,222,128,.45)}
+.cmdcopy .i-check{display:none}
+.cmdcopy.copied .i-copy{display:none}
+.cmdcopy.copied .i-check{display:block}
+.cmdnote{margin:.45rem 0 0;font-size:.8rem;color:var(--muted)}
+.grp{display:inline-block;font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;padding:.12rem .45rem;border-radius:5px;margin-right:.5rem;vertical-align:middle;border:1px solid var(--line)}
+.grp.tools{color:#4ade80;border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.08)}
+.grp.visual{color:#c084fc;border-color:rgba(192,132,252,.35);background:rgba(192,132,252,.08)}
+.grp.system{color:#60a5fa;border-color:rgba(96,165,250,.35);background:rgba(96,165,250,.08)}
+.grpfilter{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}
+.grpfilter button{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:.35rem .9rem;font-size:.85rem;cursor:pointer}
+.grpfilter button:hover{color:var(--fg);border-color:rgba(250,200,30,.4)}
+.grpfilter button.active{background:var(--accent);border-color:var(--accent);color:#161922;font-weight:700}
+.grpsec{margin:0 0 2rem}
+.sechead{display:flex;align-items:baseline;gap:.6rem;margin:0 0 .75rem;font-size:1.05rem}
+.sechead .count{color:var(--muted);font-size:.85rem;font-weight:400}
+.sechead .bar{flex:1;height:1px;background:var(--line)}
+.sechead.tools .dot,.sechead.visual .dot,.sechead.system .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.sechead.tools .dot{background:#4ade80}
+.sechead.visual .dot{background:#c084fc}
+.sechead.system .dot{background:#60a5fa}
+</style>
+</head>
+<body>
+<nav class="toc">
+  <div class="wrap">
+    <ul>
+      <li><a href="index.html">&larr; Home</a></li>
+      <li><a href="paketler.html">Packages</a></li>
+      <li><a href="index.html#kaynaklar">Sources</a></li>
+      <li><a href="index.html#guvenlik">Security</a></li>
+      <li><a href="index.html#dogrulama">Verification</a></li>
+      <li class="spacer"></li>
+      <li><a class="btn-nav" href="indir.html">Download</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section id="indir">
+  <div class="wrap">
+    <h2><span class="n">01</span>Download</h2>
+    <p class="lead">Penguix 1.0 installer ISO. Built on Arch Linux, with its own package repository and the <code>tux</code> command. It boots straight into the guided installer; there is no live session.</p>
+
+    <div class="card hl">
+      <div class="grid" style="grid-template-columns:1fr auto;align-items:center;gap:1rem">
+        <div>
+          <h4 style="font-size:1.05rem">penguix-2026.12.16-15fe321-x86_64.iso</h4>
+          <p class="muted">1.5 GB &middot; amd64 &middot; UEFI + BIOS &middot; linux kernel</p>
+        </div>
+        <div><a class="btn big" href="https://github.com/oyunhhs1919-create/penguix/releases/latest/download/penguix-2026.12.16-15fe321-x86_64.iso">Download ISO &darr;</a></div>
+      </div>
+      <div class="meta">Served as a GitHub Release asset, because GitHub Pages caps a file at 100&nbsp;MB.</div>
+    </div>
+
+    <h4 style="margin:1.6rem 0 .6rem">SHA256</h4>
+    <div class="code">
+      <button class="copy" data-target="sha-iso">copy</button>
+      <pre id="sha-iso"><code>06516d746223590e231a6e7a89c98798ab84494adabd595f8a8d4c9d946c4c74</code></pre>
+    </div>
+    <div class="code" style="margin-top:.8rem">
+      <button class="copy" data-target="sha-check">copy</button>
+      <pre id="sha-check"><code>sha256sum -c penguix-2026.12.16-15fe321-x86_64.iso.sha256</code></pre>
+    </div>
+
+    <div class="note" style="margin-top:1.2rem">Write the image to a USB stick with <code>sudo pacman -S penguix-pusb</code>, then <code>sudo pusb penguix-2026.12.16-15fe321-x86_64.iso /dev/sdX</code>. On Windows use Rufus or balenaEtcher.</div>
+  </div>
+</section>
+
+<section id="ozellikler">
+  <div class="wrap">
+    <h2><span class="n">02</span>What is inside</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Item</th><th>Detail</th></tr></thead>
+        <tbody>
+          <tr><td>Desktops</td><td>XFCE (Standard), LXQt (Light) and Patates (1 GB RAM: LXQt + NetSurf) &mdash; pick one during setup</td></tr>
+          <tr><td>Dual boot</td><td>Install alongside Windows or another Linux; the EFI partition is reused, never formatted, and GRUB lists the other systems. BIOS (GPT + bios_grub or MBR) and UEFI/Secure Boot are supported.</td></tr>
+          <tr><td>Filesystem</td><td>ext4 only &mdash; simple, fast and reliable</td></tr>
+          <tr><td>Install profile</td><td>Software: Minimal, Standard, Developer &middot; desktop: Standard (XFCE), Light (LXQt), Patates (1 GB RAM)</td></tr>
+          <tr><td>Extras</td><td>Multimedia codecs, ufw firewall, SSD TRIM &mdash; chosen with a checklist</td></tr>
+          <tr><td>Installer</td><td>English or Turkish interface, disk preview with detected systems, erase or alongside, real progress with package count and time left</td></tr>
+          <tr><td>Package manager</td><td><code>tux</code> &mdash; install, driver, profile, power, doctor</td></tr>
+          <tr><td>Our repository</td><td>52 packages &mdash; see <a href="paketler.html">packages</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Penguix &mdash; a Arch-based, Tux-branded free distribution. Maintainer: <b>Huseyin Deger</b>.</p>
+    <p>ISO host: <code>https://github.com/oyunhhs1919-create/penguix/releases/latest/download/penguix-2026.12.16-15fe321-x86_64.iso</code></p>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', async function () {
+      const el = document.getElementById(btn.dataset.target);
+      try {
+        await navigator.clipboard.writeText(el.textContent.trim());
+        btn.textContent = 'copied';
+      } catch (e) { btn.textContent = 'error'; }
+      setTimeout(function () { btn.textContent = 'copy'; }, 1400);
+    });
+  });
+</script>
+</body>
+</html>

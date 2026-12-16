@@ -1,0 +1,1839 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penguix Repository</title>
+<meta name="description" content="Penguix package repository: signed, HTTPS served, Arch based.">
+<style>
+:root{--bg:#0f1116;--panel:#161922;--panel2:#1c202b;--line:#262b38;--fg:#e9ebf0;--muted:#9aa3b2;--accent:#fac81e;--ok:#4ade80}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:64rem;margin:0 auto;padding:0 1.25rem}
+header.hero{padding:3.5rem 0 2.5rem;border-bottom:1px solid var(--line);background:radial-gradient(60rem 24rem at 50% -30%,rgba(250,200,30,.10),transparent)}
+.brand{display:flex;gap:1.25rem;align-items:center;flex-wrap:wrap}
+.brand svg,.brand img{height:96px;width:auto;max-width:96px;flex:0 0 auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
+h1{margin:0;font-size:2.1rem;letter-spacing:-.02em}
+.tag{color:var(--muted);margin:.35rem 0 0;max-width:38rem}
+.badges{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
+.badge{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.3rem .8rem;font-size:.82rem;color:var(--muted)}
+.badge b{color:var(--fg);font-weight:600}
+.badge.ok{border-color:rgba(74,222,128,.35);color:var(--ok)}
+nav.toc{position:sticky;top:0;z-index:5;background:rgba(15,17,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc ul{display:flex;gap:1.25rem;list-style:none;margin:0;padding:.85rem 0;overflow-x:auto;font-size:.9rem}
+nav.toc a{color:var(--muted)}
+nav.toc a:hover{color:var(--accent)}
+nav.toc li.spacer{margin-left:auto}
+nav.toc a.btn-nav{background:var(--accent);color:#161922;font-weight:700;padding:.35rem .9rem;border-radius:999px}
+nav.toc a.btn-nav:hover{color:#161922;filter:brightness(1.08)}
+.hero-cta{margin-top:1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.btn.big{padding:.75rem 1.35rem;font-size:1.02rem;font-weight:700}
+.hero-cta .meta{font-size:.9rem}
+section{padding:2.75rem 0;border-bottom:1px solid var(--line)}
+h2{font-size:1.35rem;margin:0 0 1rem;letter-spacing:-.01em}
+h2 .n{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:.5rem}
+h3{font-size:1rem;margin:1.75rem 0 .6rem}
+p.lead{color:var(--muted);margin:.25rem 0 1.25rem}
+.grid{display:grid;gap:1rem}
+@media(min-width:52rem){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem}
+.card h4{margin:0 0 .4rem;font-size:.95rem}
+.card p{margin:0;color:var(--muted);font-size:.9rem}
+.card .meta{margin-top:.6rem;font-size:.78rem;color:var(--muted)}
+.card.hl{border-color:rgba(250,200,30,.35);background:linear-gradient(180deg,rgba(250,200,30,.06),transparent 60%)}
+.code{position:relative}
+.code pre{margin:0;background:#0b0d12;border:1px solid var(--line);border-radius:12px;padding:1rem 3.6rem 1rem 1rem;overflow:auto;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+.code code{color:#dfe3ea}
+.copy{position:absolute;top:.55rem;right:.55rem;background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:.25rem .6rem;font-size:.75rem;cursor:pointer}
+.copy:hover{color:var(--accent);border-color:rgba(250,200,30,.4)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+td code{background:var(--panel2);padding:.1rem .4rem;border-radius:6px;font-size:.85em}
+.muted{color:var(--muted)}
+.num{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.fpr{font:14px ui-monospace,Menlo,monospace;background:#0b0d12;border:1px dashed rgba(250,200,30,.35);border-radius:12px;padding:1rem;word-break:break-all;color:var(--accent)}
+.warn{border-left:3px solid #f87171;background:rgba(248,113,113,.07);padding:.85rem 1rem;border-radius:0 10px 10px 0;font-size:.9rem;color:#f3d6d6}
+.note{border-left:3px solid var(--accent);background:rgba(250,200,30,.07);padding:.85rem 1rem;border-radius:0 10px 10px 0;font-size:.9rem}
+ul.checks{list-style:none;padding:0;margin:.5rem 0 0}
+ul.checks li{padding:.35rem 0 .35rem 1.7rem;position:relative;color:var(--muted);font-size:.92rem}
+ul.checks li::before{content:"¹3";position:absolute;left:0;color:var(--ok)}
+footer{padding:2.5rem 0 3.5rem;color:var(--muted);font-size:.88rem}
+footer .links{display:flex;gap:1.25rem;flex-wrap:wrap;margin-bottom:.75rem}
+.btn{display:inline-block;background:var(--accent);color:#161922;font-weight:700;padding:.7rem 1.3rem;border-radius:10px}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}
+kbd{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:.05rem .35rem;font-size:.85em}
+.filter{width:100%;margin:1.1rem 0 1.3rem;padding:.65rem .9rem;border-radius:10px;border:1px solid var(--line);background:#0b0d12;color:var(--fg);font:15px ui-sans-serif,system-ui,sans-serif}
+.filter:focus{outline:none;border-color:rgba(250,200,30,.5)}
+.exp{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:6px;width:22px;height:22px;margin-right:.55rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;transition:transform .15s,color .15s,border-color .15s}
+.exp:hover{color:var(--accent);border-color:rgba(250,200,30,.45)}
+.exp.open{transform:rotate(90deg);color:var(--accent)}
+tr.detail>td{padding:0;border-bottom:1px solid var(--line);background:#0b0d12}
+.panel{padding:1rem 1.1rem 1.25rem}
+.pdesc{margin:0 0 .85rem;color:var(--muted);font-size:.92rem;max-width:60rem}
+.deps{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-bottom:1rem}
+.deps .lbl{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-right:.25rem}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:.15rem .6rem;font:12px ui-monospace,Menlo,monospace;color:#cfd5e0}
+.cmdgrid{display:grid;gap:.7rem}
+@media(min-width:60rem){.cmdgrid{grid-template-columns:1fr 1fr}}
+.cmd{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.85rem 2.7rem .85rem .9rem}
+.cmdtitle{display:block;font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:.45rem}
+.cmd pre{margin:0;background:#0b0d12;border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;overflow:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+.cmd code{color:#dfe3ea;white-space:pre}
+.cmdcopy{position:absolute;top:.5rem;right:.5rem;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--muted);cursor:pointer;transition:color .15s,border-color .15s}
+.cmdcopy:hover{color:var(--accent);border-color:rgba(250,200,30,.45)}
+.cmdcopy.copied{color:var(--ok);border-color:rgba(74,222,128,.45)}
+.cmdcopy .i-check{display:none}
+.cmdcopy.copied .i-copy{display:none}
+.cmdcopy.copied .i-check{display:block}
+.cmdnote{margin:.45rem 0 0;font-size:.8rem;color:var(--muted)}
+.grp{display:inline-block;font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;padding:.12rem .45rem;border-radius:5px;margin-right:.5rem;vertical-align:middle;border:1px solid var(--line)}
+.grp.tools{color:#4ade80;border-color:rgba(74,222,128,.35);background:rgba(74,222,128,.08)}
+.grp.visual{color:#c084fc;border-color:rgba(192,132,252,.35);background:rgba(192,132,252,.08)}
+.grp.system{color:#60a5fa;border-color:rgba(96,165,250,.35);background:rgba(96,165,250,.08)}
+.grpfilter{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}
+.grpfilter button{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:.35rem .9rem;font-size:.85rem;cursor:pointer}
+.grpfilter button:hover{color:var(--fg);border-color:rgba(250,200,30,.4)}
+.grpfilter button.active{background:var(--accent);border-color:var(--accent);color:#161922;font-weight:700}
+.grpsec{margin:0 0 2rem}
+.sechead{display:flex;align-items:baseline;gap:.6rem;margin:0 0 .75rem;font-size:1.05rem}
+.sechead .count{color:var(--muted);font-size:.85rem;font-weight:400}
+.sechead .bar{flex:1;height:1px;background:var(--line)}
+.sechead.tools .dot,.sechead.visual .dot,.sechead.system .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.sechead.tools .dot{background:#4ade80}
+.sechead.visual .dot{background:#c084fc}
+.sechead.system .dot{background:#60a5fa}
+</style>
+</head>
+<body>
+<nav class="toc">
+  <div class="wrap">
+    <ul>
+      <li><a href="index.html">&larr; Home</a></li>
+      <li><a href="index.html#kaynaklar">Sources</a></li>
+      <li><a href="index.html#guvenlik">Security</a></li>
+      <li><a href="index.html#dogrulama">Verification</a></li>
+      <li><a href="index.html#bilgi">Repository info</a></li>
+      <li class="spacer"></li>
+      <li><a class="btn-nav" href="indir.html">Download</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section id="paketler">
+  <div class="wrap">
+    <h2><span class="n">01</span>Packages</h2>
+    <p class="lead">52 packages in this repository, 36 with command documentation. Click the arrow next to a package to open its commands.</p>
+    <p class="muted" style="font-size:.9rem">Every command sits in its own box; the icon in the corner copies it. Install with <code>sudo pacman -S &lt;package&gt;</code> &mdash; the Arch and Penguix repositories are searched together.</p>
+    <div class="grpfilter" id="grpfilter">
+      <button type="button" data-group="all" class="active">All packages</button>
+      <button type="button" data-group="tools">Helper tools</button>
+      <button type="button" data-group="visual">Terminal animations</button>
+      <button type="button" data-group="system">System</button>
+    </div>
+    <input class="filter" id="pkgfilter" type="search" placeholder="Filter by name, description or dependency..." autocomplete="off">
+<div class="grpsec" data-group="system">
+  <h3 class="sechead system"><span class="dot"></span>System<span class="count">6 packages</span><span class="bar"></span></h3>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Package</th><th>Version</th><th>Arch</th><th>Description</th><th class="num">.deb</th></tr></thead>
+      <tbody>
+        <tr class="pkg" data-group="system" data-search="pengu-cli the tux command: packages, updates, drivers, profiles and power apt bash">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-pengu-cli" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>pengu-cli</code></td>
+          <td class="muted">1.5-1</td>
+          <td class="muted">any</td>
+          <td>The tux command: packages, updates, drivers, profiles and power</td>
+          <td class="muted num">13.7 KiB</td>
+        </tr>
+        <tr class="detail" id="d-pengu-cli" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">One command for daily work. tux wraps apt with short names, typo suggestions, a health check, software profiles, the Driver Hub and power management.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">pacman</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install a package</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install firefox-esr</code></pre>
+  <p class="cmdnote">Searches the Arch and Penguix repositories together.</p>
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Search</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>tux search video editor</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Full system update</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux update</code></pre>
+  <p class="cmdnote">Refreshes lists and upgrades packages.</p>
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Health check</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>tux doctor</code></pre>
+  <p class="cmdnote">Disk, services, updates, repository and hardware in one screen.</p>
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Switch software profile</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux profile standard</code></pre>
+  <p class="cmdnote">minimal | standard | developer</p>
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Install hardware drivers</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux driver</code></pre>
+  <p class="cmdnote">Detects NVIDIA, AMD and Intel hardware.</p>
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Power profile</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux power balanced</code></pre>
+  <p class="cmdnote">powersave | balanced</p>
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="system" data-search="penguix-archive-keyring gnupg key that signs the penguix repository gnupg">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-archive-keyring" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-archive-keyring</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>GnuPG key that signs the Penguix repository</td>
+          <td class="muted num">4.7 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-archive-keyring" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">The public key used to verify InRelease and every package from the Penguix repository. It is installed to /usr/share/keyrings and referenced with signed-by in the apt source.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">pacman</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Show the key</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>gpg --show-keys --with-colons /usr/share/keyrings/penguix-archive-keyring.gpg</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Verify the repository file</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>curl -fsSLO https://oyunhhs1919-create.github.io/penguix/InRelease &amp;&amp; gpg --verify InRelease</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Check the apt source</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>cat /etc/apt/sources.list.d/penguix.list</code></pre>
+  <p class="cmdnote">Uses signed-by, never trusted=yes.</p>
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="system" data-search="penguix-base-files identity, wallpapers, fastfetch config and boot themes base-files">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-base-files" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-base-files</code></td>
+          <td class="muted">1.8-1</td>
+          <td class="muted">any</td>
+          <td>Identity, wallpapers, fastfetch config and boot themes</td>
+          <td class="muted num">851.6 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-base-files" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Ships /etc/os-release, the motd, the fastfetch configuration with the Tux logo, wallpapers, the GRUB theme and the Plymouth boot theme.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">filesystem</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Show the release identity</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>cat /etc/os-release</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Show system info</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>fastfetch</code></pre>
+  <p class="cmdnote">Uses the Penguix Tux logo.</p>
+</div>
+<div class="cmd">
+  <span class="cmdtitle">List the wallpapers</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>ls /usr/share/backgrounds/penguix/</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="system" data-search="penguix-desktop-settings desktop defaults, fonts and theme tweaks fonts-dejavu">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-desktop-settings" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-desktop-settings</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>Desktop defaults, fonts and theme tweaks</td>
+          <td class="muted num">6.4 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-desktop-settings" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Default settings for the supported desktops: fonts, GTK theme, icon theme and terminal defaults.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">penguix-base-files</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Re-apply the defaults</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pacman -S penguix-desktop-settings</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">List the theme files</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pacman -Ql penguix-desktop-settings</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="system" data-search="penguix-update update menu: system update, drivers and cleanup apt whiptail">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-update" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-update</code></td>
+          <td class="muted">1.2-1</td>
+          <td class="muted">any</td>
+          <td>Update menu: system update, drivers and cleanup</td>
+          <td class="muted num">4.0 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-update" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">A whiptail menu that updates the system with apt, opens the Driver Hub and cleans the package cache.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">libnewt</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Open the update menu</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo penguix-update</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Driver manager</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux driver</code></pre>
+  <p class="cmdnote">Also option 2 in the update menu.</p>
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Clean the package cache</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pacman -Sc</code></pre>
+  <p class="cmdnote">Also option 3 in the update menu.</p>
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="system" data-search="penguix-welcome first-login welcome screen whiptail">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-welcome" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-welcome</code></td>
+          <td class="muted">1.1-1</td>
+          <td class="muted">any</td>
+          <td>First-login welcome screen</td>
+          <td class="muted num">5.1 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-welcome" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Shows the release notes and the first steps after installation.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">python</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Show it again</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>penguix-welcome</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="grpsec" data-group="tools">
+  <h3 class="sechead tools"><span class="dot"></span>Helper tools<span class="count">36 packages</span><span class="bar"></span></h3>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Package</th><th>Version</th><th>Arch</th><th>Description</th><th class="num">.deb</th></tr></thead>
+      <tbody>
+        <tr class="pkg" data-group="tools" data-search="penguix-archinstall penguix archinstall profile and desktop presets ">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-archinstall" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-archinstall</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>Penguix archinstall profile and desktop presets</td>
+          <td class="muted num">3.8 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-archinstall" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Penguix archinstall profile and desktop presets</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">archinstall</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pacman -S penguix-archinstall</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-category-creator penguix package category: creator ">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-category-creator" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-category-creator</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>Penguix package category: creator</td>
+          <td class="muted num">2.9 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-category-creator" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Penguix package category: creator</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">obs-studio</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pacman -S penguix-category-creator</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-category-dev penguix package category: dev ">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-category-dev" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-category-dev</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>Penguix package category: dev</td>
+          <td class="muted num">2.9 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-category-dev" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Penguix package category: dev</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">git</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pacman -S penguix-category-dev</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-category-drivers penguix package category: drivers ">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-category-drivers" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-category-drivers</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>Penguix package category: drivers</td>
+          <td class="muted num">2.9 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-category-drivers" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Penguix package category: drivers</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">mesa</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pacman -S penguix-category-drivers</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-category-fonts penguix package category: fonts ">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-category-fonts" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-category-fonts</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>Penguix package category: fonts</td>
+          <td class="muted num">2.9 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-category-fonts" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Penguix package category: fonts</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">noto-fonts</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pacman -S penguix-category-fonts</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-category-gaming penguix package category: gaming ">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-category-gaming" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-category-gaming</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>Penguix package category: gaming</td>
+          <td class="muted num">2.8 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-category-gaming" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Penguix package category: gaming</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">steam</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pacman -S penguix-category-gaming</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-category-kids penguix package category: kids ">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-category-kids" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-category-kids</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>Penguix package category: kids</td>
+          <td class="muted num">2.8 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-category-kids" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Penguix package category: kids</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">gcompris</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pacman -S penguix-category-kids</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-category-media penguix package category: media ">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-category-media" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-category-media</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>Penguix package category: media</td>
+          <td class="muted num">2.9 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-category-media" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Penguix package category: media</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">vlc</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pacman -S penguix-category-media</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-category-network penguix package category: network ">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-category-network" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-category-network</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>Penguix package category: network</td>
+          <td class="muted num">2.9 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-category-network" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Penguix package category: network</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">networkmanager</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pacman -S penguix-category-network</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-category-office penguix package category: office ">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-category-office" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-category-office</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>Penguix package category: office</td>
+          <td class="muted num">2.8 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-category-office" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Penguix package category: office</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">libreoffice-fresh</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pacman -S penguix-category-office</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-category-privacy penguix package category: privacy ">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-category-privacy" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-category-privacy</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>Penguix package category: privacy</td>
+          <td class="muted num">2.9 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-category-privacy" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Penguix package category: privacy</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">firejail</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pacman -S penguix-category-privacy</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-category-security penguix package category: security ">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-category-security" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-category-security</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>Penguix package category: security</td>
+          <td class="muted num">2.9 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-category-security" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Penguix package category: security</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">firejail</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pacman -S penguix-category-security</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-category-server penguix package category: server ">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-category-server" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-category-server</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>Penguix package category: server</td>
+          <td class="muted num">2.8 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-category-server" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Penguix package category: server</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">openssh</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pacman -S penguix-category-server</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-category-themes penguix package category: themes ">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-category-themes" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-category-themes</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>Penguix package category: themes</td>
+          <td class="muted num">2.8 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-category-themes" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Penguix package category: themes</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">papirus-icon-theme</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pacman -S penguix-category-themes</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-category-turkish penguix package category: turkish ">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-category-turkish" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-category-turkish</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>Penguix package category: turkish</td>
+          <td class="muted num">2.8 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-category-turkish" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Penguix package category: turkish</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">hunspell-tr</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pacman -S penguix-category-turkish</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-category-virtualization penguix package category: virtualization ">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-category-virtualization" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-category-virtualization</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>Penguix package category: virtualization</td>
+          <td class="muted num">2.9 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-category-virtualization" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Penguix package category: virtualization</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">qemu-full</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pacman -S penguix-category-virtualization</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-pbackup pbackup - rsync your home and rotate copies bash rsync">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pbackup" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pbackup</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pbackup - rsync your home and rotate copies</td>
+          <td class="muted num">4.0 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pbackup" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Copies your home to a mounted drive with rsync, keeps the newest five copies and skips caches and trash.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pbackup</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Back up to a USB drive</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pbackup /media/usb</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Back up to a network mount</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pbackup /mnt/nas/backups</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-pbat pbat - battery and power profile bash">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pbat" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pbat</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pbat - battery and power profile</td>
+          <td class="muted num">3.9 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pbat" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Prints charge, state and power profile. On a desktop it says so instead of failing.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pbat</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Check the battery</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pbat</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Show it in a status bar</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pbat | head -1</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-pbig pbig - find the largest files under a path bash coreutils findutils">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pbig" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pbig</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pbig - find the largest files under a path</td>
+          <td class="muted num">3.9 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pbig" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Walks a directory and prints the biggest files first. Useful before a backup or when a disk is full.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pbig</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Top 20 in your home</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pbig</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Top 30 in /var</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pbig /var 30</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Find what fills the root disk</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pbig / 40</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-pclean pclean - reclaim disk space safely bash apt">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pclean" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pclean</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pclean - reclaim disk space safely</td>
+          <td class="muted num">4.1 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pclean" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Cleans the apt cache, old journal entries, thumbnails, stale /tmp files and unused packages. Prints how much space it freed.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pclean</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">See what it would do</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pclean --dry-run</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Clean the system</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pclean</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-pdns pdns - compare dns resolvers bash coreutils bind9-dnsutils">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pdns" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pdns</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pdns - compare DNS resolvers</td>
+          <td class="muted num">3.9 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pdns" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Resolves a name through the system resolver and three public ones, and shows the time each one took.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pdns</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Compare resolvers</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pdns deb.arch.org</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Test a local name</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pdns printer.local</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-pdup pdup - report duplicate files bash coreutils findutils">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pdup" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pdup</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pdup - report duplicate files</td>
+          <td class="muted num">3.8 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pdup" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Hashes files larger than 1 MiB in a directory and lists the duplicates.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pdup</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Scan your home</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pdup ~</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Scan a photo archive</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pdup /data/photos</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-pfind pfind - find files by name, size and age bash findutils">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pfind" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pfind</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pfind - find files by name, size and age</td>
+          <td class="muted num">4.0 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pfind" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Readable replacement for find: pfind --name &#x27;*.log&#x27; --bigger 10M --newer 7.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pfind</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Find logs</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pfind --name &#x27;*.log&#x27;</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Big recent files</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pfind --name &#x27;*&#x27; --bigger 100M --newer 7</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Search another tree</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pfind --path /var --name &#x27;*.gz&#x27;</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-pfree pfree - disk usage with colour warnings bash coreutils">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pfree" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pfree</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pfree - disk usage with colour warnings</td>
+          <td class="muted num">4.0 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pfree" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Lists every real filesystem with its usage. Mounts above 70 percent turn yellow, above 85 percent red. The threshold is configurable with PFREE_WARN.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pfree</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Show disk usage</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pfree</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Change the warning level</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>PFREE_WARN=95 pfree</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-pinfo pinfo - one screen with everything about the system bash coreutils">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pinfo" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pinfo</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pinfo - one screen with everything about the system</td>
+          <td class="muted num">4.3 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pinfo" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Shows host, system, kernel, uptime, CPU, load, memory, swap, disk and address in one block. --json prints the same data as JSON for scripts.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pinfo</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Show the summary</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pinfo</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Use it in a script</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pinfo --json | jq .memory</code></pre>
+  <p class="cmdnote">Requires jq.</p>
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-pkey pkey - create and show an ssh key bash openssh-client">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pkey" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pkey</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pkey - create and show an SSH key</td>
+          <td class="muted num">3.9 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pkey" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Creates an ed25519 key if there is none, prints the public key and can copy it to a server in one step.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pkey</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Create and show the key</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pkey</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Copy it to a server</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pkey user@192.168.1.20</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-pmotd pmotd - the penguix message of the day bash apt">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pmotd" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pmotd</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pmotd - the Penguix message of the day</td>
+          <td class="muted num">4.0 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pmotd" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Prints a short status block at login: version, uptime, load, memory, disk and pending updates.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pmotd</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Preview it</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pmotd</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Install it as /etc/motd</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo pmotd --install</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-pnet pnet - network check in one command bash iproute2 curl">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pnet" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pnet</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pnet - network check in one command</td>
+          <td class="muted num">4.1 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pnet" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Tests the default gateway, name resolution and HTTPS in a few seconds. Use it first when the network feels broken.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pnet</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Run the check</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pnet</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Test a specific name</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pnet &amp;&amp; pdns example.com</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-pports pports - listening ports and the process behind them bash iproute2 gawk">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pports" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pports</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pports - listening ports and the process behind them</td>
+          <td class="muted num">3.9 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pports" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">One table of every listening TCP and UDP socket with the owning program. No more remembering ss flags.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pports</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">List all listeners</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pports</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Check one port</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pports | grep 8080</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-preport preport - collect a support bundle bash coreutils systemd">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-preport" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-preport</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>preport - collect a support bundle</td>
+          <td class="muted num">4.0 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-preport" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Packs kernel, hardware, journal and package information into one tar.gz so a bug report is easy to send.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-preport</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Create a report</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>preport</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Write it to a chosen path</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>preport /tmp/my-report.tar.gz</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-psvc psvc - short systemd service helper bash systemd">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-psvc" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-psvc</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>psvc - short systemd service helper</td>
+          <td class="muted num">3.9 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-psvc" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">List failed units, list running services, restart a unit or read its last log lines without typing systemctl and journalctl.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-psvc</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Show failed units</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>psvc failed</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Restart a service</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo psvc restart bluetooth</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Read its log</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>psvc logs bluetooth</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-ptemp ptemp - temperatures from every sensor bash coreutils">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-ptemp" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-ptemp</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>ptemp - temperatures from every sensor</td>
+          <td class="muted num">4.0 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-ptemp" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Reads thermal zones and hwmon sensors, deduplicates them and colours the output: green below 70 C, yellow to 85 C, red above.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-ptemp</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Read the sensors</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>ptemp</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Watch it once per second</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>watch -n1 ptemp</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-pupd pupd - summary of pending updates bash apt">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pupd" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pupd</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pupd - summary of pending updates</td>
+          <td class="muted num">3.8 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pupd" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Counts pending updates, separates security ones and prints the short list instead of the full apt output.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pupd</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Check for updates</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pupd</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Apply them</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux update</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-pusb pusb - write an iso to a usb stick bash coreutils">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pusb" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pusb</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pusb - write an ISO to a USB stick</td>
+          <td class="muted num">4.0 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pusb" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Shows the target device, asks you to type ERASE, writes the image with dd and flushes the cache.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pusb</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Write the Penguix ISO</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pusb penguix-1.0-amd64.iso /dev/sdX</code></pre>
+  <p class="cmdnote">Confirm the device name with lsblk first.</p>
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-pwho pwho - which program holds a port bash iproute2 gawk">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pwho" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pwho</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pwho - which program holds a port</td>
+          <td class="muted num">4.0 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pwho" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Answers the question that ss makes hard: what is running on port 3000?</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pwho</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Check port 8080</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pwho 8080</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Free the port</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pwho 8080</code></pre>
+  <p class="cmdnote">Read the process name, then stop it with: sudo psvc restart &lt;service&gt;</p>
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="tools" data-search="penguix-pwhy pwhy - explain why a package is installed bash apt">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pwhy" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pwhy</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pwhy - explain why a package is installed</td>
+          <td class="muted num">3.9 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pwhy" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Tells you whether you installed a package by hand or a dependency pulled it in, plus which installed packages depend on it.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">bash</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pwhy</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Ask about a package</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pwhy libpng16-16</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="grpsec" data-group="visual">
+  <h3 class="sechead visual"><span class="dot"></span>Terminal animations<span class="count">10 packages</span><span class="bar"></span></h3>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Package</th><th>Version</th><th>Arch</th><th>Description</th><th class="num">.deb</th></tr></thead>
+      <tbody>
+        <tr class="pkg" data-group="visual" data-search="penguix-paqua paqua - aquarium with penguins python3">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-paqua" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-paqua</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>paqua - aquarium with penguins</td>
+          <td class="muted num">4.4 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-paqua" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Fish swim, bubbles rise and a penguin walks along the floor.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">python</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-paqua</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Open the aquarium</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>paqua</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="visual" data-search="penguix-pbounce pbounce - bouncing logo python3">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pbounce" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pbounce</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pbounce - bouncing logo</td>
+          <td class="muted num">4.1 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pbounce" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">The word PENGUIX bounces around the window and changes colour on every wall.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">python</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pbounce</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Start bouncing</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pbounce</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="visual" data-search="penguix-pclock pclock - large terminal clock python3">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pclock" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pclock</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pclock - large terminal clock</td>
+          <td class="muted num">4.3 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pclock" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">A big five-row clock with the date under it. Redraws once a minute.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">python</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pclock</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Show the clock</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pclock</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Use it as a login screen toy</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pclock</code></pre>
+  <p class="cmdnote">Ctrl-C to leave.</p>
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="visual" data-search="penguix-pfire pfire - fire in the terminal python3">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pfire" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pfire</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pfire - fire in the terminal</td>
+          <td class="muted num">4.2 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pfire" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">A flame that burns at the bottom of the window and licks upward.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">python</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pfire</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Light the fire</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pfire</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="visual" data-search="penguix-plava plava - lava lamp python3">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-plava" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-plava</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>plava - lava lamp</td>
+          <td class="muted num">4.3 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-plava" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Slow moving blobs of colour, like the lamp on a 1970s shelf.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">python</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-plava</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Start the lamp</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>plava</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="visual" data-search="penguix-ppipes ppipes - endless pipes python3">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-ppipes" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-ppipes</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>ppipes - endless pipes</td>
+          <td class="muted num">4.1 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-ppipes" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">A pipe grows in random directions and changes colour, like the old screensaver.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">python</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-ppipes</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Start drawing</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>ppipes</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="visual" data-search="penguix-pplasma pplasma - plasma field python3">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pplasma" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pplasma</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pplasma - plasma field</td>
+          <td class="muted num">4.1 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pplasma" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Smooth waves of colour made from overlapping sine fields.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">python</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pplasma</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Start plasma</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pplasma</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="visual" data-search="penguix-prain prain - matrix style rain python3">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-prain" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-prain</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>prain - Matrix style rain</td>
+          <td class="muted num">4.1 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-prain" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Green characters fall down the screen. Runs until you press Ctrl-C.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">python</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-prain</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Start the rain</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>prain</code></pre>
+  <p class="cmdnote">Ctrl-C to stop.</p>
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="visual" data-search="penguix-psnake psnake - snake game python3">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-psnake" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-psnake</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>psnake - snake game</td>
+          <td class="muted num">4.6 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-psnake" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">The classic snake: arrow keys move, q quits, food makes the snake longer and faster.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">python</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-psnake</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Play</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>psnake</code></pre>
+  <p class="cmdnote">Arrow keys to steer, q to quit.</p>
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr class="pkg" data-group="visual" data-search="penguix-pstars pstars - warp starfield python3">
+          <td><button class="exp" type="button" aria-expanded="false" aria-controls="d-penguix-pstars" title="Show commands"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><code>penguix-pstars</code></td>
+          <td class="muted">1.0-1</td>
+          <td class="muted">any</td>
+          <td>pstars - warp starfield</td>
+          <td class="muted num">4.1 KiB</td>
+        </tr>
+        <tr class="detail" id="d-penguix-pstars" hidden>
+          <td colspan="5">
+            <div class="panel">
+              <p class="pdesc">Stars fly past the camera. Good for a spare monitor or a demo.</p>
+              <div class="deps"><span class="lbl">installs</span><span class="chip">python</span></div>
+              <div class="cmdgrid">
+<div class="cmd">
+  <span class="cmdtitle">Install</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>sudo tux install penguix-pstars</code></pre>
+  
+</div>
+<div class="cmd">
+  <span class="cmdtitle">Start warp</span>
+  <button class="cmdcopy" type="button" title="Copy command" aria-label="Copy command"><svg class="i-copy" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><svg class="i-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg></button>
+  <pre><code>pstars</code></pre>
+  
+</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Penguix &mdash; a Arch-based, Tux-branded free distribution. Maintainer: <b>Huseyin Deger</b>.</p>
+    <p>This page is generated automatically by <code>tools/gen-repo-index.py</code>.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  document.querySelectorAll('.exp').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var row = document.getElementById(btn.getAttribute('aria-controls'));
+      if (!row) return;
+      var opening = row.hasAttribute('hidden');
+      if (opening) { row.removeAttribute('hidden'); } else { row.setAttribute('hidden', ''); }
+      btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      btn.classList.toggle('open', opening);
+    });
+  });
+
+  document.querySelectorAll('.cmdcopy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = btn.parentElement.querySelector('pre');
+      if (!pre) return;
+      var text = pre.innerText;
+      var done = function () {
+        btn.classList.add('copied');
+        setTimeout(function () { btn.classList.remove('copied'); }, 1400);
+      };
+      var fallback = function () {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } else {
+        fallback();
+      }
+    });
+  });
+
+  var filter = document.getElementById('pkgfilter');
+  var groupBar = document.getElementById('grpfilter');
+  var activeGroup = 'all';
+
+  function applyFilters() {
+    var q = filter ? filter.value.toLowerCase().trim() : '';
+    document.querySelectorAll('.grpsec').forEach(function (sec) {
+      sec.style.display = (activeGroup === 'all' || sec.dataset.group === activeGroup) ? '' : 'none';
+    });
+    document.querySelectorAll('tr.pkg').forEach(function (tr) {
+      var okGroup = activeGroup === 'all' || tr.dataset.group === activeGroup;
+      var okText = !q || tr.dataset.search.indexOf(q) !== -1;
+      var hit = okGroup && okText;
+      tr.style.display = hit ? '' : 'none';
+      var d = document.getElementById(tr.querySelector('.exp').getAttribute('aria-controls'));
+      if (d) { d.style.display = hit ? '' : 'none'; }
+    });
+  }
+
+  if (filter) { filter.addEventListener('input', applyFilters); }
+  if (groupBar) {
+    groupBar.querySelectorAll('button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        groupBar.querySelectorAll('button').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        activeGroup = btn.dataset.group;
+        applyFilters();
+      });
+    });
+  }
+})();
+</script>
+
+</body>
+</html>
