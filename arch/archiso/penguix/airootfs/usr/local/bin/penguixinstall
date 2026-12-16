@@ -1,5 +1,8 @@
 #!/bin/bash
 set -e
+if [ "$(id -u)" -ne 0 ]; then
+  exec sudo "$0" "$@"
+fi
 shopt -s globstar nullglob
 for f in /usr/lib/python*/site-packages/archinstall/**/*.py; do
   [ -f "$f" ] && sed -i 's/Arch Linux/Penguix/g; s/ArchLinux/Penguix/g' "$f" 2>/dev/null || true
@@ -7,5 +10,8 @@ done
 for f in /usr/lib/python*/site-packages/archinstall/**/*.po; do
   [ -f "$f" ] && sed -i 's/Arch Linux/Penguix/g' "$f" 2>/dev/null || true
 done
+if ! command -v archinstall >/dev/null 2>&1; then
+  echo "archinstall not found. Run: pacman -S archinstall" >&2; exit 1
+fi
 if [ "${1:-}" = "--rescue" ]; then exec tux rescue; fi
 exec archinstall --config /root/penguix.json "$@"
