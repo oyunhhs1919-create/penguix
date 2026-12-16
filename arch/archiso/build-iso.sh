@@ -16,6 +16,22 @@ else
 fi
 # The live system always uses the public HTTPS repo (never the build path).
 cat "$ROOT/arch/archiso/penguix/pacman.extra" >> "$PROFILE/airootfs/etc/pacman.conf"
+[ -f "$PROFILE/airootfs/root/customize_airootfs.sh" ] || printf '#!/usr/bin/env bash\nset -e\n' > "$PROFILE/airootfs/root/customize_airootfs.sh"
+chmod +x "$PROFILE/airootfs/root/customize_airootfs.sh"
+cat >> "$PROFILE/airootfs/root/customize_airootfs.sh" <<'PENGUIX_PATCH'
+
+# Penguix: rebrand archinstall UI strings in the live image (baked, /usr is writable here)
+shopt -s globstar nullglob
+for f in /usr/lib/python*/site-packages/archinstall/**/*.py; do
+  sed -i \
+    -e 's/Arch Linux/Penguix/g' \
+    -e 's/ArchLinux/Penguix/g' \
+    -e "s/'archinstall language'/'Penguix language'/g" \
+    -e 's/"archinstall language"/"Penguix language"/g' \
+    "$f" || true
+done
+PENGUIX_PATCH
+
 mkarchiso -v -w /tmp/penguix-work -o "$OUT" "$PROFILE"
 iso=$(ls -1 "$OUT"/penguix-*.iso | head -1)
 sha256sum "$iso" | awk '{print $1}' > "$iso.sha256"
