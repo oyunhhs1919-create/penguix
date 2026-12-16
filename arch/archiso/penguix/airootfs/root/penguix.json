@@ -41,8 +41,7 @@
     "pacman -S --noconfirm --needed penguix-archive-keyring penguix-base-files penguix-desktop-settings pengu-cli penguix-update penguix-welcome fastfetch",
     "pacman -S --noconfirm --needed penguix-pmotd penguix-pupd penguix-pinfo penguix-pclean penguix-pwhy penguix-preport penguix-pfind penguix-pfree penguix-psvc penguix-pnet penguix-pports penguix-ptemp penguix-pclock penguix-pbat penguix-pbig penguix-pbounce penguix-pdup penguix-pfire penguix-pkey penguix-plava penguix-prain penguix-psnake penguix-pstars penguix-pusb penguix-pwho penguix-paqua penguix-pbackup penguix-pdns penguix-ppipes penguix-pplasma",
     "mkinitcpio -P",
-    "sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR=\"Penguix\"/' /etc/default/grub 2>/dev/null || true",
-    "grub-mkconfig -o /boot/grub/grub.cfg 2>/dev/null || true"
+    "penguix-postinstall"
   ],
   "users": [
     {

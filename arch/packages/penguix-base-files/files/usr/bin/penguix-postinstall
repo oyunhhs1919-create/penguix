@@ -1,0 +1,34 @@
+#!/bin/bash
+set -euo pipefail
+[ "$(id -u)" -eq 0 ] || { echo "penguix-postinstall: root gerekli" >&2; exit 1; }
+
+S=/usr/share/penguix
+if [ -f "$S/os-release" ]; then cp -f "$S/os-release" /usr/lib/os-release; fi
+if [ -f /usr/lib/os-release ] && [ ! -L /etc/os-release ]; then
+  cp -f /usr/lib/os-release /etc/os-release
+fi
+if [ -f "$S/issue" ]; then cp -f "$S/issue" /etc/issue; cp -f "$S/issue" /etc/issue.net; fi
+if [ -f "$S/motd" ]; then cp -f "$S/motd" /etc/motd; fi
+if [ -f "$S/lsb-release" ]; then cp -f "$S/lsb-release" /etc/lsb-release; fi
+
+if [ -f "$S/fastfetch/config.jsonc" ]; then
+  install -Dm644 "$S/fastfetch/config.jsonc" /etc/fastfetch/config.jsonc
+  install -Dm644 "$S/fastfetch/config.jsonc" /root/.config/fastfetch/config.jsonc
+  for h in /home/*; do
+    [ -d "$h" ] || continue
+    u=$(stat -c %U "$h"); g=$(stat -c %G "$h")
+    install -Dm644 -o "$u" -g "$g" "$S/fastfetch/config.jsonc" "$h/.config/fastfetch/config.jsonc" 2>/dev/null || true
+  done
+fi
+
+if [ -f /etc/default/grub ]; then
+  sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="Penguix"/' /etc/default/grub || true
+  grep -q '^GRUB_DISTRIBUTOR=' /etc/default/grub || echo 'GRUB_DISTRIBUTOR="Penguix"' >> /etc/default/grub
+fi
+
+command -v dconf >/dev/null 2>&1 && dconf update 2>/dev/null || true
+command -v plymouth-set-default-theme >/dev/null 2>&1 && plymouth-set-default-theme penguix 2>/dev/null || true
+command -v mkinitcpio >/dev/null 2>&1 && mkinitcpio -P >/dev/null 2>&1 || true
+command -v grub-mkconfig >/dev/null 2>&1 && grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || true
+
+echo "Penguix kimligi uygulandi."
